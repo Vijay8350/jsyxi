@@ -5,7 +5,7 @@ export const BLOG_POSTS_C = [
     excerpt:
       "A practical measurement plan for widgets: choose the right outcome, build a clean baseline, run focused experiments, and make decisions without chasing noisy numbers.",
     coverImage: "/blog-covers/measure-widget-performance.webp",
-    publishedAt: "2026-07-24T09:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `A widget is not successful because it looks polished or collects a lot of views. It is successful when it helps a visitor take a useful next step without making the page slower, harder to understand, or less trustworthy.
 
 That sounds obvious, but widget reporting often stops at impressions. A popup was seen 8,000 times, a review block loaded on every product page, or a WhatsApp button received a burst of clicks. None of those numbers tells you, on its own, whether the widget improved the business.
@@ -145,7 +145,7 @@ You can explore the full [jsyxi tools catalog](/tools) and try each widget live 
     excerpt:
       "A practical trust audit for Indian online stores, covering business details, GST invoices, returns, delivery, payments, reviews, and reachable support—without empty badges.",
     coverImage: "/blog-covers/trust-signals-indian-ecommerce-1600.webp",
-    publishedAt: "2026-07-23T09:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `A shopper rarely asks, “Does this store have enough trust badges?” They ask quieter, more practical questions: Is this business real? When will my order arrive? What happens if the product is wrong? Can I pay in a familiar way? Will anyone answer if I need help?
 
 Strong trust signals answer those questions with specific, consistent information. Weak ones add a row of generic shield icons and hope the visitor stops worrying.
@@ -284,7 +284,7 @@ If your store needs a deeper customer-journey review, explore jsyxi's [ecommerce
     excerpt:
       "A practical framework for writing landing pages in the order visitors decide: clear headline, concrete offer, focused CTA, relevant proof, and honest answers to objections.",
     coverImage: "/blog-covers/landing-page-copy-converts.webp",
-    publishedAt: "2026-07-22T09:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `Landing-page copy is not a speech. It is a guided decision.
 
 A visitor arrives with limited context and a private list of questions: Is this for me? What will I get? Why should I believe you? What happens if it is not a fit? What should I do next?

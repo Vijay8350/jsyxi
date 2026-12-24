@@ -480,6 +480,7 @@ model ViewDailyAggregate {
   workspaceId String
   toolId      String
   viewCount   Int      @default(0)
+  clickCount  Int      @default(0)
   updatedAt   DateTime @updatedAt @db.Timestamptz(6)
 
   widget    Widget    @relation(fields: [widgetId], references: [id], onDelete: Cascade)
@@ -536,6 +537,7 @@ model LeadQueue {
 // E14 Lead (inbound sales contact, CRM)
 // ─────────────────────────────────────────────────────────────────────────────
 model Lead {
+  widgetId      String? // Attribution for leads captured by an embedded form.
   id            String     @id @default(cuid())
   source        LeadSource
   serviceTopic  String?
@@ -561,6 +563,7 @@ model Lead {
   @@index([pipelineStage])
   @@index([assignedQueueId])
   @@index([source])
+  @@index([workspaceId, widgetId, createdAt])
 }
 
 model LeadNote {
@@ -591,6 +594,11 @@ model Invoice {
   gstRate       Decimal       @db.Decimal(9, 4)
   total         Int // minor units (GST-inclusive)
   gstin         String?
+  buyerName     String?
+  sellerName    String?
+  sellerAddress String?
+  sellerGstin   String?
+  sellerEmail   String?
   status        InvoiceStatus @default(issued)
   createdAt     DateTime      @default(now()) @db.Timestamptz(6)
 

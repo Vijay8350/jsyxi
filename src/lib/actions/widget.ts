@@ -5,9 +5,11 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireWorkspaceContext, type WorkspaceContext } from "@/lib/auth/current-user";
 import { workspaceCan } from "@/lib/permissions";
+import { parseDemo } from "@/lib/demo";
 import { newEmbedKey } from "@/lib/ids";
 import { toolByKey } from "@/lib/tools/registry";
-import { defaultsFromSchema } from "@/lib/tools/types";
+import { sanitizeConfig, sanitizeWithSchema } from "@/lib/tools/sanitize";
+import { applyTemplate, defaultsFromSchema } from "@/lib/tools/types";
 import { activeWidgetCount } from "@/lib/metering";
 import { writeAudit } from "@/lib/audit";
 import { normalizeHost } from "@/lib/utils";
@@ -45,9 +47,14 @@ export async function createWidgetAction(_prev: ActionState, formData: FormData)
   }
 
   let config = defaultsFromSchema(def.schema);
-  if (templateId) {
+  const raw = formData.get("demoConfig");
+  if (typeof raw === "string" && !templateId) {
+    const demo = parseDemo(def.schema, raw);
+    if (!demo) return fail("Unable to restore this demo. Reopen the demo or choose another starting point.");
+    config = demo;
+  } else if (templateId) {
     const tpl = await prisma.template.findUnique({ where: { id: templateId } });
-    if (tpl && tpl.toolId === tool.id) config = { ...config, ...(tpl.presetConfig as Record<string, unknown>) };
+    if (tpl && tpl.status === "published" && tpl.toolId === tool.id) config = applyTemplate(def.schema, tpl.presetConfig as Record<string, unknown>);
   }
 
   const widget = await prisma.widget.create({
@@ -56,13 +63,24 @@ export async function createWidgetAction(_prev: ActionState, formData: FormData)
       toolId: tool.id,
       name,
       embedKey: newEmbedKey(),
-      draftConfig: config as object,
+      draftConfig: sanitizeWithSchema(def.schema, config) as object,
       lifecycleState: "draft",
       configVersion: 1,
     },
   });
   await writeAudit({ actor: auditActor(ctx), action: "widget.create", objectType: "Widget", objectId: widget.id, summary: `Created widget "${name}" (${tool.name})` });
   redirect(`/app/widgets/${widget.id}`);
+}
+
+/** Report counted traffic since the latest publication, without fetching customer URLs. */
+export async function checkInstallationAction(widgetId: string) {
+  const { widget } = await loadOwnWidget(widgetId);
+  if (!widget.publishedAt || widget.lifecycleState !== "published_active") return false;
+  const event = await prisma.viewEventRaw.findFirst({
+    where: { widgetId, occurredAt: { gte: widget.publishedAt } },
+    select: { id: true },
+  });
+  return Boolean(event);
 }
 
 // ── Autosave draft (optimistic concurrency INV-12) ───────────────────────────
@@ -79,23 +97,53 @@ export async function saveDraftAction(input: {
   if (widget.lifecycleState === "purged" || widget.lifecycleState === "soft_deleted") return { ok: false, error: "Widget unavailable" };
   if (widget.configVersion !== input.configVersion) return { ok: false, conflict: true, configVersion: widget.configVersion };
 
-  const updated = await prisma.widget.update({
-    where: { id: widget.id },
+  if (input.name !== undefined && !widgetRenameSchema.safeParse({ widgetId: widget.id, name: input.name }).success) {
+    return { ok: false, error: "Enter a valid widget name." };
+  }
+  // Never store client config verbatim: coerce it onto the tool schema (select values, numbers,
+  // colours, URL schemes…). Coerce rather than reject so legacy drafts keep saving.
+  const tool = await prisma.tool.findUnique({ where: { id: widget.toolId }, select: { key: true } });
+  if (!tool) return { ok: false, error: "Widget unavailable" };
+  const config = sanitizeConfig(tool.key, input.config);
+  const updated = await prisma.widget.updateMany({
+    where: { id: widget.id, configVersion: input.configVersion, lifecycleState: { notIn: ["purged", "soft_deleted"] } },
     data: {
-      draftConfig: input.config as object,
+      draftConfig: config as object,
       name: input.name?.trim() || widget.name,
       configVersion: { increment: 1 },
     },
-    select: { configVersion: true },
   });
-  return { ok: true, configVersion: updated.configVersion };
+  return updated.count === 1
+    ? { ok: true, configVersion: input.configVersion + 1 }
+    : { ok: false, conflict: true };
 }
 
 // ── Publish (INV-2/3/4 + audit INV-11) ───────────────────────────────────────
-export async function publishWidgetAction(widgetId: string): Promise<ActionState> {
+export async function publishWidgetAction(widgetId: string, expectedVersion: number): Promise<ActionState> {
   const { ctx, widget } = await loadOwnWidget(widgetId);
   if (!workspaceCan(ctx.membership.workspaceRole, "widget.publish")) return fail("You don't have permission to publish.");
 
+  if (widget.configVersion !== expectedVersion) return fail("The draft has changed. Reload before publishing.");
+  if (widget.lifecycleState === "soft_deleted" || widget.lifecycleState === "purged") return fail("Widget unavailable.");
+  const tool = await prisma.tool.findUniqueOrThrow({ where: { id: widget.toolId }, select: { key: true } });
+  // Publish the schema-coerced draft (covers drafts stored before saves were sanitized).
+  const draft = sanitizeConfig(tool.key, widget.draftConfig);
+  if (tool.key === "whatsapp" && !/^[1-9]\d{6,14}$/.test(String(draft.phone ?? "").replace(/[^0-9]/g, ""))) {
+    return fail("Enter your WhatsApp number with its country code before publishing.");
+  }
+  if (tool.key === "countdown" && (typeof draft.endAt !== "string" || !(Date.parse(draft.endAt) > Date.now()))) {
+    return fail("Set a future end date and time before publishing.");
+  }
+  if (tool.key === "form") {
+    const fields = Array.isArray(draft.fields) ? draft.fields : [];
+    const names = fields.map(field => String(field?.name ?? "").trim());
+    if (!names.length || names.includes("") || new Set(names).size !== names.length) {
+      return fail("Give each form field a unique name before publishing.");
+    }
+    if (draft.captureAsLead !== false && !fields.some(field => field.name === "email" || field.type === "email")) {
+      return fail("Add an email field to save form submissions as leads.");
+    }
+  }
   const willBecomeActive = widget.lifecycleState !== "published_active";
   if (willBecomeActive) {
     const active = await activeWidgetCount(ctx.workspace.id);
@@ -104,14 +152,15 @@ export async function publishWidgetAction(widgetId: string): Promise<ActionState
     }
   }
 
-  await prisma.widget.update({
-    where: { id: widget.id },
+  const publication = await prisma.widget.updateMany({
+    where: { id: widget.id, configVersion: expectedVersion, lifecycleState: widget.lifecycleState },
     data: {
-      publishedConfig: widget.draftConfig as object,
+      publishedConfig: draft as object,
       lifecycleState: "published_active",
       publishedAt: new Date(),
     },
   });
+  if (!publication.count) return fail("The widget changed while publishing. Reload and try again.");
   await writeAudit({ actor: auditActor(ctx), action: "widget.publish", objectType: "Widget", objectId: widget.id, summary: `Published "${widget.name}"` });
   revalidatePath(`/app/widgets/${widget.id}`);
   return { ok: true, message: "Published — your changes are live." };
@@ -148,7 +197,7 @@ export async function renameWidgetAction(_prev: ActionState, formData: FormData)
   if (!parsed.success) return fail("Enter a valid name.", fieldErrors(parsed.error));
   const { ctx, widget } = await loadOwnWidget(parsed.data.widgetId);
   if (!workspaceCan(ctx.membership.workspaceRole, "widget.write")) return fail("No permission.");
-  await prisma.widget.update({ where: { id: widget.id }, data: { name: parsed.data.name } });
+  await prisma.widget.update({ where: { id: widget.id }, data: { name: parsed.data.name, configVersion: { increment: 1 } } });
   revalidatePath(`/app/widgets/${widget.id}`);
   return { ok: true, message: "Renamed." };
 }

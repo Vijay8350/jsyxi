@@ -21,9 +21,6 @@ export default async function StaffLoginPage() {
         <div className="rounded-2xl border border-slate-800 bg-white p-6 shadow-xl">
           <StaffLoginForm />
         </div>
-        <div className="mt-4 rounded-lg border border-dashed border-slate-700 bg-slate-800/50 p-3 text-center text-xs text-slate-400">
-          <span className="font-medium text-slate-300">Dev credentials:</span> admin@jsyxi.local · jsyxi-admin
-        </div>
       </div>
     </div>
   );

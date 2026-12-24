@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
-import { updateAllowedDomainsAction, softDeleteWidgetAction } from "@/lib/actions/widget";
+import { checkInstallationAction, updateAllowedDomainsAction, softDeleteWidgetAction } from "@/lib/actions/widget";
 
 const PLATFORMS: { key: string; label: string; step: React.ReactNode }[] = [
   { key: "html", label: "Any website", step: <>Paste the snippet just before the closing <code className="rounded bg-slate-100 px-1 text-[11px]">&lt;/body&gt;</code> tag.</> },
@@ -23,6 +23,8 @@ export function EmbedPanel({
 }) {
   const snippet = `<script async src="${appUrl}/embed/v1.js" data-jsyxi="${embedKey}"></script>`;
   const [platform, setPlatform] = useState("html");
+  const [checking, check] = useTransition();
+  const [result, setResult] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [domains, setDomains] = useState(allowedDomains.join("\n"));
   const [domainMsg, setDomainMsg] = useState<string | null>(null);
@@ -53,6 +55,22 @@ export function EmbedPanel({
         <CardBody className="pt-0">
           {!published && <Alert tone="warning" className="mb-4">Publish your widget first to make this snippet go live.</Alert>}
 
+          {published && (
+            <div className="mb-5 rounded-xl border border-line bg-slate-50 p-4 text-sm text-slate-700">
+              <p>Open the page where you installed the widget, then check for a counted view since publication.</p>
+              <Button variant="secondary" size="sm" className="mt-3" disabled={checking}
+                onClick={() => check(async () => {
+                  try {
+                    const seen = await checkInstallationAction(widgetId);
+                    setResult(seen ? "A widget view was recorded since publication." :
+                      "No new views yet. Check the snippet and allowed domains. Repeat views may be filtered for 30 minutes.");
+                  } catch {
+                    setResult("Could not check the installation. Please try again.");
+                  }
+                })}>{checking ? "Checking…" : "Check installation"}</Button>
+              <p className="mt-2" role="status">{result}</p>
+            </div>
+          )}
           {/* Platform tabs */}
           <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1">
             {PLATFORMS.map((p) => (

@@ -1,3 +1,8 @@
+import Link from "next/link";
+import { PageSchema } from "@/components/seo/page-schema";
+import { JsonLd } from "@/components/seo/json-ld";
+import { pageMetadata, pageSummary } from "@/lib/page-metadata";
+import { ORGANIZATION_ID, SITE_URL } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Check, Gauge, Headphones, WandSparkles } from "lucide-react";
@@ -9,11 +14,11 @@ import { DualCta, FaqList, PageHero, SectionHeading } from "@/components/marketi
 import { Reveal } from "@/components/marketing/reveal";
 import { MARKETING_IMAGES } from "@/lib/marketing-images";
 
-export const metadata: Metadata = {
-  title: "Pricing",
-  description:
-    "Simple, transparent pricing in INR (incl. GST). Start free forever, or upgrade for more widgets, views, and agency-grade support.",
-};
+export const metadata: Metadata = pageMetadata(
+  "/pricing",
+  "Pricing",
+  "Simple, transparent pricing in INR (incl. GST). Start free forever, or upgrade for more widgets, views, and agency-grade support.",
+);
 
 const FAQ = [
   {
@@ -22,11 +27,11 @@ const FAQ = [
   },
   {
     q: "How do upgrades work?",
-    a: "Pick a plan and create your account. Paid plans are activated for you inside the app after signup — there is no public checkout, so you always get a proper GST invoice.",
+    a: "Choose a plan, sign up and confirm your request. Our team will contact you about payment and activation.",
   },
   {
     q: "Are prices inclusive of GST?",
-    a: "All prices shown are in Indian Rupees and are inclusive of 18% GST. You'll receive a gap-free, GST-compliant invoice for every payment.",
+    a: "All prices shown are in Indian Rupees and are inclusive of 18% GST. You can view invoices in your workspace.",
   },
   {
     q: "What counts as a view?",
@@ -38,15 +43,26 @@ const FAQ = [
   },
   {
     q: "Can I switch or cancel any time?",
-    a: "Absolutely. Change plans whenever you like; changes apply from your next billing period and unused value is respected.",
+    a: "Request cancellation through support. You keep paid access until the end of your term unless refunded. You can request a full refund within seven days of your workspace’s first subscription payment.",
   },
 ];
 
 const PRICING_PROMISES = [
   { icon: WandSparkles, title: "Start free", detail: "No credit card required" },
   { icon: Gauge, title: "Scale smoothly", detail: "Soft view limits by default" },
-  { icon: Headphones, title: "Real support", detail: "Help when you need it" },
+  { icon: Headphones, title: "Email support", detail: "Mon–Fri, 10:00–18:00 IST" },
 ];
+
+const CONSULTATION = { href: "/contact?mode=consultation#contact-form", label: "Book a free consultation" };
+const PAGE_URL = `${SITE_URL}/pricing`;
+
+/** Integer paise → schema.org price string in rupees, without float arithmetic (INV-9). */
+function priceInRupees(paise: number | null): string {
+  if (!paise || paise <= 0) return "0";
+  const rupees = Math.floor(paise / 100);
+  const rest = paise % 100;
+  return rest === 0 ? String(rupees) : `${rupees}.${String(rest).padStart(2, "0")}`;
+}
 
 export default async function PricingPage() {
   const plansRaw = await prisma.plan.findMany({
@@ -63,23 +79,64 @@ export default async function PricingPage() {
     annualDiscount: p.annualDiscount,
     maxWidgets: p.maxWidgets,
     maxMonthlyViews: p.maxMonthlyViews,
-    maxProjects: p.maxProjects,
-    maxMembers: p.maxMembers,
-    aiAccess: p.aiAccess,
     brandingRemovable: p.brandingRemovable,
     prioritySupport: p.prioritySupport,
     freeInstallation: p.freeInstallation,
   }));
 
+  // One Offer per active plan, read from the database (names and prices are never hardcoded).
+  const softwareSchema = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": `${PAGE_URL}#software`,
+    name: "jsyxi widgets",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    url: `${SITE_URL}/tools`,
+    mainEntityOfPage: { "@id": `${PAGE_URL}#webpage` },
+    publisher: { "@id": ORGANIZATION_ID },
+    offers: plansRaw.map((plan) => {
+      const price = plan.isFree ? "0" : priceInRupees(plan.priceAmount);
+      return {
+        "@type": "Offer",
+        name: `${plan.name} plan`,
+        url: `${PAGE_URL}#plans`,
+        price,
+        priceCurrency: plan.priceCurrency,
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price,
+          priceCurrency: plan.priceCurrency,
+          billingDuration: plan.billingInterval === "annual" ? "P1Y" : "P1M",
+          valueAddedTaxIncluded: true,
+        },
+      };
+    }),
+  };
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": `${PAGE_URL}#faq`,
+    isPartOf: { "@id": `${PAGE_URL}#webpage` },
+    mainEntity: FAQ.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+
   return (
     <>
+      <PageSchema path="/pricing" name="Website widget pricing" description={pageSummary("/pricing")} />
+      {plansRaw.length > 0 && <JsonLd id="pricing-software-schema" data={softwareSchema} />}
+      <JsonLd id="pricing-faq-schema" data={faqSchema} />
       <PageHero
         badge="Transparent pricing · no surprises"
         title="Pricing that grows"
         highlight="with you"
         description="Start free and upgrade only when you're ready. Every plan includes the full widget builder, live preview, and one-line embed."
         primary={{ href: "#plans", label: "Compare plans" }}
-        secondary={{ href: "/contact", label: "Talk to our team" }}
+        secondary={CONSULTATION}
         note="All prices are GST-inclusive and shown in INR."
       />
 
@@ -174,8 +231,8 @@ export default async function PricingPage() {
                   ))}
                 </ul>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                  <ButtonLink href="/contact" size="lg" className="w-full rounded-full sm:w-auto">
-                    Get a custom quote
+                  <ButtonLink href={CONSULTATION.href} size="lg" className="w-full rounded-full sm:w-auto">
+                    {CONSULTATION.label}
                   </ButtonLink>
                   <ButtonLink
                     href="/services"
@@ -203,7 +260,7 @@ export default async function PricingPage() {
                   aria-hidden="true"
                 />
                 <figcaption className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/15 bg-slate-950/75 p-4 text-white backdrop-blur-md sm:inset-x-6 sm:bottom-6 sm:p-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-200">One senior team</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-200">Shopify · Ecommerce · Custom software</p>
                   <p className="mt-1.5 text-lg font-semibold sm:text-xl">
                     Strategy, build, launch, and optimization—working as one system.
                   </p>
@@ -219,12 +276,13 @@ export default async function PricingPage() {
         <Reveal>
           <SectionHeading title="Pricing questions" description="Everything you need to know before you start." />
           <div className="mt-10">
+            <Link href="/legal/refunds" className="mx-auto mb-6 block text-center font-semibold text-brand-800 underline">Read the seven-day refund policy</Link>
             <FaqList items={FAQ} />
           </div>
         </Reveal>
       </section>
 
-      <DualCta />
+      <DualCta secondary={CONSULTATION} />
     </>
   );
 }

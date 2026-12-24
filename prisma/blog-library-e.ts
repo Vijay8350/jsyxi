@@ -7,7 +7,7 @@ export const BLOG_POSTS_E: BlogLibraryPost[] = [
     excerpt:
       "Help customers find the nearest branch: search, distance sorting, per-branch hours and directions, and the location data hygiene that makes it all work.",
     coverImage: "/blog-covers/how-to-add-store-locator-multiple-branches.webp",
-    publishedAt: "2026-02-10T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Store locators that answer nearest, open, how do I get there",
@@ -145,7 +145,7 @@ Audit your branch data for accurate coordinates and hours, publish it with the [
     excerpt:
       "Add a cookie banner that respects visitors and your obligations: what actually needs consent, how to design the choice fairly, and how to avoid the dark patterns.",
     coverImage: "/blog-covers/how-to-add-cookie-consent-banner.webp",
-    publishedAt: "2026-02-13T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Consent banners that are honest and quick to dismiss",
@@ -285,7 +285,7 @@ Audit what your site actually stores, delete the tags nobody uses, and publish a
     excerpt:
       "Add an age gate that meets your obligations without destroying traffic: when it is required, how to design it, and how to keep search engines able to crawl.",
     coverImage: "/blog-covers/how-to-add-age-verification-gate.webp",
-    publishedAt: "2026-02-17T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Age gates that comply without blocking everything",
@@ -420,7 +420,7 @@ Confirm which pages your category actually requires you to gate, implement the n
     excerpt:
       "Collect testimonials worth showing, present them so visitors believe them, and place the slider where it removes doubt instead of decorating a section.",
     coverImage: "/blog-covers/how-to-add-testimonial-slider-to-your-site.webp",
-    publishedAt: "2026-02-20T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Testimonials people actually believe",
@@ -554,7 +554,7 @@ Email your last five happy customers the three questions above, edit their answe
     excerpt:
       "The first screen decides whether visitors stay. What to include, what to cut, and how to test whether your hero is doing its job on a real phone.",
     coverImage: "/blog-covers/what-belongs-above-the-fold-on-homepage.webp",
-    publishedAt: "2026-02-24T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Conversion",
       coverHeadline: "The first screen has one job",
@@ -687,7 +687,7 @@ Load your homepage on a phone, screenshot the first screen exactly as it appears
     excerpt:
       "A working checklist for product pages: images, variants, delivery clarity, proof placement, and the objection handling that turns browsers into buyers.",
     coverImage: "/blog-covers/product-page-optimization-checklist.webp",
-    publishedAt: "2026-02-27T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Conversion",
       coverHeadline: "The page where the decision is actually made",
@@ -833,7 +833,7 @@ Take your best-selling product page, read it as a first-time buyer, and write do
     excerpt:
       "Most abandoned carts are caused by surprises, not price. Fix delivery clarity, payment friction, and trust gaps before you start giving away margin.",
     coverImage: "/blog-covers/reduce-cart-abandonment-without-discounts.webp",
-    publishedAt: "2026-03-03T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Conversion",
       coverHeadline: "Fix the surprises before you cut the price",
@@ -987,7 +987,7 @@ Measure your funnel step by step, find the largest single drop, and fix its caus
     excerpt:
       "Most orders are placed one-handed on a phone. A checklist for keyboards, autofill, validation, payment failure, and the sticky bars that break checkout.",
     coverImage: "/blog-covers/mobile-checkout-ux-checklist.webp",
-    publishedAt: "2026-03-06T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Conversion",
       coverHeadline: "Checkout, tested with one thumb",
@@ -1145,7 +1145,7 @@ Run one real order on a mid-range phone with a deliberate payment failure, and w
     excerpt:
       "Reviews, ratings, logos, counters, case studies and testimonials each answer a different doubt. A map of which proof to use at which point in the journey.",
     coverImage: "/blog-covers/social-proof-types-and-placement.webp",
-    publishedAt: "2026-03-10T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Conversion",
       coverHeadline: "Proof works where the doubt is",
@@ -1285,7 +1285,7 @@ Write down the four doubts, list the proof you already own, and map each piece t
     excerpt:
       "Free shipping thresholds lift average order value when the number is right and destroy margin when it is not. How to calculate, display, and test yours.",
     coverImage: "/blog-covers/how-to-set-a-free-shipping-threshold.webp",
-    publishedAt: "2026-03-13T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Conversion",
       coverHeadline: "Pick the number with arithmetic, not instinct",

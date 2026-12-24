@@ -1,3 +1,4 @@
+import { helpGuides } from "@/lib/help-guides";
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
 import { SITE_URL, isIndexableCaseStudy } from "@/lib/seo";
@@ -22,6 +23,7 @@ const STATIC_ROUTES: Array<{
   { path: "/contact", changeFrequency: "yearly", priority: 0.6 },
   { path: "/help", changeFrequency: "monthly", priority: 0.6 },
   { path: "/legal/terms", changeFrequency: "yearly", priority: 0.2 },
+  { path: "/legal/refunds", changeFrequency: "yearly", priority: 0.4 },
   { path: "/legal/privacy", changeFrequency: "yearly", priority: 0.2 },
 ];
 
@@ -46,7 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
     prisma.tool.findMany({
       where: { status: "published" },
-      select: { key: true, createdAt: true },
+      select: { key: true },
     }),
   ]);
 
@@ -101,9 +103,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...(lastModified ? { lastModified } : {}),
       };
     }),
+    // Tool has no updatedAt, and createdAt says nothing about when the page
+    // changed, so tool URLs carry no lastModified rather than a misleading one.
     ...tools.map((tool) => ({
       url: `${SITE_URL}/tools/${tool.key}`,
-      lastModified: tool.createdAt,
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
@@ -114,5 +117,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     })),
     ...contentRoutes,
+    ...helpGuides.filter(g => !content.some(c => c.type === "help_article" && c.slug === g.slug))
+      .map(g => ({ url: SITE_URL + "/help/" + g.slug })),
   ];
 }

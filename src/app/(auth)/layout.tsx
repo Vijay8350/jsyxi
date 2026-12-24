@@ -2,6 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { GoogleTag } from "@/components/analytics/google-tag";
+
+export const metadata = { robots: { index: false, follow: false } };
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,7 +14,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           src="/tech-growth-visual.png"
           alt=""
           fill
-          sizes="50vw"
+          preload
+          quality={50}
+          // The panel is hidden below lg, so phones resolve the preload to the
+          // smallest candidate instead of fetching a 50vw image they never show.
+          sizes="(min-width: 1024px) 50vw, 1px"
           className="object-cover opacity-45"
         />
         <div
@@ -31,10 +38,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </h2>
           <ul className="mt-7 space-y-3 text-white/80">
             {[
-              "8 no-code widgets, embed with one line",
+              "Publish one widget free with a one-line embed",
               "Leads flow straight into your CRM",
               "Views, limits & forecasts at a glance",
-              "GST invoices and manual billing built in",
+              "Clear plan limits and manual billing",
             ].map((feature) => (
               <li key={feature} className="flex items-center gap-3">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-300/15 text-emerald-200 ring-1 ring-emerald-200/20">
@@ -64,6 +71,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </div>
         </div>
       </div>
+      <GoogleTag />
     </div>
   );
 }

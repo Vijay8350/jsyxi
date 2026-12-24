@@ -5,7 +5,7 @@ export const CASE_STUDIES_A = [
     excerpt:
       "Illustrative case study: how a skincare team could turn ingredient questions, review context, and delivery clarity into a more confident product journey.",
     coverImage: "/case-study-covers/skincare-store-trust-product-reviews.webp",
-    publishedAt: "2026-07-21T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> Illustrative case study: This is a representative scenario created to explain a practical approach. It is not a named customer claim, testimonial, or guarantee of results.
 
 ## Context
@@ -58,7 +58,7 @@ The team compares like-for-like product traffic and annotates campaign changes, 
 
 Success would mean that more visitors reach a decision with the information they need, while avoidable pre-purchase questions and expectation-related returns trend in the right direction. The team would also expect richer, more specific review content and fewer gaps between product copy, support guidance, and the delivered experience.
 
-The result is not defined by a headline uplift. It is a clearer product journey that the store can maintain as formulas, policies, and customer questions evolve. Teams planning a similar storefront can review [E-commerce Development](/services/ecommerce-development), browse all [conversion tools](/tools), or [contact JSYXI](/contact) to scope the first evidence-led template.`,
+The result is not defined by a headline uplift. It is a clearer product journey that the store can maintain as formulas, policies, and customer questions evolve. Teams planning a similar storefront can review [E-commerce Development](/services/ecommerce-development), browse all [conversion tools](/tools), or [contact jsyxi](/contact) to scope the first evidence-led template.`,
   },
   {
     title: "Reducing Mobile Shopping Friction for an Independent Fashion Boutique",
@@ -66,7 +66,7 @@ The result is not defined by a headline uplift. It is a clearer product journey 
     excerpt:
       "Illustrative case study: how a fashion boutique could simplify mobile discovery, sizing, variant selection, and checkout without losing its editorial character.",
     coverImage: "/case-study-covers/fashion-boutique-mobile-conversion.webp",
-    publishedAt: "2026-07-20T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> Illustrative case study: This is a representative scenario created to explain a practical approach. It is not a named customer claim, testimonial, or guarantee of results.
 
 ## Context
@@ -124,7 +124,7 @@ The team would roll the system out only after the first collection proves operat
     excerpt:
       "Illustrative case study: how a home décor retailer could turn scattered product questions into contextual, staffed WhatsApp consultations.",
     coverImage: "/case-study-covers/home-decor-whatsapp-consultations.webp",
-    publishedAt: "2026-07-19T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> Illustrative case study: This is a representative scenario created to explain a practical approach. It is not a named customer claim, testimonial, or guarantee of results.
 
 ## Context
@@ -177,7 +177,7 @@ Weekly content reviews turn repeated questions into page updates. Over time, a h
 
 Success would mean customers arrive in chat with useful context, receive consistent guidance during stated hours, and reach a clearer decision or handoff. The store should also gain a reliable feedback loop that improves product content and reduces avoidable questions.
 
-The final system is a staffed service promise, not a decorative bubble. Retailers considering contextual routing, CRM handoff, or page-specific prompts can explore [E-commerce Development](/services/ecommerce-development), read setup guidance in the [help centre](/help), or [contact JSYXI](/contact) to design the workflow.`,
+The final system is a staffed service promise, not a decorative bubble. Retailers considering contextual routing, CRM handoff, or page-specific prompts can explore [E-commerce Development](/services/ecommerce-development), read setup guidance in the [help centre](/help), or [contact jsyxi](/contact) to design the workflow.`,
   },
   {
     title: "Building an Honest Product-Launch Funnel for a Specialty Food Brand",
@@ -185,7 +185,7 @@ The final system is a staffed service promise, not a decorative bubble. Retailer
     excerpt:
       "Illustrative case study: how a specialty food brand could coordinate launch content, a genuine deadline, fulfilment rules, and an accurate expiry state.",
     coverImage: "/case-study-covers/food-brand-product-launch-countdown.webp",
-    publishedAt: "2026-07-18T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> Illustrative case study: This is a representative scenario created to explain a practical approach. It is not a named customer claim, testimonial, or guarantee of results.
 
 ## Context
@@ -236,7 +236,7 @@ The most important review happens at the boundaries: before opening, during heav
 
 Success would be a launch customers can understand and the fulfilment team can honour. Fewer deadline and eligibility surprises, cleaner handoffs, and an accurate closed state matter as much as order completion. The playbook should also be reusable for the next genuine release without encouraging permanent scarcity theatre.
 
-Brands planning a launch can browse the [Countdown Timer](/tools/countdown), pair it carefully with an [announcement popup](/tools/popup), or [contact JSYXI](/contact) for help connecting campaign presentation to inventory, cart, and fulfilment logic.`,
+Brands planning a launch can browse the [Countdown Timer](/tools/countdown), pair it carefully with an [announcement popup](/tools/popup), or [contact jsyxi](/contact) for help connecting campaign presentation to inventory, cart, and fulfilment logic.`,
   },
   {
     title: "Strengthening High-Consideration Purchases for an Online Jewellery Store",
@@ -244,7 +244,7 @@ Brands planning a launch can browse the [Countdown Timer](/tools/countdown), pai
     excerpt:
       "Illustrative case study: how a jewellery store could combine detailed product evidence, transparent policies, and contextual social proof for considered purchases.",
     coverImage: "/case-study-covers/jewellery-store-social-proof.webp",
-    publishedAt: "2026-07-17T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> Illustrative case study: This is a representative scenario created to explain a practical approach. It is not a named customer claim, testimonial, or guarantee of results.
 
 ## Context
@@ -297,7 +297,7 @@ No single metric defines confidence. A longer product-page visit may reflect use
 
 Success would mean shoppers can evaluate a piece with fewer missing facts, choose the intended option, and understand service and fulfilment before paying. The store should see more specific review content, fewer preventable expectation gaps, and a stronger connection between the product page and the experience the operation can deliver.
 
-The work creates a maintainable evidence system rather than a decorative trust strip. Teams modernising a similar catalogue can explore [E-commerce Development](/services/ecommerce-development), review all [store tools](/tools), or [contact JSYXI](/contact) to plan product data, reviews, and consultation together.`,
+The work creates a maintainable evidence system rather than a decorative trust strip. Teams modernising a similar catalogue can explore [E-commerce Development](/services/ecommerce-development), review all [store tools](/tools), or [contact jsyxi](/contact) to plan product data, reviews, and consultation together.`,
   },
   {
     title: "Creating a Clearer Subscription Journey for a Wellness Brand",
@@ -305,7 +305,7 @@ The work creates a maintainable evidence system rather than a decorative trust s
     excerpt:
       "Illustrative case study: how a wellness brand could clarify subscription value, renewal timing, account controls, and responsible retention communication.",
     coverImage: "/case-study-covers/subscription-brand-retention-journey.webp",
-    publishedAt: "2026-07-16T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> Illustrative case study: This is a representative scenario created to explain a practical approach. It is not a named customer claim, testimonial, or guarantee of results.
 
 ## Context
@@ -358,7 +358,7 @@ The experiment guardrails include refunds, charge disputes, support burden, mess
 
 Success would mean customers choose subscription with a clearer understanding, manage common changes independently, and receive fewer surprising events. The brand should be able to distinguish healthy retention from passive friction and use cancellation themes to improve cadence, content, and service.
 
-The outcome is a more dependable relationship, not merely a more persistent billing state. Teams designing recurring commerce can explore [Software Development](/services/software-development), review supporting [conversion tools](/tools), consult the [help centre](/help), or [contact JSYXI](/contact) about a lifecycle and account-control audit.`,
+The outcome is a more dependable relationship, not merely a more persistent billing state. Teams designing recurring commerce can explore [Software Development](/services/software-development), review supporting [conversion tools](/tools), consult the [help centre](/help), or [contact jsyxi](/contact) about a lifecycle and account-control audit.`,
   },
   {
     title: "Running a Conversion Sprint Without Rebuilding a Shopify Theme",
@@ -366,7 +366,7 @@ The outcome is a more dependable relationship, not merely a more persistent bill
     excerpt:
       "Illustrative case study: how a Shopify team could run an evidence-led conversion sprint through focused template changes instead of a full theme rebuild.",
     coverImage: "/case-study-covers/shopify-store-conversion-sprint.webp",
-    publishedAt: "2026-07-15T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> Illustrative case study: This is a representative scenario created to explain a practical approach. It is not a named customer claim, testimonial, or guarantee of results.
 
 ## Context
@@ -393,7 +393,7 @@ Campaign links land on the closest useful product or collection page. The first 
 
 On the featured product template, title, price, selected option, availability, delivery context, and primary action are made consistent. Variant changes update media and state together. Product facts, dimensions, compatibility, or care guidance move closer to the decision. The cart repeats the exact selected item and makes edits reversible.
 
-The team audits every floating and sticky component. It keeps only the prompt linked to a verified customer need, then configures it through the relevant [JSYXI tools](/tools). A review component supports product evidence, a chat component appears only where human guidance is staffed, and a countdown is allowed only for a real deadline. App code is staged and tested for failure behaviour rather than assumed to be harmless.
+The team audits every floating and sticky component. It keeps only the prompt linked to a verified customer need, then configures it through the relevant [jsyxi tools](/tools). A review component supports product evidence, a chat component appears only where human guidance is staffed, and a countdown is allowed only for a real deadline. App code is staged and tested for failure behaviour rather than assumed to be harmless.
 
 The sprint uses small theme sections and settings that can be disabled independently. Existing content and data models are reused where reliable. The team records changed templates, dependencies, rollback steps, and ownership so the release does not become an undocumented fork.
 
@@ -419,6 +419,6 @@ Where traffic and implementation permit, hypotheses are tested through a control
 
 Success would mean the selected journey is clearer and more reliable without destabilising the rest of the store. The team should leave with a ranked backlog, reusable theme components, cleaner measurement, and evidence about whether a larger redesign is actually justified.
 
-The sprint's value is disciplined learning. It solves known friction now while preserving the ability to iterate. Store teams can explore [Shopify Development](/services/shopify-development), review the [help centre](/help), or [contact JSYXI](/contact) to scope an audit, implementation, and verification cycle.`,
+The sprint's value is disciplined learning. It solves known friction now while preserving the ability to iterate. Store teams can explore [Shopify Development](/services/shopify-development), review the [help centre](/help), or [contact jsyxi](/contact) to scope an audit, implementation, and verification cycle.`,
   },
 ] as const;

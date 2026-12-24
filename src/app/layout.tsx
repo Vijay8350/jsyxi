@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL, SOCIAL_IMAGE } from "@/lib/seo";
 import "./globals.css";
 
-const SITE_TITLE = "jsyxi — No-code widgets & an agency growth engine";
+const SITE_TITLE = "jsyxi — Website widgets & Shopify development agency";
 const SITE_DESCRIPTION =
-  "Build, embed, and measure no-code widgets — reviews, forms, popups, countdowns and more — and turn visitors into leads.";
+  "Free no-code website widgets — reviews, forms, popups, WhatsApp chat and more — plus Shopify, ecommerce and custom software development.";
 
 const metadataBase = new URL(SITE_URL);
-const socialImage = new URL("/og.png", metadataBase);
 
 export const metadata: Metadata = {
   metadataBase,
@@ -17,6 +16,20 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: "jsyxi",
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
+  // Segments that must stay out of search (auth, /app, /admin) export their own
+  // `robots`; Next replaces this whole object for them rather than merging it.
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -24,20 +37,13 @@ export const metadata: Metadata = {
     siteName: "jsyxi",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [
-      {
-        url: socialImage,
-        width: 1731,
-        height: 909,
-        alt: "jsyxi — turn more visits into moments that convert",
-      },
-    ],
+    images: [{ ...SOCIAL_IMAGE }],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [socialImage],
+    images: [SOCIAL_IMAGE.url],
   },
   creator: "jsyxi",
   publisher: "jsyxi",

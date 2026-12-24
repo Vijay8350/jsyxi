@@ -1,9 +1,10 @@
+import { onboarding, type IntentParams } from "@/lib/onboarding";
 import type { Metadata } from "next";
-import { Check, X, Download, FileText, Sparkles } from "lucide-react";
+import { Check, X, Download, FileText } from "lucide-react";
 import { requireWorkspaceContext } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { getWorkspaceUsage } from "@/lib/metering";
-import { formatMoney } from "@/lib/money";
+import { annualPrice, formatMoney } from "@/lib/money";
 import { formatInTz } from "@/lib/time";
 import { Card, CardBody, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +25,8 @@ function Entitlement({ on, children }: { on: boolean; children: React.ReactNode 
   );
 }
 
-export default async function SubscriptionPage() {
+export default async function SubscriptionPage({ searchParams }: { searchParams: Promise<IntentParams> }) {
+  const intent = onboarding(await searchParams);
   const ctx = await requireWorkspaceContext();
   const wsId = ctx.workspace.id;
 
@@ -73,11 +75,9 @@ export default async function SubscriptionPage() {
             <ul className="mt-4 space-y-1.5 text-sm text-slate-600">
               <li className="flex justify-between"><span>Live widgets</span><span className="font-medium text-ink">{current.maxWidgets}</span></li>
               <li className="flex justify-between"><span>Monthly views</span><span className="font-medium text-ink">{current.maxMonthlyViews.toLocaleString("en-IN")}</span></li>
-              <li className="flex justify-between"><span>Team members</span><span className="font-medium text-ink">{current.maxMembers}</span></li>
             </ul>
           </div>
           <ul className="space-y-2">
-            <Entitlement on={current.aiAccess}>AI-powered tools</Entitlement>
             <Entitlement on={current.brandingRemovable}>Remove jsyxi branding</Entitlement>
             <Entitlement on={current.prioritySupport}>Priority support</Entitlement>
             <Entitlement on={current.freeInstallation}>Free installation help</Entitlement>
@@ -92,29 +92,30 @@ export default async function SubscriptionPage() {
         <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {plans.map((p) => {
             const isCurrent = p.id === current.id;
+            const selected = intent.plan === p.slug && !p.isFree;
+            const annual = selected && intent.billing === "annual";
             return (
               <div
                 key={p.id}
+                id={selected ? "selected-plan" : undefined}
                 className={cn(
                   "flex flex-col rounded-xl border bg-white p-5 shadow-sm",
-                  isCurrent ? "border-brand-300 ring-1 ring-brand-100" : "border-line",
+                  selected ? "border-brand-600 ring-2 ring-brand-300" : isCurrent ? "border-brand-300 ring-1 ring-brand-100" : "border-line",
                 )}
               >
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold text-ink">{p.name}</h3>
                   {isCurrent && <Badge tone="brand">Current plan</Badge>}
-                  {!isCurrent && p.aiAccess && <Badge tone="blue"><Sparkles className="h-3 w-3" /> AI</Badge>}
                 </div>
                 <p className="mt-3 text-2xl font-bold text-ink">
-                  {priceLabel(p)}
+                  {annual ? formatMoney(annualPrice(p.priceAmount ?? 0, p.annualDiscount), p.priceCurrency) : priceLabel(p)}
                   {!p.isFree && p.priceAmount != null && (
-                    <span className="text-sm font-normal text-slate-500"> / {p.billingInterval === "annual" ? "yr" : "mo"}</span>
+                    <span className="text-sm font-normal text-slate-500"> / {annual || p.billingInterval === "annual" ? "yr" : "mo"}</span>
                   )}
                 </p>
                 <ul className="mt-4 flex-1 space-y-1.5 text-sm text-slate-600">
                   <li className="flex justify-between"><span>Live widgets</span><span className="font-medium text-ink">{p.maxWidgets}</span></li>
                   <li className="flex justify-between"><span>Monthly views</span><span className="font-medium text-ink">{p.maxMonthlyViews.toLocaleString("en-IN")}</span></li>
-                  <li className="flex justify-between"><span>Team members</span><span className="font-medium text-ink">{p.maxMembers}</span></li>
                   {p.brandingRemovable && <li className="flex items-center gap-1.5 text-emerald-700"><Check className="h-3.5 w-3.5" /> No branding</li>}
                   {p.prioritySupport && <li className="flex items-center gap-1.5 text-emerald-700"><Check className="h-3.5 w-3.5" /> Priority support</li>}
                 </ul>
@@ -122,9 +123,10 @@ export default async function SubscriptionPage() {
                   {isCurrent ? (
                     <div className="rounded-lg border border-line bg-slate-50 py-2 text-center text-sm font-medium text-slate-500">Your plan</div>
                   ) : p.isFree ? (
-                    <div className="rounded-lg border border-line bg-slate-50 py-2 text-center text-sm text-slate-400">Downgrade — contact us</div>
+                    <a href="/contact" className="block rounded-lg border border-line bg-slate-50 py-2 text-center text-sm text-brand-800">Contact us to downgrade</a>
                   ) : (
-                    <PlanUpgradeButton planSlug={p.slug} />
+                    <PlanUpgradeButton planSlug={p.slug} billing={annual ? "annual" : "monthly"}
+                      label={selected ? "Request " + p.name + (annual ? " yearly" : " monthly") : undefined} />
                   )}
                 </div>
               </div>

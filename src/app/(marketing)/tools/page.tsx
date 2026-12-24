@@ -1,3 +1,5 @@
+import { PageSchema } from "@/components/seo/page-schema";
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Activity, BarChart3, Code2, MousePointerClick, Palette, ShieldCheck } from "lucide-react";
@@ -6,16 +8,16 @@ import { ToolsCatalog, type CatalogTool } from "@/components/marketing/tools-cat
 import { DualCta, PageHero } from "@/components/marketing/sections";
 import { Reveal } from "@/components/marketing/reveal";
 
-export const metadata: Metadata = {
-  title: "Tools catalog",
-  description:
-    "Browse jsyxi's no-code widgets — reviews, forms, popups, countdowns, WhatsApp chat, FAQ, Instagram feed, and maps. Try any of them live before you sign up.",
-};
+export const metadata: Metadata = pageMetadata(
+  "/tools",
+  "Widget catalogue",
+  "Browse jsyxi's no-code widgets — reviews, forms, popups, countdowns, WhatsApp chat, FAQ, Instagram feed, and maps. Try any of them live before you sign up.",
+);
 
 const STEPS = [
-  { icon: MousePointerClick, t: "Pick & customize", d: "Choose a widget and tune every colour and word with a live preview." },
+  { icon: MousePointerClick, t: "Pick & customise", d: "Choose a widget and tune every colour and word with a live preview." },
   { icon: Code2, t: "Publish & embed", d: "Copy one line of code into your site — updates go live in minutes." },
-  { icon: BarChart3, t: "Measure & grow", d: "Track views and conversions, with leads routed to your CRM." },
+  { icon: BarChart3, t: "Measure & grow", d: "Compare widget views and monitor your monthly usage." },
 ];
 
 const SYSTEM_FEATURES = [
@@ -57,14 +59,15 @@ export default async function ToolsPage() {
 
   return (
     <>
+      <PageSchema path="/tools" name="Widget catalogue" type="CollectionPage" />
       <PageHero
         badge={`${tools.length} no-code widgets · one line of code`}
         title="The widget toolkit for"
         highlight="growing stores"
         description="Everything you need to add social proof, capture leads, and create urgency — no developer required. Try any widget live, then publish when it feels right."
-        primary={{ href: "#catalog", label: "Browse tools" }}
+        primary={{ href: "#catalog", label: "Browse widgets" }}
         secondary={{ href: "/pricing", label: "See pricing" }}
-        note="Every tool includes a live, no-signup demo."
+        note="Every widget includes a live, no-signup demo."
       />
 
       {/* Connected product visual */}

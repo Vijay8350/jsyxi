@@ -8,6 +8,7 @@ import { TOOLS, CATEGORIES } from "../src/lib/tools/registry";
 import { defaultsFromSchema } from "../src/lib/tools/types";
 import { gstBreakdownInclusive } from "../src/lib/money";
 import { financialYear, addMonths, dayKeyToColumnDate, localDateKey } from "../src/lib/time";
+import { foundationContent } from "./foundation-content";
 import { BLOG_LIBRARY } from "./blog-library";
 import { CASE_STUDY_LIBRARY } from "./case-study-library";
 
@@ -71,7 +72,7 @@ async function seedTools(categoryMap: Map<string, string>) {
             name: tpl.name,
             useCase: tpl.useCase,
             industry: tpl.industry,
-            presetConfig: { ...base, ...tpl.preset } as object,
+            presetConfig: (t.key === "calendar" ? tpl.preset : { ...base, ...tpl.preset }) as object,
             status: "published",
             sortOrder: tsort++,
           },
@@ -100,7 +101,7 @@ async function seedPlans() {
       brandingRemovable: true, prioritySupport: true, freeInstallation: true, sortOrder: 2,
     },
     {
-      slug: "agency", name: "Agency", isFree: false, priceAmount: 499900,
+      slug: "agency", name: "Business", isFree: false, priceAmount: 499900,
       maxWidgets: 50, maxMonthlyViews: 1000000, maxProjects: 50, maxMembers: 10,
       brandingRemovable: true, prioritySupport: true, freeInstallation: true, sortOrder: 3,
     },
@@ -155,7 +156,7 @@ async function seedQueues() {
   const queues = [
     { slug: "new-leads", name: "New leads", isDefault: true, serviceTopicMap: [] as string[], assignmentMode: "manual" as const, sortOrder: 0 },
     { slug: "upgrades", name: "Upgrades", isDefault: false, serviceTopicMap: ["request-upgrade"], assignmentMode: "manual" as const, sortOrder: 1 },
-    { slug: "quotes", name: "Sales quotes", isDefault: false, serviceTopicMap: ["quote"], assignmentMode: "round_robin" as const, sortOrder: 2 },
+    { slug: "quotes", name: "Sales quotes", isDefault: false, serviceTopicMap: ["quote", "shopify-development", "ecommerce-development", "software-development", "custom-crm-development", "system-application-development", "server-network-solutions", "mobile-app-development", "digital-marketing-seo", "widget-setup"], assignmentMode: "round_robin" as const, sortOrder: 2 },
     { slug: "consultations", name: "Consultations", isDefault: false, serviceTopicMap: ["consultation"], assignmentMode: "round_robin" as const, sortOrder: 3 },
   ];
   for (const q of queues) {
@@ -194,90 +195,29 @@ async function seedIncentives() {
   return program;
 }
 
-async function seedTestimonials() {
-  if ((await prisma.siteTestimonial.count()) > 0) return;
-  await prisma.siteTestimonial.createMany({
-    data: [
-      { authorName: "Neha Kapoor", authorRole: "Founder, Bloom Botanicals", rating: 5, body: "We added reviews and a countdown to our store in an afternoon. Conversions are up and support has been fantastic.", approved: true, featured: true, sortOrder: 0 },
-      { authorName: "Arjun Verma", authorRole: "Marketing Lead, TenderLeaf", rating: 5, body: "The lead forms plug straight into our CRM. It replaced three separate tools for us.", approved: true, featured: true, sortOrder: 1 },
-      { authorName: "Divya R.", authorRole: "Owner, Studio Craft", rating: 5, body: "No code, no fuss. The WhatsApp button alone paid for itself in a week.", approved: true, featured: true, sortOrder: 2 },
-      { authorName: "Karan M.", authorRole: "Agency Partner", rating: 4, body: "Managing multiple client widgets from one place is a huge time saver.", approved: true, featured: false, sortOrder: 3 },
-    ],
-  });
-}
-
-// Per-tool reviews shown under each widget's live demo on /tools/[key]. Idempotent
-// alongside the general testimonials above (guarded on tool-scoped rows existing).
-async function seedToolTestimonials() {
-  if ((await prisma.siteTestimonial.count({ where: { toolKey: { not: null } } })) > 0) return;
-  const byTool: Record<string, { authorName: string; authorRole: string; rating: number; body: string }[]> = {
-    reviews: [
-      { authorName: "Priya S.", authorRole: "Owner, Saffron Kitchen", rating: 5, body: "Star ratings from real buyers now sit right on our product pages — average order value climbed within the first month." },
-      { authorName: "Rahul Nair", authorRole: "D2C Founder", rating: 5, body: "Importing reviews took minutes and the layouts look native to our theme. Social proof that actually converts." },
-      { authorName: "Meera J.", authorRole: "Marketing, Urban Roots", rating: 4, body: "Moderation and replies are handy. Would love a couple more layout presets, otherwise excellent." },
-    ],
-    countdown: [
-      { authorName: "Aditya K.", authorRole: "Growth, PixelCart", rating: 5, body: "Our flash-sale countdown created real urgency — checkout completions jumped on sale days." },
-      { authorName: "Sana M.", authorRole: "Founder, Bloom & Co", rating: 5, body: "Set it up for a launch in five minutes. The evergreen per-visitor timer is brilliant." },
-    ],
-    form: [
-      { authorName: "Vikram D.", authorRole: "Ops Lead, TenderLeaf", rating: 5, body: "Every submission lands as a lead in our dashboard. Replaced a paid form tool entirely." },
-      { authorName: "Nisha R.", authorRole: "Studio Craft", rating: 4, body: "Clean builder, good validation. Booking enquiries doubled after we embedded it." },
-    ],
-    whatsapp: [
-      { authorName: "Imran S.", authorRole: "Retailer", rating: 5, body: "The floating WhatsApp button is the best add we made — customers message us before they bounce." },
-      { authorName: "Kavya P.", authorRole: "Boutique owner", rating: 5, body: "Pre-filled messages and business hours make it feel professional. Paid for itself in a week." },
-    ],
-    faq: [
-      { authorName: "Deepak V.", authorRole: "Support Lead", rating: 5, body: "Support tickets dropped noticeably once the FAQ accordion went live on our key pages." },
-      { authorName: "Ananya T.", authorRole: "Founder", rating: 4, body: "Searchable, clean, and easy to update. Exactly what we needed." },
-    ],
-    popup: [
-      { authorName: "Rohan G.", authorRole: "Ecommerce Manager", rating: 5, body: "Email captures via the exit popup grew our list fast without annoying visitors." },
-      { authorName: "Sneha L.", authorRole: "Marketer", rating: 4, body: "Targeting rules are flexible — great for announcements and offers." },
-    ],
-    instagram: [
-      { authorName: "Tara M.", authorRole: "Creator brand", rating: 5, body: "The Instagram feed keeps our homepage fresh automatically and looks gorgeous on mobile." },
-    ],
-    maps: [
-      { authorName: "Harish B.", authorRole: "Café owner", rating: 5, body: "Customers find our store instantly now — directions in one tap, no more 'where are you?' calls." },
-    ],
-    gallery: [
-      { authorName: "Fatima Z.", authorRole: "Photographer", rating: 5, body: "A stunning way to show my portfolio. The lightbox is smooth and fast." },
-    ],
-    slider: [
-      { authorName: "Manish A.", authorRole: "Agency", rating: 4, body: "Perfect for hero banners and client testimonials. Easy to theme to each brand." },
-    ],
-  };
-  const rows = Object.entries(byTool).flatMap(([toolKey, list]) =>
-    list.map((r, i) => ({ ...r, approved: true, featured: false, sortOrder: i, toolKey })),
-  );
-  await prisma.siteTestimonial.createMany({ data: rows });
-}
-
 // Knowledge base powering the site AI assistant. Idempotent (adds the starter set
 // once); staff then grow/edit it at /admin/knowledge. Each article is plain prose
 // the assistant answers from — see src/lib/knowledge.ts for how it's retrieved.
 async function seedKnowledge() {
   if ((await prisma.knowledgeArticle.count()) > 0) return;
   const articles: { title: string; content: string; category: string; keywords: string }[] = [
-    { title: "What is Jsyxi", category: "Overview", keywords: "about platform widgets elfsight", content: "Jsyxi is a no-code platform for embeddable website widgets. You pick a widget from the catalog, customize it in a simple form with a live preview, publish it, and add it to any website with a single line of embed code. There are 49+ widgets covering social proof, marketing, lead capture, contact and chat, content, and utilities. Jsyxi also offers an agency service that can set widgets up for you." },
-    { title: "Pricing and plans", category: "Pricing", keywords: "price cost plan free pro agency subscription billing", content: "Jsyxi has a free plan to start, plus paid plans that raise limits and remove Jsyxi branding. The free plan lets you publish a widget with a small 'Made with Jsyxi' badge. Paid plans add more published widgets, higher monthly view limits, and branding removal. Paid plans are currently set up with the team (contact us or use the Upgrade option) rather than self-serve checkout. See the Pricing page for current tiers and limits." },
-    { title: "Free plan", category: "Pricing", keywords: "free forever trial no credit card", content: "Yes, there is a free plan and no credit card is required to start. You can build and publish a widget for free; it shows a small Jsyxi badge. Upgrade later to remove branding and raise view/widget limits." },
+    { title: "What is jsyxi", category: "Overview", keywords: "about platform widgets elfsight", content: "jsyxi is a no-code platform for embeddable website widgets. You pick a widget from the catalog, customize it in a simple form with a live preview, publish it, and add it to any website with a single line of embed code. There are 49 widgets covering social proof, marketing, lead capture, contact and chat, content, and utilities. jsyxi also offers an agency service that can set widgets up for you." },
+    { title: "Pricing and plans", category: "Pricing", keywords: "price cost plan free pro agency subscription billing", content: "jsyxi has a free plan to start, plus paid plans that raise limits and remove jsyxi branding. The free plan lets you publish a widget with a small 'Made with jsyxi' badge. Paid plans add more published widgets, higher monthly view limits, and branding removal. Paid plans are currently set up with the team (contact us or use the Upgrade option) rather than self-serve checkout. See the Pricing page for current tiers and limits." },
+    { title: "Free plan", category: "Pricing", keywords: "free forever trial no credit card", content: "Yes, there is a free plan and no credit card is required to start. You can build and publish a widget for free; it shows a small jsyxi badge. Upgrade later to remove branding and raise view/widget limits." },
     { title: "How to add a widget to your site (embed)", category: "Getting started", keywords: "embed install script snippet code add publish how", content: "1) Pick a widget from the catalog and customize it with the live preview. 2) Click Publish. 3) Copy the one-line embed snippet — it looks like <script async src=\"https://jsyxi.com/embed/v1.js\" data-jsyxi=\"YOUR_KEY\"></script>. 4) Paste it into your site's HTML where you want the widget to appear (or in the theme/footer for floating widgets). Updates you publish later appear automatically — no need to change the snippet." },
-    { title: "Supported platforms", category: "Getting started", keywords: "shopify wordpress wix webflow squarespace custom html cms compatible", content: "Jsyxi works on any website or CMS because the embed is a standard script tag: Shopify, WordPress, Wix, Webflow, Squarespace, and custom-coded sites all work. On Shopify you paste the snippet into a theme section or custom-HTML block; on WordPress into a Custom HTML block or the theme; on Wix via an Embed/HTML element." },
-    { title: "The widget catalog (49+ widgets)", category: "Widgets", keywords: "list all widgets catalog tools categories what", content: "49+ widgets across categories. Social proof: All-in-One Reviews, Rating Badge, Stats Counter, Logo Showcase, Visitor Counter, Testimonial Slider. Marketing: Popup/Announcement, Announcement Bar, Countdown Timer, Coupon Code, Promo Banner, Share Buttons. Forms & leads: Form Builder. Contact & chat: WhatsApp Chat, Social Media Icons, Contact Card, AI Assistant. Content: FAQ Accordion, Photo Gallery, Image Slider, Before/After, Portfolio, Tabs, Video Popup, Audio Player, Image Hotspots, Pricing Table, Comparison Table, Feature Grid, Timeline, Marquee Ticker, Typing Effect, Flip Cards, Instagram Feed. Utilities: Maps & Store Locator, Business Hours, Back to Top, Reading Progress Bar, Calculator, Calendar, Jobs Board, Age Gate, Cookie Consent, Accessibility, Restaurant Menu." },
+    { title: "Supported platforms", category: "Getting started", keywords: "shopify wordpress wix webflow squarespace custom html cms compatible", content: "jsyxi works on any website or CMS because the embed is a standard script tag: Shopify, WordPress, Wix, Webflow, Squarespace, and custom-coded sites all work. On Shopify you paste the snippet into a theme section or custom-HTML block; on WordPress into a Custom HTML block or the theme; on Wix via an Embed/HTML element." },
+    { title: "The widget catalog (49 widgets)", category: "Widgets", keywords: "list all widgets catalog tools categories what", content: "49 widgets across categories. Social proof: All-in-One Reviews, Rating Badge, Stats Counter, Logo Showcase, Visitor Counter, Testimonial Slider. Marketing: Popup/Announcement, Announcement Bar, Countdown Timer, Coupon Code, Promo Banner, Share Buttons. Forms & leads: Form Builder. Contact & chat: WhatsApp Chat, Social Media Icons, Contact Card, AI Assistant. Content: FAQ Accordion, Photo Gallery, Image Slider, Before/After, Portfolio, Tabs, Video Popup, Audio Player, Image Hotspots, Pricing Table, Comparison Table, Feature Grid, Timeline, Marquee Ticker, Typing Effect, Flip Cards, Instagram Feed. Utilities: Maps & Store Locator, Business Hours, Back to Top, Reading Progress Bar, Calculator, Calendar, Jobs Board, Age Gate, Cookie Consent, Accessibility, Restaurant Menu." },
     { title: "Social proof widgets", category: "Widgets", keywords: "reviews ratings testimonials stats logos trust", content: "Build trust with: All-in-One Reviews (star reviews in grid/carousel/list), Rating Badge (an average star score + review count), Stats Counter (animated numbers), Testimonial Slider (rotating quotes), Logo Showcase (client/press logos), and Visitor Counter (live view count from your real first-party analytics)." },
     { title: "Marketing and urgency widgets", category: "Widgets", keywords: "popup countdown coupon announcement banner sale offer urgency", content: "Drive action with: Countdown Timer (create urgency for sales/launches), Popup & Announcement (sticky bar or timed modal), Announcement Bar (dismissible top/bottom bar), Coupon Code (one-click copy promo code), Promo Banner (a bold CTA band), and Share Buttons (share your page to social networks)." },
-    { title: "Lead capture and forms", category: "Widgets", keywords: "form leads contact capture crm email signup newsletter", content: "The Form Builder collects leads with a customizable form; submissions land in your Jsyxi workspace as leads (Service Requests). Combine it with popups or banners to capture emails and enquiries. The WhatsApp Chat and AI Assistant widgets also help turn visitors into conversations." },
+    { title: "Lead capture and forms", category: "Widgets", keywords: "form leads contact capture crm email signup newsletter", content: "The Form Builder collects leads with a customizable form; submissions land in your jsyxi workspace as leads (Service Requests). Combine it with popups or banners to capture emails and enquiries. The WhatsApp Chat and AI Assistant widgets also help turn visitors into conversations." },
     { title: "Contact and chat widgets", category: "Widgets", keywords: "whatsapp chat contact social icons assistant message", content: "Stay reachable with: WhatsApp Chat (a floating button that opens WhatsApp with a pre-filled message), Social Media Icons (link all your profiles), Contact Card (a tidy business card with call/email/directions), and the AI Assistant (a floating chat bubble that answers from your own knowledge base)." },
     { title: "AI Assistant widget", category: "Widgets", keywords: "chatbot ai assistant bot deepseek train knowledge", content: "The AI Assistant widget is a floating chat bubble you add to your own site. You train it with your own Q&A and business info in the builder; it answers visitors from that knowledge (and can use AI for questions outside the exact Q&A). It falls back gracefully when AI isn't configured. Great for support deflection and pre-sales questions." },
     { title: "Customizing a widget (the builder)", category: "Getting started", keywords: "customize edit builder colors preview design options", content: "Every widget is configured in a simple form with tabs for Content, Layout, Style, and Behaviour, and a live preview that updates as you type. Change text, colours, layout, and behaviour to match your brand — no code. Autosave keeps a draft; Publish makes it live." },
-    { title: "Branding removal", category: "Pricing", keywords: "remove branding badge made with jsyxi white label", content: "Free widgets show a small 'Made with Jsyxi' badge. Upgrading to a paid plan removes the badge so widgets look fully native to your site." },
-    { title: "Analytics and view limits", category: "How it works", keywords: "views analytics metering limit traffic counts", content: "Jsyxi meters widget views with bot and duplicate-view protection and shows clear analytics. Plans include a monthly view allowance. If you go over the limit, widgets keep working (they don't break) — branding is simply shown until you upgrade." },
-    { title: "The agency service", category: "Services", keywords: "agency done for you setup build service consultation help", content: "Beyond self-serve widgets, Jsyxi offers an agency service: the team can design and set up widgets (and a wider growth stack) for you. Book a free consultation from the site or the Contact page and we'll help plan it." },
+    { title: "Branding removal", category: "Pricing", keywords: "remove branding badge made with jsyxi white label", content: "Free widgets show a small 'Made with jsyxi' badge. Upgrading to a paid plan removes the badge so widgets look fully native to your site." },
+    { title: "Analytics and view limits", category: "How it works", keywords: "views analytics metering limit traffic counts", content: "jsyxi meters widget views with bot and duplicate-view protection and shows clear analytics. Plans include a monthly view allowance. If you go over the limit, widgets keep working (they don't break) — branding is simply shown until you upgrade." },
+    { title: "The agency service", category: "Services", keywords: "agency done for you setup build service consultation help", content: "Beyond self-serve widgets, jsyxi is a development agency: we build Shopify stores and apps, ecommerce websites, custom software and CRMs, and we can set up widgets for you. Every project gets a written quote in INR including GST. Book a free consultation at /contact?mode=consultation." },
     { title: "Creating an account and signing in", category: "Getting started", keywords: "sign up account login register create start", content: "Click Start free / Sign up to create a free account, then open the catalog to build your first widget. Log in any time from the Log in link. Accounts support optional two-factor authentication for extra security." },
-    { title: "Security and performance", category: "How it works", keywords: "secure fast performance speed privacy safe loading", content: "Widgets are built to be lightweight and load quickly so they don't slow your page or hurt SEO. The embed is a single async script. Form and view data is handled with bot/spam protection, and account logins support two-factor authentication." },
+    { title: "Security and performance", category: "How it works", keywords: "secure fast performance speed privacy safe loading", content: "Widgets are built to be lightweight. The embed is a single async script, so it does not block your page from loading; test page speed on your own site after adding a widget. Form and view data is handled with bot/spam protection, and account logins support two-factor authentication." },
     { title: "Getting help / contact", category: "Support", keywords: "support help contact email team question problem", content: "For help, use the Contact page to reach the team, or book a free consultation. You can also explore the Tools catalog (every widget has a live, no-signup demo) and the Blog for guides. If something isn't covered here, contact the team and we'll follow up." },
   ];
   await prisma.knowledgeArticle.createMany({
@@ -285,23 +225,18 @@ async function seedKnowledge() {
   });
 }
 
-async function seedContent(staffMap: Map<string, string>) {
+async function seedContent() {
   if ((await prisma.contentItem.count()) > 0) return;
-  const author = staffMap.get("content") ?? null;
   const now = new Date();
   await prisma.contentItem.createMany({
-    data: [
-      { type: "blog", title: "5 widgets every store should install in 2026", slug: "5-widgets-every-store-2026", excerpt: "From reviews to countdowns — the no-code additions that move the needle.", body: "Social proof, urgency, and easy contact are the three levers that lift conversion. Here's how to add all three without touching your theme's code...", status: "published", authorStaffId: author, publishedAt: now },
-      { type: "blog", title: "How to collect more leads without a developer", slug: "collect-more-leads-no-developer", excerpt: "A practical guide to lead-gen forms that actually convert.", body: "The best lead form is short, focused, and routed to the right person instantly. In this guide we walk through building one...", status: "published", authorStaffId: author, publishedAt: now },
-      { type: "case_study", title: "Bloom Botanicals grew repeat sales 32% with reviews + countdowns", slug: "bloom-botanicals-case-study", excerpt: "How a small skincare brand used social proof and urgency together.", body: "Bloom Botanicals wanted to build trust with first-time visitors while nudging returning customers to act...", status: "published", authorStaffId: author, publishedAt: now },
-      { type: "help_article", title: "Installing your widget's embed snippet", slug: "installing-embed-snippet", excerpt: "Copy one line of code into your site — here's how, on every platform.", body: "Every widget you publish comes with a single embed snippet. Copy it from the builder and paste it before the closing </body> tag...", status: "published", authorStaffId: author, publishedAt: now },
-      { type: "help_article", title: "Understanding views and your monthly limit", slug: "understanding-views-and-limits", excerpt: "What counts as a view, and what happens if you go over.", body: "A view is counted once per visitor per page load of a published widget, after excluding bots and duplicates within 30 minutes...", status: "published", authorStaffId: author, publishedAt: now },
-    ],
+    data: foundationContent.map(({ type, title, slug, excerpt, body, coverImage }) => ({
+      type, title, slug, excerpt, body, coverImage, status: "published", publishedAt: now,
+    })),
   });
 }
 
-async function seedBlogLibrary(staffMap: Map<string, string>) {
-  const authorStaffId = staffMap.get("content") ?? null;
+async function seedBlogLibrary() {
+  const authorStaffId = null;
 
   for (const post of BLOG_LIBRARY) {
     await prisma.contentItem.upsert({
@@ -471,7 +406,7 @@ async function seedServices() {
       features: ["Custom theme design & development", "Private & public app development", "Headless / Hydrogen storefronts", "Payment, shipping & ERP integrations", "Speed & Core Web Vitals tuning", "Migration from other platforms"],
     },
     {
-      slug: "ecommerce-development", title: "E-commerce Development", icon: "cart",
+      slug: "ecommerce-development", title: "Ecommerce Development", icon: "cart",
       tagline: "Sell anywhere, on any platform.",
       summary: "End-to-end online stores on WooCommerce, Magento, or a fully custom stack.",
       description:
@@ -495,8 +430,8 @@ async function seedServices() {
       features: ["Custom pipelines & stages", "Lead capture & auto-routing", "Task & follow-up automation", "Role-based access control", "Dashboards & sales reporting", "Email, WhatsApp & telephony integration"],
     },
     {
-      slug: "system-application-development", title: "System Application Development", icon: "app",
-      tagline: "Enterprise systems that run your operation.",
+      slug: "system-application-development", title: "ERP & Inventory Software", icon: "app",
+      tagline: "Inventory, billing and operations software for growing businesses.",
       summary: "ERP, inventory, and operations software that ties your business together.",
       description:
         "We build the backbone systems that keep operations running — ERP modules, inventory and warehouse management, billing, and internal portals — engineered for reliability and real-time visibility.\n\nBuilt to integrate with your existing tools and to grow as your processes mature.",
@@ -546,13 +481,11 @@ async function main() {
   console.log("  lead queues: 4 (New leads default, Upgrades)");
   await seedIncentives();
   console.log("  incentive program: referral + 2 coupons");
-  await seedTestimonials();
-  await seedToolTestimonials();
   await seedKnowledge();
-  await seedContent(staffMap);
-  await seedBlogLibrary(staffMap);
+  await seedContent();
+  await seedBlogLibrary();
   await seedCaseStudyLibrary(staffMap);
-  console.log("  marketing content + testimonials");
+  console.log("  marketing content");
   await seedServices();
   console.log("  agency services: 8");
   await seedDemoCustomer(planMap, toolMap);

@@ -5,7 +5,7 @@ export const BLOG_POSTS_B = [
     excerpt:
       "A practical framework for better popup timing, targeting, copy, mobile behaviour, and measurement—so you can earn action without interrupting every visitor.",
     coverImage: "/blog-covers/popups-without-annoying-visitors.webp",
-    publishedAt: "2026-07-27T09:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `A popup is not automatically annoying. An irrelevant interruption is.
 
 That distinction matters because a well-timed popup can help a visitor discover an offer, understand a deadline, or choose the next step. The same message shown too early, too often, or without a clear way to dismiss it can damage trust before the visitor has even seen the page.
@@ -41,7 +41,7 @@ Useful triggers include:
 - A cart or product condition that makes the message relevant.
 - A deliberate click on a compact teaser or help prompt.
 
-You can configure a focused modal or announcement bar with the [Jsyxi Popup & Announcement Bar](/tools/popup), then review it in the context of the actual page rather than only inside a builder preview.
+You can configure a focused modal or announcement bar with the [jsyxi Popup & Announcement Bar](/tools/popup), then review it in the context of the actual page rather than only inside a builder preview.
 
 ## Make the value obvious before the form
 
@@ -135,7 +135,7 @@ Compare audiences and trigger strategies, not just colours. A more relevant mess
 - [ ] The page remains stable and responsive.
 - [ ] Success is measured beyond raw submissions.
 
-A premium popup feels like part of the journey, not something placed on top of it. Start with one focused campaign in the [Popup & Announcement Bar builder](/tools/popup). If you want help mapping triggers, accessibility, and storefront performance together, [talk to the Jsyxi team](/contact).`,
+A premium popup feels like part of the journey, not something placed on top of it. Start with one focused campaign in the [Popup & Announcement Bar builder](/tools/popup). If you want help mapping triggers, accessibility, and storefront performance together, [talk to the jsyxi team](/contact).`,
   },
   {
     title: "Shopify Conversion Optimization Without a Full Theme Redesign",
@@ -143,7 +143,7 @@ A premium popup feels like part of the journey, not something placed on top of i
     excerpt:
       "Improve product discovery, product pages, cart confidence, and storefront speed through focused Shopify changes—without replacing a theme that already works.",
     coverImage: "/blog-covers/shopify-conversion-no-redesign.webp",
-    publishedAt: "2026-07-26T09:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `A full Shopify theme redesign can be the right move when a store has outgrown its structure, brand, or technical foundation. It is not the only path to better conversion.
 
 Many stores have a theme that is broadly sound but accumulated friction through unclear product information, weak merchandising, conflicting apps, slow media, and a cart experience that leaves questions unanswered. In that situation, focused changes can improve the buying journey faster and with less operational risk than rebuilding every template.
@@ -273,7 +273,7 @@ Focused optimization should not preserve a foundation that no longer serves the 
 - [ ] Changes are released in understandable groups.
 - [ ] Post-release monitoring has an owner.
 
-You do not need to replace every template to make meaningful progress. Start with the highest-friction customer decision, improve it carefully, and use what you learn to choose the next change. For hands-on theme, app, and conversion work, explore [Jsyxi Shopify development](/services/shopify-development) or [request a storefront review](/contact).`,
+You do not need to replace every template to make meaningful progress. Start with the highest-friction customer decision, improve it carefully, and use what you learn to choose the next change. For hands-on theme, app, and conversion work, explore [jsyxi Shopify development](/services/shopify-development) or [request a storefront review](/contact).`,
   },
   {
     title: "Protecting Core Web Vitals When Adding Third-Party Widgets",
@@ -281,7 +281,7 @@ You do not need to replace every template to make meaningful progress. Start wit
     excerpt:
       "Keep analytics, reviews, chat, forms, and marketing widgets from destabilizing your site with deliberate loading, reserved space, clear ownership, and field monitoring.",
     coverImage: "/blog-covers/core-web-vitals-lightweight-widgets.webp",
-    publishedAt: "2026-07-25T09:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `Third-party widgets are useful because they let a team add reviews, chat, forms, analytics, experimentation, and campaign features without building every capability from scratch. They are risky for the same reason: code outside the main application can enter the critical rendering path, change layout, compete for the main thread, and evolve on a schedule you do not control.
 
 The answer is not to ban integrations. It is to give each integration a performance budget, a loading strategy, and an owner.
@@ -402,6 +402,6 @@ A useful performance budget is an operational agreement. It can include:
 - [ ] Baseline and integrated performance traces are compared.
 - [ ] Real-user monitoring and ownership are in place.
 
-Third-party functionality can coexist with a fast, stable site when it is treated as part of the architecture rather than pasted in at the end. Explore the curated [Jsyxi widget tools](/tools), review the [installation guidance](/help/installing-embed-snippet), or [contact Jsyxi](/contact) for help auditing a complex integration stack.`,
+Third-party functionality can coexist with a fast, stable site when it is treated as part of the architecture rather than pasted in at the end. Explore the curated [jsyxi widget tools](/tools), review the [installation guidance](/help/installing-embed-snippet), or [contact jsyxi](/contact) for help auditing a complex integration stack.`,
   },
 ] as const;

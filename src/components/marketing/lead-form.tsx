@@ -38,7 +38,7 @@ export function LeadForm({
   const [requestKey, setRequestKey] = useState("");
 
   useEffect(() => {
-    setRequestKey(crypto.randomUUID());
+    queueMicrotask(() => setRequestKey(crypto.randomUUID()));
   }, []);
 
   if (state.ok) {
@@ -79,7 +79,7 @@ export function LeadForm({
 
       {showPhone && (
         <Field label="Phone (optional)" htmlFor="lf-phone" error={state.fieldErrors?.phone}>
-          <Input id="lf-phone" name="phone" type="tel" autoComplete="tel" placeholder="+91 98765 43210" />
+          <Input id="lf-phone" name="phone" type="tel" autoComplete="tel" placeholder="Include country code" />
         </Field>
       )}
 

@@ -7,7 +7,7 @@ export const BLOG_POSTS_G: BlogLibraryPost[] = [
     excerpt:
       "Find the searches that actually produce orders: intent over volume, category and product page mapping, long-tail opportunities, and what to ignore.",
     coverImage: "/blog-covers/keyword-research-for-ecommerce.webp",
-    publishedAt: "2026-04-21T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "SEO",
       coverHeadline: "Search volume is not demand",
@@ -154,7 +154,7 @@ If you want the research and the page plan done for you, see our [digital market
     excerpt:
       "Most store blogs publish for the sake of publishing. How to choose topics that support buying decisions, structure articles to convert, and measure what pays.",
     coverImage: "/blog-covers/blog-content-strategy-for-ecommerce.webp",
-    publishedAt: "2026-04-24T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Content",
       coverHeadline: "Publish less, and closer to the purchase",
@@ -303,7 +303,7 @@ List the ten questions your support and sales teams answer most often before a p
     excerpt:
       "Your business profile often outranks your website locally. How to complete it properly, keep it current, handle reviews, and avoid the edits that get you suspended.",
     coverImage: "/blog-covers/google-business-profile-optimization.webp",
-    publishedAt: "2026-04-28T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "SEO",
       coverHeadline: "The listing that decides local visits",
@@ -448,7 +448,7 @@ If you want it managed alongside your wider search work, see our [digital market
     excerpt:
       "A practical accessibility checklist for small teams: contrast, keyboard access, labels, focus, motion, and the widget behaviours that most often lock people out.",
     coverImage: "/blog-covers/website-accessibility-checklist-wcag.webp",
-    publishedAt: "2026-05-01T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Accessibility",
       coverHeadline: "The checks that catch most real problems",
@@ -611,7 +611,7 @@ Spend one afternoon on the five checks above for your homepage, a product page, 
     excerpt:
       "How many fields, which fields, where to place the form, what to promise, and how to avoid collecting a list of people who will never become customers.",
     coverImage: "/blog-covers/lead-capture-form-best-practices.webp",
-    publishedAt: "2026-05-05T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Leads",
       coverHeadline: "Fewer fields, better leads",
@@ -779,7 +779,7 @@ Cut your main enquiry form to the fields you will genuinely use, add a specific 
     excerpt:
       "Stop treating every enquiry the same. A lightweight scoring framework a small team can run without a data science project or an enterprise CRM.",
     coverImage: "/blog-covers/lead-qualification-scoring-framework.webp",
-    publishedAt: "2026-05-08T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Leads",
       coverHeadline: "Which enquiries deserve the next hour",
@@ -935,7 +935,7 @@ Write down your four qualification questions, agree the five stages with whoever
     excerpt:
       "A click-to-chat button, the Business app, and the Business Platform solve different problems at very different costs. How to choose the right one for your stage.",
     coverImage: "/blog-covers/whatsapp-business-api-vs-click-to-chat.webp",
-    publishedAt: "2026-05-12T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Leads",
       coverHeadline: "Choose the smallest thing that works",
@@ -1089,7 +1089,7 @@ If you are not on WhatsApp yet, add a click-to-chat button with a pre-filled mes
     excerpt:
       "What a CRM actually needs to do for a small team, when a spreadsheet is still enough, and how to avoid buying a system nobody updates.",
     coverImage: "/blog-covers/crm-for-small-business-guide.webp",
-    publishedAt: "2026-05-15T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "CRM",
       coverHeadline: "The system your team will actually update",
@@ -1247,7 +1247,7 @@ If your process does not fit standard tools, our [custom CRM development service
     excerpt:
       "The gap between an enquiry and your first reply predicts conversion better than almost anything else. How to measure it and how to close it without hiring.",
     coverImage: "/blog-covers/lead-response-time-speed-to-lead.webp",
-    publishedAt: "2026-05-19T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Leads",
       coverHeadline: "The first reply wins more than the best pitch",
@@ -1391,7 +1391,7 @@ Measure your real first human response time for the last month, including the en
     excerpt:
       "Turn form submissions and chats into tracked records with owners, sources, and follow-ups - so you can see which pages produce revenue, not just traffic.",
     coverImage: "/blog-covers/website-to-crm-workflow.webp",
-    publishedAt: "2026-05-22T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "CRM",
       coverHeadline: "From submission to tracked opportunity",

@@ -22,7 +22,7 @@ export default async function AnalyticsPage() {
   const start = today.minus({ days: WINDOW_DAYS - 1 });
   const startColumnDate = new Date(`${start.toISODate()}T00:00:00.000Z`);
 
-  const [usage, byDate, byWidget, widgets] = await Promise.all([
+  const [usage, byDate, byWidget, widgets, leads] = await Promise.all([
     getWorkspaceUsage(wsId),
     prisma.viewDailyAggregate.groupBy({
       by: ["date"],
@@ -32,11 +32,16 @@ export default async function AnalyticsPage() {
     prisma.viewDailyAggregate.groupBy({
       by: ["widgetId"],
       where: { workspaceId: wsId, date: { gte: startColumnDate } },
-      _sum: { viewCount: true },
+      _sum: { viewCount: true, clickCount: true },
     }),
     prisma.widget.findMany({
       where: { workspaceId: wsId, lifecycleState: { notIn: ["purged", "soft_deleted"] } },
       select: { id: true, name: true, tool: { select: { name: true } } },
+    }),
+    prisma.lead.groupBy({
+      by: ["widgetId"],
+      where: { workspaceId: wsId, widgetId: { not: null }, createdAt: { gte: start.toJSDate() } },
+      _count: true,
     }),
   ]);
 
@@ -55,15 +60,16 @@ export default async function AnalyticsPage() {
 
   // Per-widget totals for the window.
   const nameById = new Map(widgets.map((w) => [w.id, { name: w.name, tool: w.tool.name }]));
-  const perWidget = byWidget
-    .map((r) => ({
-      id: r.widgetId,
-      name: nameById.get(r.widgetId)?.name ?? "Deleted widget",
-      tool: nameById.get(r.widgetId)?.tool ?? "—",
-      views: r._sum.viewCount ?? 0,
-    }))
-    .filter((r) => r.views > 0)
-    .sort((a, b) => b.views - a.views);
+  const activity = new Map(byWidget.map(row => [row.widgetId, row._sum]));
+  const forms = new Map(leads.flatMap(row => row.widgetId ? [[row.widgetId, row._count] as const] : []));
+  const perWidget = Array.from(new Set([...activity.keys(), ...forms.keys()]), id => ({
+    id,
+    name: nameById.get(id)?.name ?? "Deleted widget",
+    tool: nameById.get(id)?.tool ?? "—",
+    views: activity.get(id)?.viewCount ?? 0,
+    clicks: activity.get(id)?.clickCount ?? 0,
+    leads: forms.get(id) ?? 0,
+  })).sort((a, b) => b.views - a.views);
 
   const windowTotal = series.reduce((sum, p) => sum + p.views, 0);
   const barPct = usage.limit > 0 ? Math.min(100, Math.round((usage.used / usage.limit) * 100)) : 0;
@@ -119,8 +125,8 @@ export default async function AnalyticsPage() {
 
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Views by widget</CardTitle>
-            <CardDescription>Last 30 days</CardDescription>
+            <CardTitle>Widget activity</CardTitle>
+            <CardDescription>Last 30 days. Clicks count link and button presses. Leads count saved form submissions. Only views count toward your plan.</CardDescription>
           </CardHeader>
           <CardBody className="pt-0">
             {perWidget.length === 0 ? (
@@ -133,6 +139,9 @@ export default async function AnalyticsPage() {
                       <th className="px-2 py-2.5 font-medium">Widget</th>
                       <th className="px-2 py-2.5 font-medium">Tool</th>
                       <th className="px-2 py-2.5 text-right font-medium">Views</th>
+                      <th className="px-2 py-2.5 text-right font-medium">Clicks</th>
+                      <th className="px-2 py-2.5 text-right font-medium">Leads</th>
+                      <th className="px-2 py-2.5 text-right font-medium">Leads / views</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -141,6 +150,9 @@ export default async function AnalyticsPage() {
                         <td className="px-2 py-2.5 font-medium text-ink">{w.name}</td>
                         <td className="px-2 py-2.5 text-slate-500">{w.tool}</td>
                         <td className="px-2 py-2.5 text-right tabular-nums text-ink">{w.views.toLocaleString("en-IN")}</td>
+                        <td className="px-2 py-2.5 text-right tabular-nums">{w.clicks.toLocaleString("en-IN")}</td>
+                        <td className="px-2 py-2.5 text-right tabular-nums">{w.leads.toLocaleString("en-IN")}</td>
+                        <td className="px-2 py-2.5 text-right tabular-nums">{w.views ? (100 * w.leads / w.views).toFixed(1) + "%" : "—"}</td>
                       </tr>
                     ))}
                   </tbody>

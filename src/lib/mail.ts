@@ -1,48 +1,48 @@
 import { prisma } from "@/lib/db";
 import type { NotificationChannel } from "@/generated/prisma";
 
-// Transactional email (§8). INC-1 dev transport = "log": prints to console and, when a
-// recipient user is known, records an in-app Notification with an email channel marker.
-// Non-blocking (A1-15): failures never block the primary action.
+import { deliverEmail } from "./deliver-email";
 
 type SendInput = {
   to: string;
   subject: string;
   body: string;
   templateKey: string;
+  idempotencyKey?: string;
   recipientUserId?: string;
   channels?: NotificationChannel[];
   linkHref?: string;
   blocking?: boolean;
 };
 
-export async function sendMail(input: SendInput): Promise<void> {
-  const transport = process.env.MAIL_TRANSPORT ?? "log";
+export async function sendMail(input: SendInput): Promise<boolean> {
+  let accepted = false;
   try {
-    if (transport === "log") {
-      // eslint-disable-next-line no-console
-      console.log(
-        `\n[mail:${input.templateKey}] → ${input.to}\n  subject: ${input.subject}\n  ${input.body.replace(/\n/g, "\n  ")}\n`,
-      );
-    }
-    if (input.recipientUserId) {
+    accepted = await deliverEmail(input);
+    if (!accepted) console.warn("[mail] Not sent", input.templateKey);
+  } catch {
+    console.error("[mail] Provider failed", input.templateKey);
+  }
+
+  try {
+    if (input.recipientUserId && input.templateKey !== "password_reset") {
       await prisma.notification.create({
         data: {
           recipientUserId: input.recipientUserId,
           kind: input.templateKey,
-          channelSet: input.channels ?? ["in_app", "email"],
+          channelSet: accepted ? input.channels ?? ["in_app", "email"] : ["in_app"],
           subject: input.subject,
           body: input.body,
           linkHref: input.linkHref,
           blocking: input.blocking ?? false,
-          emailSentAt: new Date(),
+          emailSentAt: accepted ? new Date() : null,
         },
       });
     }
-  } catch (err) {
-    // eslint-disable-next-line no-console
-    console.error("[mail] send failed (non-blocking):", err);
+  } catch {
+    console.error("[mail] Failed to save notification", input.templateKey);
   }
+  return accepted;
 }
 
 /** In-app-only notification (no email leg). */
@@ -67,7 +67,6 @@ export async function notify(input: {
       },
     });
   } catch (err) {
-    // eslint-disable-next-line no-console
     console.error("[notify] failed (non-blocking):", err);
   }
 }

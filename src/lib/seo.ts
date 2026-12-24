@@ -1,33 +1,127 @@
+import { businessInfo } from "./business-info";
+
 export const SITE_URL = "https://jsyxi.com";
 export const SITE_NAME = "jsyxi";
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
+
+/** Default social share image (public/og.jpg, 1200×630). */
+export const SOCIAL_IMAGE = {
+  url: `${SITE_URL}/og.jpg`,
+  width: 1200,
+  height: 630,
+  type: "image/jpeg",
+  alt: "jsyxi website widgets",
+} as const;
+
+/* ----------------------------------------------------------- organization */
+
+// public/jsyxi-mark.png is 512×512.
+const LOGO = { url: `${SITE_URL}/jsyxi-mark.png`, width: 512, height: 512 };
+
+const COUNTRY_CODES: Record<string, string> = { india: "IN" };
+
+/**
+ * Turns PUBLIC_BUSINESS_LOCATION (e.g. "Rajkot, Gujarat, India") into a
+ * schema.org PostalAddress. Returns undefined when the location is unset so
+ * no address is invented.
+ */
+function postalAddress(location: string): Record<string, string> | undefined {
+  const parts = location.split(",").map((part) => part.trim()).filter(Boolean);
+  if (parts.length === 0) return undefined;
+  const address: Record<string, string> = { "@type": "PostalAddress" };
+  if (parts.length === 1) {
+    address.addressLocality = parts[0];
+    return address;
+  }
+  const country = parts[parts.length - 1];
+  address.addressCountry = COUNTRY_CODES[country.toLowerCase()] ?? country;
+  const rest = parts.slice(0, -1);
+  if (rest.length === 1) {
+    address.addressLocality = rest[0];
+    return address;
+  }
+  // Last two remaining parts are locality and region; anything before is the street.
+  const region = rest[rest.length - 1];
+  const postcode = region.match(/\b\d{6}\b/)?.[0];
+  address.addressRegion = postcode ? region.replace(postcode, "").trim() : region;
+  if (postcode) address.postalCode = postcode;
+  address.addressLocality = rest[rest.length - 2];
+  if (rest.length > 2) address.streetAddress = rest.slice(0, -2).join(", ");
+  return address;
+}
+
+/**
+ * The single Organization entity for jsyxi. Every page that emits an
+ * Organization node uses this so search engines see one consistent entity
+ * under ORGANIZATION_ID.
+ */
+export function organizationNode(opts: { description?: string } = {}): Record<string, unknown> {
+  const business = businessInfo();
+  const address = business.location ? postalAddress(business.location) : undefined;
+  return {
+    "@type": ["Organization", "ProfessionalService"],
+    "@id": ORGANIZATION_ID,
+    name: SITE_NAME,
+    ...(business.name ? { legalName: business.name } : {}),
+    url: SITE_URL,
+    ...(opts.description ? { description: opts.description } : {}),
+    logo: { "@type": "ImageObject", "@id": `${SITE_URL}/#logo`, ...LOGO, contentUrl: LOGO.url },
+    image: { "@id": `${SITE_URL}/#logo` },
+    email: business.email,
+    ...(business.phone ? { telephone: business.phone } : {}),
+    ...(address ? { address } : {}),
+    areaServed: [{ "@type": "Country", name: "India" }, "Worldwide"],
+    knowsAbout: [
+      "Shopify development",
+      "Ecommerce development",
+      "Custom software development",
+      "Custom CRM development",
+      "Website widgets",
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      url: `${SITE_URL}/contact`,
+      email: business.email,
+      ...(business.phone ? { telephone: business.phone } : {}),
+      availableLanguage: ["en"],
+      hoursAvailable: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        opens: "10:00",
+        closes: "18:00",
+      },
+    },
+    // TODO: add `sameAs` once jsyxi has official social or directory profiles.
+  };
+}
 
 export const MIN_INDEXABLE_CASE_STUDY_WORDS = 300;
 
 export type CaseStudyCluster = "commerce" | "leads" | "software";
 
 const CASE_STUDY_SEO_TITLES: Record<string, string> = {
-  "skincare-store-trust-product-reviews": "D2C Skincare Reviews and Product Trust Case Study",
-  "fashion-boutique-mobile-conversion": "Mobile Fashion Conversion Case Study",
-  "home-decor-whatsapp-consultations": "Home Decor WhatsApp Consultations Case Study",
-  "food-brand-product-launch-countdown": "Specialty Food Product Launch Funnel Case Study",
-  "jewellery-store-social-proof": "Online Jewellery Social Proof Case Study",
-  "subscription-brand-retention-journey": "Wellness Subscription Retention Case Study",
-  "shopify-store-conversion-sprint": "Shopify Conversion Sprint Case Study",
-  "saas-demo-request-routing": "B2B SaaS Demo Request Routing Case Study",
-  "clinic-multi-location-discovery": "Multi-Location Clinic Discovery Case Study",
-  "education-webinar-lead-funnel": "Education Webinar Lead Funnel Case Study",
-  "real-estate-qualified-inquiries": "Real Estate Qualified Enquiries Case Study",
-  "restaurant-digital-menu-hours": "Mobile Restaurant Discovery Case Study",
-  "fitness-studio-class-inquiries": "Fitness Studio Class Enquiries Case Study",
-  "travel-operator-whatsapp-inquiries": "Travel WhatsApp Enquiry Workflow Case Study",
-  "manufacturer-quote-crm-workflow": "B2B Manufacturing Quote-to-CRM Case Study",
-  "logistics-operations-dashboard": "Logistics Operations Dashboard Case Study",
-  "retailer-store-locator-rollout": "Retail Store Locator Rollout Case Study",
-  "professional-services-seo-funnel": "Professional Services SEO Funnel Case Study",
-  "mobile-commerce-loyalty-app": "Mobile Commerce Loyalty App Case Study",
-  "agency-multi-client-widget-ops": "Agency Widget Operations Case Study",
+  "skincare-store-trust-product-reviews": "D2C Skincare Reviews and Product Trust Playbook",
+  "fashion-boutique-mobile-conversion": "Mobile Fashion Conversion Playbook",
+  "home-decor-whatsapp-consultations": "Home Decor WhatsApp Consultations Playbook",
+  "food-brand-product-launch-countdown": "Specialty Food Product Launch Funnel Playbook",
+  "jewellery-store-social-proof": "Online Jewellery Social Proof Playbook",
+  "subscription-brand-retention-journey": "Wellness Subscription Retention Playbook",
+  "shopify-store-conversion-sprint": "Shopify Conversion Sprint Playbook",
+  "saas-demo-request-routing": "B2B SaaS Demo Request Routing Playbook",
+  "clinic-multi-location-discovery": "Multi-Location Clinic Discovery Playbook",
+  "education-webinar-lead-funnel": "Education Webinar Lead Funnel Playbook",
+  "real-estate-qualified-inquiries": "Real Estate Qualified Enquiries Playbook",
+  "restaurant-digital-menu-hours": "Mobile Restaurant Discovery Playbook",
+  "fitness-studio-class-inquiries": "Fitness Studio Class Enquiries Playbook",
+  "travel-operator-whatsapp-inquiries": "Travel WhatsApp Enquiry Workflow Playbook",
+  "manufacturer-quote-crm-workflow": "B2B Manufacturing Quote-to-CRM Playbook",
+  "logistics-operations-dashboard": "Logistics Operations Dashboard Playbook",
+  "retailer-store-locator-rollout": "Retail Store Locator Rollout Playbook",
+  "professional-services-seo-funnel": "Professional Services SEO Funnel Playbook",
+  "mobile-commerce-loyalty-app": "Mobile Commerce Loyalty App Playbook",
+  "agency-multi-client-widget-ops": "Agency Widget Operations Playbook",
 };
 
 const COMMERCE_SLUGS = /^(skincare|fashion|home-decor|food-brand|jewellery|subscription|shopify|mobile-commerce)/;
@@ -72,15 +166,15 @@ export function caseStudySeoDescription(excerpt: string | null | undefined): str
   const prefix = "Illustrative case study:";
 
   if (!normalized.toLowerCase().startsWith(prefix.toLowerCase())) {
-    return truncateAtWord(normalized, 160);
+    return truncateAtWord(normalized, 155);
   }
 
   const unlabelled = normalized.slice(prefix.length).trim();
   const core = unlabelled
     ? `${unlabelled.charAt(0).toUpperCase()}${unlabelled.slice(1)}`
-    : "A practical implementation example";
-  const suffix = " Illustrative scenario.";
-  return `${truncateAtWord(core, 160 - suffix.length)}${suffix}`;
+    : "A practical project plan";
+  const suffix = " Example plan, not client results.";
+  return `${truncateAtWord(core, 155 - suffix.length)}${suffix}`;
 }
 
 export function caseStudyCluster(slug: string): CaseStudyCluster {
@@ -118,7 +212,7 @@ export function blogSeoDescription(
   body: string,
 ): string {
   const source = (excerpt ?? body).replace(/[#*>`_]/g, " ").replace(/\s+/g, " ").trim();
-  return truncateAtWord(source, 160);
+  return truncateAtWord(source, 155);
 }
 
 export type FaqEntry = { question: string; answer: string };

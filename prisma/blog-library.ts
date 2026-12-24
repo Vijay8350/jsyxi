@@ -1,3 +1,4 @@
+import { SHOPIFY_POSTS } from "./blog-library-shopify";
 import { BLOG_POSTS_A } from "./blog-library-a";
 import { BLOG_POSTS_B } from "./blog-library-b";
 import { BLOG_POSTS_C } from "./blog-library-c";
@@ -30,4 +31,5 @@ export const BLOG_LIBRARY: readonly BlogLibraryPost[] = [
   ...BLOG_POSTS_I,
   ...BLOG_POSTS_J,
   ...BLOG_POSTS_K,
+  ...SHOPIFY_POSTS,
 ];

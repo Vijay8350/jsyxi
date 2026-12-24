@@ -12,18 +12,21 @@ import {
   ORGANIZATION_ID,
   SITE_NAME,
   SITE_URL,
+  SOCIAL_IMAGE,
   WEBSITE_ID,
   absoluteSiteUrl,
   caseStudyClusterLabel,
   caseStudyPageUrl,
+  organizationNode,
 } from "@/lib/seo";
 
 export const revalidate = 300;
 
 const PAGE_URL = `${SITE_URL}/case-studies`;
-const PAGE_TITLE = "Ecommerce, CRM & Software Case Studies";
+const PAGE_TITLE = "Project Playbooks for Ecommerce, CRM & Software";
 const PAGE_DESCRIPTION =
-  "Explore practical ecommerce, lead-generation, CRM and software implementation stories, with illustrative scenarios clearly labelled.";
+  "Example project plans for ecommerce, lead generation, CRM and custom software, showing how we would scope, build and measure each. Not client results.";
+const CONSULTATION = { href: "/contact?mode=consultation#contact-form", label: "Book a free consultation" };
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -47,27 +50,19 @@ export const metadata: Metadata = {
     locale: "en_IN",
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
-    images: [
-      {
-        url: `${SITE_URL}/og.png`,
-        width: 1731,
-        height: 909,
-        type: "image/png",
-        alt: "jsyxi ecommerce, CRM and software case studies",
-      },
-    ],
+    images: [{ ...SOCIAL_IMAGE, alt: "jsyxi project playbooks for ecommerce, CRM and software" }],
   },
   twitter: {
     card: "summary_large_image",
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
-    images: [`${SITE_URL}/og.png`],
+    images: [SOCIAL_IMAGE.url],
   },
 };
 
 export default async function CaseStudiesPage() {
   const studies = await prisma.contentItem.findMany({
-    where: { type: "case_study", status: "published" },
+    where: { type: "case_study", status: "published", NOT: { slug: "bloom-botanicals-case-study", title: "Bloom Botanicals grew repeat sales 32% with reviews + countdowns" } },
     orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
     select: {
       id: true,
@@ -110,12 +105,7 @@ export default async function CaseStudiesPage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Organization",
-        "@id": ORGANIZATION_ID,
-        name: SITE_NAME,
-        url: SITE_URL,
-      },
+      organizationNode(),
       {
         "@type": "WebSite",
         "@id": WEBSITE_ID,
@@ -129,14 +119,16 @@ export default async function CaseStudiesPage() {
         url: PAGE_URL,
         name: PAGE_TITLE,
         description: PAGE_DESCRIPTION,
+        inLanguage: "en-IN",
         isPartOf: { "@id": WEBSITE_ID },
+        breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
         about: { "@id": ORGANIZATION_ID },
         mainEntity: { "@id": `${PAGE_URL}#itemlist` },
       },
       {
         "@type": "ItemList",
         "@id": `${PAGE_URL}#itemlist`,
-        name: "jsyxi case studies",
+        name: `${SITE_NAME} project playbooks`,
         numberOfItems: studies.length,
         itemListOrder: "https://schema.org/ItemListOrderDescending",
         itemListElement: itemList,
@@ -154,7 +146,7 @@ export default async function CaseStudiesPage() {
           {
             "@type": "ListItem",
             position: 2,
-            name: "Case studies",
+            name: "Playbooks",
             item: PAGE_URL,
           },
         ],
@@ -175,16 +167,16 @@ export default async function CaseStudiesPage() {
         </Link>
         <ChevronRight className="h-3.5 w-3.5" aria-hidden />
         <span aria-current="page" className="font-medium text-slate-700">
-          Case studies
+          Playbooks
         </span>
       </nav>
 
       <PageHero
-        badge={`${studies.length} implementation stories`}
-        title="Ecommerce, CRM and software"
-        highlight="case studies"
-        description="Explore practical ecommerce conversion, lead-generation, CRM and custom software implementation stories. Illustrative scenarios are clearly labelled."
-        primary={{ href: "/tools", label: "Explore conversion tools" }}
+        badge={`${studies.length} example project plan${studies.length === 1 ? "" : "s"}`}
+        title="Project playbooks for"
+        highlight="ecommerce, CRM and software"
+        description="These are example project plans, not client results. Each one shows how we would scope, build and measure a typical project."
+        primary={CONSULTATION}
         secondary={{ href: "/services", label: "View agency services" }}
       />
 
@@ -193,13 +185,13 @@ export default async function CaseStudiesPage() {
           <div className="rounded-2xl border border-line bg-white">
             <EmptyState
               icon={<Trophy className="h-6 w-6" />}
-              title="Case studies are on the way"
-              description="We're preparing practical implementation stories. In the meantime, start free or book a consultation."
+              title="Playbooks are on the way"
+              description="We're preparing example project plans. In the meantime, start free or book a free consultation."
               action={
                 <div className="flex flex-col justify-center gap-3 sm:flex-row">
                   <ButtonLink href="/signup">Start free</ButtonLink>
-                  <ButtonLink href="/contact" variant="secondary">
-                    Book a consultation
+                  <ButtonLink href={CONSULTATION.href} variant="secondary">
+                    {CONSULTATION.label}
                   </ButtonLink>
                 </div>
               }
@@ -209,10 +201,10 @@ export default async function CaseStudiesPage() {
           <>
             <div className="mb-8 flex flex-col gap-3 rounded-2xl border border-brand-100 bg-brand-50/70 p-5 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
               <p>
-                Illustrative stories are explicitly labelled and describe representative scenarios, not guaranteed outcomes.
+                Every playbook is an illustrative example plan. None of them describes a real client, and none of them promises an outcome.
               </p>
               <span className="shrink-0 font-semibold text-brand-700">
-                {studies.length} stories available
+                {studies.length} playbook{studies.length === 1 ? "" : "s"}
               </span>
             </div>
 
@@ -244,7 +236,7 @@ export default async function CaseStudiesPage() {
                       <p className="mt-4 leading-relaxed text-slate-600">{featured.excerpt}</p>
                     )}
                     <span className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">
-                      Read the story
+                      Read the playbook
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </span>
                   </div>
@@ -277,12 +269,12 @@ export default async function CaseStudiesPage() {
                           {study.title}
                         </h2>
                         {study.excerpt && (
-                          <p className="mt-2 line-clamp-3 flex-1 text-sm text-slate-500">
+                          <p className="mt-2 line-clamp-3 text-sm text-slate-500">
                             {study.excerpt}
                           </p>
                         )}
-                        <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand-600">
-                          Read the story
+                        <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-medium text-brand-600">
+                          Read the playbook
                           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                         </span>
                       </div>
@@ -297,7 +289,9 @@ export default async function CaseStudiesPage() {
 
       <DualCta
         title="Want a plan shaped around your business?"
-        description="Start building free, or book a consultation and turn the most relevant playbook into a practical roadmap."
+        description="Book a free consultation and turn the most relevant playbook into a practical roadmap, or start building widgets free."
+        primary={CONSULTATION}
+        secondary={{ href: "/signup", label: "Start free" }}
       />
     </>
   );

@@ -7,7 +7,7 @@ export const BLOG_POSTS_F: BlogLibraryPost[] = [
     excerpt:
       "Exit-intent popups interrupt someone who is already leaving. How to earn that interruption with a relevant offer, honest copy, and rules that respect the visitor.",
     coverImage: "/blog-covers/exit-intent-offers-that-convert.webp",
-    publishedAt: "2026-03-17T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Conversion",
       coverHeadline: "The last interruption you get to make",
@@ -149,7 +149,7 @@ Pick your three highest-exit pages, write one page-specific offer for each that 
     excerpt:
       "Most small sites cannot run valid split tests. What to do instead: sequential changes, qualitative research, and the few tests that are still worth running.",
     coverImage: "/blog-covers/ab-testing-low-traffic-stores.webp",
-    publishedAt: "2026-03-20T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Conversion",
       coverHeadline: "What to do when the maths does not work",
@@ -290,7 +290,7 @@ Calculate the sample your current conversion rate would require for a realistic 
     excerpt:
       "High bounce is usually a mismatch between promise and page. How to diagnose the real cause and fix message match, speed, and clarity in the first screen.",
     coverImage: "/blog-covers/reduce-bounce-rate-on-landing-pages.webp",
-    publishedAt: "2026-03-24T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Conversion",
       coverHeadline: "Bounce is a symptom, not a diagnosis",
@@ -434,7 +434,7 @@ Segment bounce by source and device, pick the worst page, and check it in order:
     excerpt:
       "A four-week plan for festive and seasonal sale traffic: capacity, honest offers, checkout resilience, support coverage, and a wind-down that keeps trust intact.",
     coverImage: "/blog-covers/festive-sale-website-checklist.webp",
-    publishedAt: "2026-03-27T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Ecommerce",
       coverHeadline: "Prepare the site before you buy the traffic",
@@ -572,7 +572,7 @@ Put the four-week plan in a calendar, assign an owner to each block, and rehears
     excerpt:
       "The technical work that actually matters for a small site: crawlability, indexing, canonicals, sitemaps, speed, and the mistakes that quietly hide your pages.",
     coverImage: "/blog-covers/technical-seo-checklist-small-business.webp",
-    publishedAt: "2026-03-31T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "SEO",
       coverHeadline: "The technical work that actually matters",
@@ -738,7 +738,7 @@ If you would rather have this handled, our [digital marketing and SEO service](/
     excerpt:
       "Which structured data types are worth adding to a small business website, how to implement them safely, and the mistakes that trigger manual actions.",
     coverImage: "/blog-covers/schema-markup-guide-small-business.webp",
-    publishedAt: "2026-04-03T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "SEO",
       coverHeadline: "Structured data, without the cargo cult",
@@ -890,7 +890,7 @@ If you want it implemented and monitored, our [digital marketing and SEO service
     excerpt:
       "Get found in local search: profile completeness, consistent business data, location pages that are not duplicates, reviews, and the signals that move rankings.",
     coverImage: "/blog-covers/local-seo-checklist-for-india.webp",
-    publishedAt: "2026-04-07T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "SEO",
       coverHeadline: "Getting found by people two kilometres away",
@@ -1052,7 +1052,7 @@ If you want this run for you, our [digital marketing and SEO service](/services/
     excerpt:
       "Skip the score chasing. The changes that reliably make pages faster: images, fonts, third-party scripts, render blocking, and how to measure the real experience.",
     coverImage: "/blog-covers/page-speed-optimization-guide.webp",
-    publishedAt: "2026-04-10T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Performance",
       coverHeadline: "Fix the payload before chasing the score",
@@ -1199,7 +1199,7 @@ Run one key page through a throttled mobile test, find the largest image and the
     excerpt:
       "Formats, sizing, compression, responsive delivery, lazy loading, and alt text - a practical workflow that makes images fast without making them look bad.",
     coverImage: "/blog-covers/image-optimization-for-websites.webp",
-    publishedAt: "2026-04-14T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Performance",
       coverHeadline: "Images are most of your page weight",
@@ -1358,7 +1358,7 @@ Take your three heaviest pages, find the largest image on each, and run it throu
     excerpt:
       "Internal links decide what search engines think your site is about and how deep visitors go. How to build a structure that helps both, without link spam.",
     coverImage: "/blog-covers/internal-linking-strategy-guide.webp",
-    publishedAt: "2026-04-17T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "SEO",
       coverHeadline: "The links you control completely",

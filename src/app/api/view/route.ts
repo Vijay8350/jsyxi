@@ -1,3 +1,5 @@
+import { prisma } from "@/lib/db";
+import { dayKeyToColumnDate, localDateKey } from "@/lib/time";
 import { resolveEmbed } from "@/lib/embed";
 import { recordView, originAllowed, isBot } from "@/lib/metering";
 import { sha256hex } from "@/lib/crypto";
@@ -23,6 +25,22 @@ export async function POST(req: Request) {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
   if (isBot(req.headers.get("user-agent"))) {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+
+  if (body.event === "click") {
+    // Widget control clicks never consume a billable view or store visitor details.
+    const { id: widgetId, workspaceId, toolId } = resolved.widget;
+    const date = dayKeyToColumnDate(localDateKey(new Date(), resolved.workspace.timezone));
+    await prisma.viewDailyAggregate.upsert({
+      where: { widgetId_date: { widgetId, date } },
+      create: { widgetId, date, workspaceId, toolId, clickCount: 1 },
+      update: { clickCount: { increment: 1 } },
+    });
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+  // Embeds cached before the event field was introduced still count as views.
+  if (body.event !== undefined && body.event !== "view") {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
 

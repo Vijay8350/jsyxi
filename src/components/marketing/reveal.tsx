@@ -25,6 +25,10 @@ function getRevealObserver() {
 /**
  * Scroll-reveal wrapper: fades + slides its children in when they enter the viewport.
  * Lightweight (IntersectionObserver, no animation library). Respects reduced-motion.
+ *
+ * Only below-the-fold content animates. Anything already on screen at mount
+ * (server-rendered HTML that has painted before hydration) is left alone, so
+ * above-the-fold copy never blinks out and back in.
  */
 export function Reveal({
   children,
@@ -46,6 +50,11 @@ export function Reveal({
     if (!el) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       return;
+    }
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      return; // already visible: don't hide or animate it
     }
 
     el.style.opacity = "0";

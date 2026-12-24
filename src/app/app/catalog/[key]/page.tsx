@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -8,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { toolIcon } from "@/lib/tools/icons";
 import { CreateWidgetForm } from "./create-form";
 
-export default async function CreateToolPage({ params }: { params: Promise<{ key: string }> }) {
+export default async function CreateToolPage({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<{ demo?: string }> }) {
   await requireWorkspaceContext();
   const { key } = await params;
   const tool = await prisma.tool.findUnique({
@@ -16,7 +17,7 @@ export default async function CreateToolPage({ params }: { params: Promise<{ key
     include: { templates: { where: { status: "published" }, orderBy: { sortOrder: "asc" } }, category: true },
   });
   if (!tool || tool.status !== "published") notFound();
-  const Icon = toolIcon(tool.key);
+  const resume = (await searchParams).demo === "1";
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -26,7 +27,7 @@ export default async function CreateToolPage({ params }: { params: Promise<{ key
 
       <div className="flex items-start gap-4">
         <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-          <Icon className="h-7 w-7" />
+          {createElement(toolIcon(tool.key), { className: "h-7 w-7" })}
         </span>
         <div>
           <div className="flex items-center gap-2">
@@ -40,6 +41,7 @@ export default async function CreateToolPage({ params }: { params: Promise<{ key
       <Card>
         <CardBody>
           <CreateWidgetForm
+            resume={resume}
             toolKey={tool.key}
             toolName={tool.name}
             templates={tool.templates.map((t) => ({ id: t.id, name: t.name, useCase: t.useCase, industry: t.industry }))}

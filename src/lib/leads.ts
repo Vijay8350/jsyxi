@@ -20,29 +20,31 @@ export type CreateLeadInput = {
   message?: string | null;
   scheduledSlot?: Date | null;
   workspaceId?: string | null;
+  widgetId?: string;
   requestKey?: string | null;
 };
 
 /** Create a Lead, idempotent on requestKey (INV-12), routed to a queue. */
 export async function createLead(input: CreateLeadInput) {
-  if (input.requestKey) {
-    const existing = await prisma.lead.findUnique({ where: { requestKey: input.requestKey } });
-    if (existing) return existing;
-  }
   const assignedQueueId = await routeQueueId(input.serviceTopic);
-  return prisma.lead.create({
-    data: {
-      source: input.source,
-      serviceTopic: input.serviceTopic ?? null,
-      contactName: input.name,
-      contactEmail: input.email,
-      contactPhone: input.phone ?? null,
-      message: input.message ?? null,
-      scheduledSlot: input.scheduledSlot ?? null,
-      workspaceId: input.workspaceId ?? null,
-      requestKey: input.requestKey ?? null,
+  const data = {
+    source: input.source,
+    serviceTopic: input.serviceTopic ?? null,
+    contactName: input.name,
+    contactEmail: input.email,
+    contactPhone: input.phone ?? null,
+    message: input.message ?? null,
+    scheduledSlot: input.scheduledSlot ?? null,
+    workspaceId: input.workspaceId ?? null,
+    widgetId: input.widgetId,
+    requestKey: input.requestKey ?? null,
       assignedQueueId,
-      pipelineStage: "new",
-    },
+    pipelineStage: "new" as const,
+  };
+  if (!input.requestKey) return prisma.lead.create({ data });
+  return prisma.lead.upsert({
+    where: { requestKey: input.requestKey },
+    create: data,
+    update: { requestKey: input.requestKey },
   });
 }

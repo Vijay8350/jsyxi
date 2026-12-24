@@ -1,51 +1,58 @@
+import { PageSchema } from "@/components/seo/page-schema";
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ContactForm } from "@/components/marketing/contact-form";
 import { Reveal } from "@/components/marketing/reveal";
+import { businessInfo } from "@/lib/business-info";
+import { DEFAULT_CONTACT_TOPIC, isContactTopic } from "@/lib/contact-topics";
 import { MARKETING_IMAGES } from "@/lib/marketing-images";
+import { SUPPORT_HOURS } from "@/lib/site-facts";
 
-export const metadata: Metadata = {
-  title: "Contact & consultations",
-  description:
-    "Get in touch with jsyxi — send an enquiry or book a free consultation. Reach us by email, phone, or WhatsApp. Made in India.",
-};
+export const metadata: Metadata = pageMetadata(
+  "/contact",
+  "Contact & consultations",
+  "Get in touch with jsyxi — send an enquiry or request a free consultation. Contact our team directly. Made in India.",
+);
 
-// Placeholder public contact details (marketing site).
-const EMAIL = "hello@jsyxi.com";
-const PHONE_DISPLAY = "+91 98765 43210";
-const PHONE_TEL = "+919876543210";
-const WA_NUMBER = "919876543210";
 const WA_MESSAGE = encodeURIComponent("Hi jsyxi! I'd like to know more about your widgets and services.");
 
-export default function ContactPage() {
+type SearchParams = Promise<{ mode?: string | string[]; service?: string | string[] }>;
+
+export default async function ContactPage({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const consultation = params.mode === "consultation";
+  const topic = isContactTopic(params.service) ? params.service : DEFAULT_CONTACT_TOPIC;
+  const info = businessInfo();
   const channels = [
     {
       icon: Mail,
       label: "Email us",
-      value: EMAIL,
-      href: `mailto:${EMAIL}`,
+      value: info.email,
+      href: `mailto:${info.email}`,
       hint: "Replies within one business day",
     },
-    {
+    ...(info.phone ? [{
       icon: Phone,
       label: "Call us",
-      value: PHONE_DISPLAY,
-      href: `tel:${PHONE_TEL}`,
-      hint: "Mon–Fri, 10am–6pm IST",
-    },
-    {
+      value: info.phone,
+      href: `tel:${info.phone}`,
+      hint: SUPPORT_HOURS,
+    }] : []),
+    ...(info.whatsapp ? [{
       icon: MessageCircle,
       label: "WhatsApp",
       value: "Chat with us",
-      href: `https://wa.me/${WA_NUMBER}?text=${WA_MESSAGE}`,
-      hint: "Fastest way to reach us",
-    },
+      href: `https://wa.me/${info.whatsapp}?text=${WA_MESSAGE}`,
+      hint: SUPPORT_HOURS,
+    }] : []),
   ];
 
   return (
     <>
+      <PageSchema path="/contact" name="Contact jsyxi" type="ContactPage" />
       {/* Hero */}
       <section className="relative isolate overflow-hidden border-b border-line/70">
         <div className="bg-hero-grid absolute inset-0 -z-20" aria-hidden="true" />
@@ -64,14 +71,14 @@ export default function ContactPage() {
                 We usually reply within a business day
               </Badge>
               <h1 className="mt-5 text-[clamp(2.35rem,10vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.04em] text-ink">
-                Let&apos;s build your next <span className="animate-gradient text-gradient-brand">growth move.</span>
+                Tell us about <span className="animate-gradient text-gradient-brand">your project.</span>
               </h1>
               <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-600 lg:mx-0">
-                Send us a message or book a free consultation. However you reach out, a real person on our team
-                will get back to you.
+                Send an enquiry or book a free consultation about a Shopify store, ecommerce site, custom software or
+                your jsyxi widgets. A member of our team will reply.
               </p>
               <ul className="mx-auto mt-7 grid max-w-lg gap-2.5 text-left sm:grid-cols-2 lg:mx-0">
-                {["A clear, practical response", "No-pressure first conversation"].map((item) => (
+                {["Written quote in INR, GST included", "No-obligation first conversation"].map((item) => (
                   <li key={item} className="flex items-center gap-2 text-sm font-medium text-slate-700">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
                     {item}
@@ -82,11 +89,13 @@ export default function ContactPage() {
           </Reveal>
 
           <Reveal delay={120}>
+            {/* Stock photography: the caption describes the consultation, not who is pictured. */}
             <figure className="group relative min-h-[310px] overflow-hidden rounded-[1.75rem] border border-white/70 bg-slate-900 shadow-2xl shadow-slate-900/15 sm:min-h-[420px] sm:rounded-[2rem]">
               <Image
                 src={MARKETING_IMAGES.team.src}
                 alt={MARKETING_IMAGES.team.alt}
                 fill
+                preload
                 sizes="(min-width: 1024px) 52vw, 100vw"
                 className="object-cover transition duration-700 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
               />
@@ -108,7 +117,7 @@ export default function ContactPage() {
       </section>
 
       {/* Form + channels */}
-      <section aria-labelledby="contact-form-heading" className="relative overflow-hidden">
+      <section id="contact-form" aria-labelledby="contact-form-heading" className="scroll-mt-16 relative overflow-hidden">
         <div
           className="pointer-events-none absolute left-0 top-20 h-80 w-80 rounded-full bg-brand-100/50 blur-3xl"
           aria-hidden="true"
@@ -122,9 +131,9 @@ export default function ContactPage() {
                   Start the conversation.
                 </h2>
                 <p className="mb-6 mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-                  Choose a quick enquiry or reserve a consultation time that works for you.
+                  Send a quick enquiry, or book a free consultation at a time that works for you.
                 </p>
-                <ContactForm />
+                <ContactForm key={`${consultation}-${topic}`} consultation={consultation} initialTopic={topic} />
               </div>
             </Reveal>
 
@@ -161,11 +170,11 @@ export default function ContactPage() {
                     <MapPin className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <address className="text-sm not-italic">
-                    <span className="block font-semibold text-ink">Office</span>
+                    <span className="block font-semibold text-ink">Location</span>
                     <span className="mt-0.5 block text-slate-600">
-                      jsyxi Technologies
+                      {info.name || "jsyxi"}
                       <br />
-                      Bengaluru, Karnataka, India
+                      {info.location || "India"}
                     </span>
                   </address>
                 </div>
@@ -176,7 +185,7 @@ export default function ContactPage() {
                   </span>
                   <p className="text-sm">
                     <span className="block font-semibold text-ink">Support hours</span>
-                    <span className="mt-0.5 block text-slate-600">Monday–Friday · 10:00–18:00 IST</span>
+                    <span className="mt-0.5 block text-slate-600">{SUPPORT_HOURS}</span>
                   </p>
                 </div>
               </aside>

@@ -5,12 +5,8 @@ import type { Invoice, Workspace, User } from "@/generated/prisma";
 
 type LineItem = { description: string; qty: number; unitAmount: number; amount: number };
 
-const SELLER = {
-  name: "jsyxi Technologies Pvt. Ltd.",
-  address: "Bengaluru, Karnataka, India",
-  gstin: "29AABCJ0000A1Z5",
-  email: "billing@jsyxi.com",
-};
+import { invoiceParties } from "@/lib/billing-parties";
+
 
 export function InvoiceDocument({
   invoice,
@@ -21,20 +17,19 @@ export function InvoiceDocument({
 }) {
   const items = (invoice.lineItems as unknown as LineItem[]) ?? [];
   const ratePct = Number(invoice.gstRate) * 100;
-  const cgst = Math.round(invoice.gstAmount / 2);
-  const sgst = invoice.gstAmount - cgst;
+  const { seller, buyer } = invoiceParties(invoice, workspace.name);
 
   return (
     <div className="mx-auto max-w-3xl rounded-xl border border-line bg-white p-8 shadow-sm print:border-0 print:shadow-none">
       <div className="flex flex-col justify-between gap-6 border-b border-line pb-6 sm:flex-row">
         <div>
-          <div className="text-xl font-bold text-ink">{SELLER.name}</div>
-          <div className="mt-1 text-sm text-slate-500">{SELLER.address}</div>
-          <div className="text-sm text-slate-500">GSTIN: {SELLER.gstin}</div>
-          <div className="text-sm text-slate-500">{SELLER.email}</div>
+          <div className="text-xl font-bold text-ink">{seller.name}</div>
+          {seller.address && <div className="mt-1 text-sm text-slate-500">{seller.address}</div>}
+          {seller.gstin && <div className="text-sm text-slate-500">GSTIN: {seller.gstin}</div>}
+          {seller.email && <div className="text-sm text-slate-500">{seller.email}</div>}
         </div>
         <div className="sm:text-right">
-          <div className="text-lg font-bold uppercase tracking-wide text-slate-400">Tax Invoice</div>
+          <div className="text-lg font-bold uppercase tracking-wide text-slate-400">{seller.gstin ? "Tax invoice" : "Invoice"}</div>
           <div className="mt-1 text-sm font-semibold text-ink">{invoice.invoiceNumber}</div>
           <div className="text-sm text-slate-500">Date: {formatInTz(invoice.issueDate, workspace.timezone, "dd LLL yyyy")}</div>
           <div className="text-sm text-slate-500">FY: {invoice.financialYear}</div>
@@ -47,10 +42,10 @@ export function InvoiceDocument({
       <div className="grid gap-6 py-6 sm:grid-cols-2">
         <div>
           <div className="text-xs font-medium uppercase tracking-wide text-slate-400">Billed to</div>
-          <div className="mt-1 text-sm font-semibold text-ink">{workspace.name}</div>
+          <div className="mt-1 text-sm font-semibold text-ink">{buyer.name}</div>
           <div className="text-sm text-slate-500">{workspace.owner.name}</div>
           <div className="text-sm text-slate-500">{workspace.owner.email}</div>
-          {invoice.gstin && <div className="text-sm text-slate-500">GSTIN: {invoice.gstin}</div>}
+          {buyer.gstin && <div className="text-sm text-slate-500">GSTIN: {buyer.gstin}</div>}
         </div>
       </div>
 
@@ -84,12 +79,8 @@ export function InvoiceDocument({
             <dd className="tabular-nums text-ink">{formatMoney(invoice.subtotal, invoice.currency)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-slate-500">CGST ({(ratePct / 2).toFixed(2)}%)</dt>
-            <dd className="tabular-nums text-ink">{formatMoney(cgst, invoice.currency)}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-slate-500">SGST ({(ratePct / 2).toFixed(2)}%)</dt>
-            <dd className="tabular-nums text-ink">{formatMoney(sgst, invoice.currency)}</dd>
+            <dt className="text-slate-500">GST ({ratePct.toFixed(2)}%)</dt>
+            <dd className="font-medium text-ink tabular-nums">{formatMoney(invoice.gstAmount, invoice.currency)}</dd>
           </div>
           <div className="flex justify-between border-t border-line pt-2 text-base font-semibold">
             <dt className="text-ink">Total (incl. GST)</dt>
@@ -99,7 +90,7 @@ export function InvoiceDocument({
       </div>
 
       <p className="mt-8 border-t border-line pt-4 text-xs text-slate-400">
-        Prices are GST-inclusive (F-GST). This is a computer-generated tax invoice and does not require a signature.
+        Prices include GST. Please contact support with your invoice number for billing questions.
       </p>
     </div>
   );

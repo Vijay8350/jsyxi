@@ -9,6 +9,29 @@ A multi-tenant platform for **no-code embeddable widgets** plus an **agency lead
 
 ---
 
+## Run locally on Windows
+
+With Node, dependencies and PostgreSQL 18 installed, run `npm run dev:local`. Open http://127.0.0.1:3000. This command creates a separate seeded development database in `%LOCALAPPDATA%/jsyxi/development` on loopback port 55438. It does not use the database in `.env` and disables outgoing email. Set `PG_BIN` if the PostgreSQL executables live outside the standard installation folder. Use `npm run dev:local -- --setup-only` to prepare the database without starting Next.js.
+
+## Deploy the current changes
+
+1. Back up the target database. Run `npx prisma migrate deploy` and `npm run db:generate` before building. The engagement migration adds a click counter and optional widget attribution for new leads. Historic leads are not attributed retroactively. The demo seed contains development accounts and is for local use only.
+2. Configure `DATABASE_URL`, `APP_URL` (public HTTPS origin), `SESSION_SECRET` and `TOTP_ENC_KEY` in the host environment. Keep existing keys stable on upgrades. For [Resend](https://resend.com/docs/api-reference/emails/send-email), set `MAIL_TRANSPORT=resend`, `RESEND_API_KEY`, and `MAIL_FROM` with a verified sender. With delivery disabled, password reset reports unavailability and enquiries still enter the CRM.
+3. Set `CONTACT_EMAIL` to override hello@jsyxi.com. Set `CONTACT_PHONE` and `CONTACT_WHATSAPP` independently, with a leading plus and country code. The site hides unconfigured numbers.
+4. For an existing database, run `npm run content:publish-crazy-deals -- --check` against the target `DATABASE_URL`. Review any existing matches before running `npm run content:publish-crazy-deals`. This publishes or replaces the five Crazy Deals guides only. Fresh development seeds already include them.
+5. Run `npm run build`. Its postbuild step excludes environment files and private key copies from the standalone package. Supply runtime secrets through the host. For standalone deployment serve `public` and `.next/static` with the app or CDN and run `node .next/standalone/server.js`.
+6. Verify the sender with a controlled test inbox before relying on transactional email. Confirm the correct contact links, pricing and manual activation process.
+
+## Billing and publication
+
+Keep seller details in the host's private environment. Use BILLING_SELLER_NAME, BILLING_SELLER_ADDRESS, BILLING_SELLER_GSTIN and BILLING_SELLER_EMAIL for newly issued invoices. PUBLIC_BUSINESS_NAME and PUBLIC_BUSINESS_LOCATION appear on the site. Only the trade name and broad location belong in the public settings. Review any historic invoices separately, since the migration leaves old seller data untouched.
+
+Run `npm run content:refresh-foundation` after generating Prisma and before building. This replaces only the four known starter bodies and clears attribution to the original demo author. Set GOOGLE_SITE_VERIFICATION to the Search Console HTML verification value before building if that verification method is used.
+
+## Checks
+
+Run `npm test`, `npm run typecheck`, and `npm run lint`. For the integration suite, set `DATABASE_URL` to a disposable database named `jsyxi_test` on `127.0.0.1`. Apply migrations, seed it and build with the same database, then run `npm run test:site`. This test creates synthetic accounts, widgets, views and leads. It uses a temporary loopback HTTP server and disables outbound mail.
+
 ## Quick start
 
 ```bash
@@ -108,5 +131,5 @@ Full canonical entity set (E1–E24) in [`prisma/schema.prisma`](prisma/schema.p
 - **No self-serve checkout** (A2-01/INV-10): paid plans are **admin-assigned** with a `manual_payment_ref`; "Upgrade" CTAs create a Request-Upgrade Lead.
 - **Single-owner** workspaces (RW-10): member invitation, Editor/Viewer roles, and Projects are `[LATER]`.
 - **Stub ticketing** (`open → resolved`, RW-15) and **admin-applied referral coupons** (RW-06).
-- **8 flagship Tools:** Reviews, WhatsApp Chat (non-AI), Form Builder, Popup/Announcement, Countdown, Instagram Feed, FAQ/Accordion, Maps. The **AI Chatbot** is `[LATER]` (RW-12).
-- **Marketing testimonials** dog-food the Reviews data and are moderated in the admin panel (RW-05, R3V1-04).
+- **49 widgets**, including these flagship tools: Reviews, WhatsApp Chat (non-AI), Form Builder, Popup/Announcement, Countdown, Instagram Feed, FAQ/Accordion, Maps. The catalog also includes an AI Assistant.
+- **Marketing testimonials** require approval. Widget ratings use only reviews assigned to that tool. Legacy example reviews are excluded.

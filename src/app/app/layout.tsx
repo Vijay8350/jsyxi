@@ -6,6 +6,11 @@ import { getWorkspaceUsage } from "@/lib/metering";
 import { AppShell } from "@/components/app/app-shell";
 import { SidebarNav, WorkspaceSwitcher, UserMenu } from "@/components/app/app-nav";
 import { ButtonLink } from "@/components/ui/button";
+import { GoogleTag } from "@/components/analytics/google-tag";
+import type { Metadata } from "next";
+
+// The customer panel is private: keep it out of search results.
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireWorkspaceContext();
@@ -48,6 +53,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       )}
       {children}
+      <GoogleTag />
     </AppShell>
   );
 }

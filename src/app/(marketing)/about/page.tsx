@@ -1,44 +1,54 @@
+import { PageSchema } from "@/components/seo/page-schema";
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowRight, Heart, Rocket, ShieldCheck, Sparkles, Users } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Code2, Receipt, ShieldCheck, Store } from "lucide-react";
 import { StatTile } from "@/components/ui/misc";
 import { ButtonLink } from "@/components/ui/button";
 import { DualCta, SectionHeading } from "@/components/marketing/sections";
 import { Reveal } from "@/components/marketing/reveal";
+import { businessInfo } from "@/lib/business-info";
 import { MARKETING_IMAGES } from "@/lib/marketing-images";
+import { CONSULTATION_CTA, START_FREE_CTA } from "@/lib/site-facts";
 
-export const metadata: Metadata = {
-  title: "About us",
-  description:
-    "jsyxi combines a no-code widget platform with a full-service growth agency, built in India to help online businesses convert more of their traffic.",
-};
+export const metadata: Metadata = pageMetadata(
+  "/about",
+  "About us",
+  "jsyxi builds Shopify stores, ecommerce sites and custom software for clients, and runs its own no-code widget platform and the Crazy Deals app for Shopify.",
+);
 
-const VALUES = [
+const PRINCIPLES = [
   {
-    icon: Rocket,
-    title: "Ship fast, stay light",
-    body: "Every widget loads in under three seconds. Speed is a feature, not an afterthought.",
+    icon: Store,
+    title: "Client projects",
+    body: "We build Shopify stores, ecommerce websites, CRMs and custom business software for clients.",
   },
   {
-    icon: Heart,
-    title: "No-code, no gatekeeping",
-    body: "Growth tools shouldn't require a developer. If you can fill a form, you can launch.",
+    icon: Code2,
+    title: "Our own products",
+    body: "We build and run the jsyxi widget platform and the Crazy Deals app for Shopify.",
+  },
+  {
+    icon: Receipt,
+    title: "Written quotes in INR",
+    body: "Every project gets a written quote in INR, GST included, after a free consultation.",
   },
   {
     icon: ShieldCheck,
-    title: "Trust by default",
-    body: "Bot and duplicate protection, GST-compliant invoices, and clear pricing — no dark patterns.",
-  },
-  {
-    icon: Users,
-    title: "Partners, not vendors",
-    body: "Whether you self-serve or hire our agency, we win only when you grow.",
+    title: "Clear limits and billing",
+    body: "Widget plan limits, billing steps and how we count views are documented before you publish.",
   },
 ];
 
 export default function AboutPage() {
+  const info = businessInfo();
+  const operator = info.name || "our team";
+  const location = info.location || "India";
+
   return (
     <>
+      <PageSchema path="/about" name="About jsyxi" type="AboutPage" />
       <section className="relative isolate overflow-hidden border-b border-line/70">
         <div className="bg-hero-grid absolute inset-0 -z-20" aria-hidden />
         <div
@@ -53,47 +63,38 @@ export default function AboutPage() {
           <div className="text-center lg:text-left">
             <Reveal>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-100 bg-white/80 px-3 py-1.5 text-xs font-semibold text-brand-700 shadow-sm backdrop-blur">
-                <Sparkles className="h-3.5 w-3.5" /> Our story
+                About jsyxi
               </span>
             </Reveal>
             <Reveal delay={80}>
               <h1 className="mt-6 text-[clamp(2.5rem,10vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.05em] text-ink">
-                Growth tools for{" "}
-                <span className="animate-gradient text-gradient-brand">every online business</span>
+                Who <span className="animate-gradient text-gradient-brand">we are</span>
               </h1>
             </Reveal>
             <Reveal delay={150}>
               <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 lg:mx-0">
-                We started jsyxi because great conversion tools were locked behind expensive agencies and developer
-                time. So we built both: an easy no-code platform, and an agency for when you want it done for you.
+                jsyxi is run by {operator} in {location}. We build Shopify stores, ecommerce sites and custom
+                software for clients, and we build our own products: the jsyxi widget platform and the Crazy Deals
+                app for Shopify.
               </p>
             </Reveal>
             <Reveal delay={220}>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
-                <ButtonLink href="/signup" size="lg" className="w-full rounded-full px-7 sm:w-auto">
-                  Start free{" "}
+                <ButtonLink href={CONSULTATION_CTA.href} size="lg" className="w-full rounded-full px-7 sm:w-auto">
+                  {CONSULTATION_CTA.label}{" "}
                   <ArrowRight
                     className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
                     aria-hidden
                   />
                 </ButtonLink>
                 <ButtonLink
-                  href="/contact"
+                  href={START_FREE_CTA.href}
                   variant="secondary"
                   size="lg"
                   className="w-full rounded-full px-7 sm:w-auto"
                 >
-                  Book a consultation
+                  {START_FREE_CTA.label}
                 </ButtonLink>
-              </div>
-            </Reveal>
-            <Reveal delay={280}>
-              <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500 lg:justify-start">
-                <span>Launch in minutes</span>
-                <span className="h-1 w-1 rounded-full bg-brand-400" aria-hidden />
-                <span>No developer required</span>
-                <span className="h-1 w-1 rounded-full bg-brand-400" aria-hidden />
-                <span>Built for fast storefronts</span>
               </div>
             </Reveal>
           </div>
@@ -102,32 +103,24 @@ export default function AboutPage() {
             <div className="tech-feature-visual relative aspect-[4/3] overflow-hidden rounded-[1.75rem] border border-emerald-300/15 bg-[#071311] shadow-2xl shadow-emerald-950/20 sm:rounded-[2rem]">
               <Image
                 src="/tech-growth-visual.png"
-                alt="Connected commerce tools visualizing reviews, leads, and storefront growth"
+                alt="Illustration of connected commerce tools: reviews, leads and storefront analytics"
                 fill
                 preload
+                quality={50}
                 sizes="(max-width: 1024px) 92vw, 52vw"
                 className="object-cover"
               />
               <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-300/90 to-transparent" />
               <div className="tech-scan-line absolute inset-x-0 top-0 h-px bg-emerald-200/80" aria-hidden />
-              <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/65 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md sm:left-6 sm:top-6">
-                <span className="h-2 w-2 rounded-full bg-emerald-300 motion-safe:animate-pulse" aria-hidden />
-                Growth system · Live
-              </div>
-              <div className="glass-panel absolute inset-x-4 bottom-4 rounded-2xl p-4 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-xs">
-                <p className="text-sm font-semibold text-ink">Platform precision. Agency care.</p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                  One connected system for the moments that turn visits into customers.
-                </p>
-              </div>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* Mission */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
+      {/* What we do */}
+      <section className="cv-auto mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
         <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          {/* Stock photography: no caption, so nothing implies who is pictured. */}
           <Reveal className="image-frame relative aspect-[4/5] rounded-[2rem] sm:aspect-[5/4] lg:aspect-[4/5]">
             <Image
               src={MARKETING_IMAGES.workspace.src}
@@ -136,31 +129,30 @@ export default function AboutPage() {
               sizes="(max-width: 1024px) 92vw, 42vw"
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
-            <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/20 bg-slate-950/55 p-4 text-white backdrop-blur-md">
-              <p className="text-sm font-semibold">Small team. Direct collaboration.</p>
-              <p className="mt-1 text-xs text-white/65">The people you speak with are the people building.</p>
-            </div>
           </Reveal>
           <Reveal delay={100}>
-            <p className="section-kicker">Our mission</p>
+            <p className="section-kicker">What we do</p>
             <h2 className="mt-5 text-4xl font-bold tracking-[-0.04em] text-ink sm:text-5xl">
-              Make growth tools feel beautifully simple.
+              Development projects and our own products
             </h2>
             <div className="mt-7 space-y-5 text-[17px] leading-relaxed text-slate-600">
               <p>
-                Indian brands are building world-class online businesses — but too many lose customers at the
-                last mile: a slow page, a missing review, a lead form that goes nowhere. We think fixing that
-                shouldn&apos;t need a big budget or a technical team.
+                For clients, we design and build{" "}
+                <Link href="/services/shopify-development" className="font-medium text-brand-800 underline">Shopify stores</Link>,{" "}
+                <Link href="/services/ecommerce-development" className="font-medium text-brand-800 underline">ecommerce websites</Link>,{" "}
+                <Link href="/services/custom-crm-development" className="font-medium text-brand-800 underline">CRMs</Link> and{" "}
+                <Link href="/services/software-development" className="font-medium text-brand-800 underline">custom business software</Link>.
+                Each project starts with a free consultation and a written quote in INR, GST included.
               </p>
               <p>
-                jsyxi puts a full toolkit — reviews, forms, popups, countdowns, WhatsApp chat and more — in your
-                hands, with a live preview and a one-line embed. And when you&apos;d rather focus on the business,
-                our agency designs, installs, and optimizes everything for you.
+                We also build and run the jsyxi widget platform: reviews, forms, popups, countdowns, WhatsApp chat and
+                more, each with a live preview and a one-line embed. You can use it free and set it up yourself, or
+                ask us to install and configure it for you.
               </p>
               <p className="font-medium text-ink">
-                Our goal is simple: help you turn more of the traffic you already have into customers, and give
-                you the reporting to prove it.
+                You can see every service on our <Link href="/services" className="text-brand-800 underline">services page</Link>,
+                and try any widget in the <Link href="/tools" className="text-brand-800 underline">widget catalogue</Link> before
+                you sign up.
               </p>
             </div>
           </Reveal>
@@ -172,10 +164,10 @@ export default function AboutPage() {
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="grid gap-5 sm:grid-cols-3">
             <Reveal>
-              <StatTile label="Flagship widgets" value="8" hint="From reviews to countdowns" />
+              <StatTile label="Embed code" value="1 line" hint="For each published widget" />
             </Reveal>
             <Reveal delay={80}>
-              <StatTile label="Page-load budget" value="< 3s" hint="Speed is a feature" tone="green" />
+              <StatTile label="Live preview" value="Free" hint="No signup needed" tone="green" />
             </Reveal>
             <Reveal delay={160}>
               <StatTile label="Built in" value="India" hint="INR pricing · GST invoices" tone="amber" />
@@ -184,11 +176,11 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Values */}
-      <section className="mx-auto max-w-6xl px-4 py-20">
-        <SectionHeading title="What we value" description="The principles behind every product and project decision." />
+      {/* How we work */}
+      <section className="cv-auto mx-auto max-w-6xl px-4 py-20">
+        <SectionHeading title="How we work" description="What you can expect whether you hire us or use the platform yourself." />
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {VALUES.map((v, index) => {
+          {PRINCIPLES.map((v, index) => {
             const Icon = v.icon;
             return (
               <Reveal key={v.title} delay={(index % 4) * 70}>
@@ -205,54 +197,35 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Team */}
-      <section className="border-y border-line bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <SectionHeading
-            title="A small team with a big obsession"
-            description="Designers, engineers, and growth specialists who care about your conversion rate as much as you do."
-          />
-          <div className="mt-10 grid items-stretch gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-            <Reveal className="image-frame relative min-h-72 overflow-hidden rounded-[1.75rem] sm:min-h-96">
-              <Image
-                src={MARKETING_IMAGES.team.src}
-                alt={MARKETING_IMAGES.team.alt}
-                fill
-                sizes="(max-width: 1024px) 92vw, 54vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 flex flex-wrap gap-2 sm:bottom-6 sm:left-6">
-                {["Design", "Engineering", "Growth"].map((label) => (
-                  <span
-                    key={label}
-                    className="rounded-full border border-white/20 bg-slate-950/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md"
-                  >
-                    {label}
-                  </span>
-                ))}
-              </div>
-            </Reveal>
-            <Reveal delay={100}>
-              <div className="dark-panel relative flex h-full min-h-72 items-end overflow-hidden rounded-[1.75rem] p-6 text-white sm:p-8">
-                <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full border border-white/10" aria-hidden />
-                <div className="absolute right-8 top-8 h-24 w-24 rounded-full border border-white/10" aria-hidden />
-                <div className="relative">
-                  <p className="section-kicker !text-emerald-300">Built close to the work</p>
-                  <p className="mt-5 text-lg leading-relaxed text-white/75">
-                    We keep the team lean and the feedback loop tight. When you talk to jsyxi — in the product or
-                    on a consultation — you&apos;re talking to the people who build and run it.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
+      <section id="team" className="cv-auto border-y border-line bg-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2">
+          <div>
+            <p className="section-kicker">Who runs jsyxi</p>
+            <h2 className="mt-3 text-3xl font-bold text-ink">What we build and publish</h2>
+            {/* Owner: add founder / team bios here once they are ready to publish. */}
+            <p className="mt-4 leading-7 text-slate-700">
+              {info.name ? <>jsyxi is operated by {info.name} in {location}. </> : null}
+              We build client projects and our own products. On our blog we publish setup guides and worked examples,
+              and our example projects explain design choices using illustrative scenarios.
+            </p>
+            <p className="mt-4 leading-7 text-slate-700">
+              We also publish Crazy Deals under our other brand, Glowfinch. Shopify merchants use it to set up
+              discounts, bundles and gifts. Its subscription is managed through Shopify.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <ButtonLink href="/shopify">Explore Crazy Deals</ButtonLink>
+              <Link href="/contact" className="font-medium text-brand-800 underline">Contact our team</Link>
+            </div>
           </div>
+          <Image src="/crazy-deals/bundle.jpg" alt="Crazy Deals bundle builder and editor" width={1600} height={900} className="rounded-2xl" />
         </div>
       </section>
 
       <DualCta
-        title="Come build with us"
-        description="Try the platform free, or book a call to see what our agency can do for your growth."
+        title="Have a project, or want to try the platform?"
+        description="Book a free consultation for a Shopify, ecommerce or software project, or start free with the widget builder."
+        primary={{ href: CONSULTATION_CTA.href, label: CONSULTATION_CTA.label }}
+        secondary={{ href: START_FREE_CTA.href, label: START_FREE_CTA.label }}
       />
     </>
   );

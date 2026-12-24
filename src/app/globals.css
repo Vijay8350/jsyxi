@@ -13,7 +13,9 @@
   --color-brand-300: #5eead4;
   --color-brand-400: #2dd4bf;
   --color-brand-500: #14b8a6;
-  --color-brand-600: #0d9488;
+  /* Darkened from #0d9488 so brand-600 text and white-on-brand-600 pass WCAG AA
+     (4.8:1 on white, 4.6:1 on canvas/brand-50). */
+  --color-brand-600: #0a8076;
   --color-brand-700: #0f766e;
   --color-brand-800: #115e59;
   --color-brand-900: #134e4a;
@@ -33,6 +35,14 @@
 html {
   color-scheme: light;
   scroll-behavior: smooth;
+  /* Keep in-page anchors clear of the 73px sticky marketing header. */
+  scroll-padding-top: 5.5rem;
+}
+
+/* Skip rendering off-screen sections until they approach the viewport. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }
 
 body {
@@ -88,7 +98,7 @@ a {
 }
 /* Deep variant — for CTA bands / hero panels with white text */
 .bg-brand-gradient-deep {
-  background-image: linear-gradient(120deg, #0d9488 0%, #0f766e 55%, #14b8a6 100%);
+  background-image: linear-gradient(120deg, var(--color-brand-600) 0%, #0f766e 55%, #14b8a6 100%);
 }
 /* Soft radial glow behind heros */
 .bg-brand-glow {
@@ -328,62 +338,9 @@ a {
   transform: perspective(1400px) rotateY(-2deg) rotateX(1deg);
 }
 
-.showcase-float {
-  position: absolute;
-  z-index: 3;
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: 1rem;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 24px 50px -24px rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(18px);
-}
-
-.showcase-float-review {
-  top: 17%;
-  left: -1.5rem;
-  width: 12.5rem;
-  padding: 0.9rem 1rem;
-  animation: jsyxi-drift 6s ease-in-out infinite;
-}
-
-.showcase-float-lead {
-  right: -1.2rem;
-  bottom: 22%;
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.75rem 0.9rem;
-  animation: jsyxi-drift 7s ease-in-out 1s infinite reverse;
-}
-
-.showcase-float-growth {
-  right: -0.5rem;
-  top: 10%;
-  width: 10rem;
-  padding: 0.85rem;
-  animation: jsyxi-drift 8s ease-in-out 0.45s infinite;
-}
-
-.showcase-cursor {
-  position: absolute;
-  z-index: 4;
-  right: 17%;
-  bottom: 14%;
-  display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
-  place-items: center;
-  border: 3px solid white;
-  border-radius: 999px;
-  background: var(--color-brand-600);
-  color: white;
-  box-shadow: 0 8px 24px rgba(13, 148, 136, 0.36);
-  animation: jsyxi-cursor 4.6s ease-in-out infinite;
-}
-
 /* Animated gradient text (pair with .animate-gradient + bg-clip-text) */
 .text-gradient-brand {
-  background-image: linear-gradient(120deg, #0f766e, #047857, #0d9488, #115e59);
+  background-image: linear-gradient(120deg, #0f766e, #047857, var(--color-brand-600), #115e59);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -475,24 +432,38 @@ a {
 }
 .animate-float { animation: jsyxi-float 6s ease-in-out infinite; }
 
-@keyframes jsyxi-drift {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(-0.5deg); }
-  50% { transform: translate3d(0, -9px, 0) rotate(0.5deg); }
+
+
+/* The three infinite effects below run on pseudo-elements and animate only
+   transform/opacity, so the compositor drives them without repainting each frame.
+   Host rules sit in the components layer so position utilities (absolute, fixed…)
+   on the same element still win. */
+@layer components {
+  .animate-gradient:not(.text-gradient-brand) { position: relative; isolation: isolate; overflow: hidden; }
+  .animate-shimmer { position: relative; isolation: isolate; overflow: hidden; }
+  .animate-pulse-ring { position: relative; }
 }
 
-@keyframes jsyxi-cursor {
-  0%, 18%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  42% { transform: translate3d(-24px, -18px, 0) scale(1); }
-  48% { transform: translate3d(-24px, -18px, 0) scale(0.82); }
-  54%, 68% { transform: translate3d(-24px, -18px, 0) scale(1); }
-}
-
+/* Animated gradient surface: a 220%-wide copy of the element's own background pans
+   left and back (identical to the former 220% background-position pan). Gradient
+   text (.text-gradient-brand) can't be panned without per-frame repaints, so it
+   renders as a static gradient. */
 @keyframes jsyxi-gradient-pan {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-54.5455%); }
 }
-.animate-gradient { background-size: 220% 220%; animation: jsyxi-gradient-pan 9s ease infinite; }
+.animate-gradient:not(.text-gradient-brand)::before {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 220%;
+  background-image: inherit;
+  content: "";
+  pointer-events: none;
+  animation: jsyxi-gradient-pan 9s ease infinite;
+}
 
 @keyframes jsyxi-fade-up {
   from { opacity: 0; transform: translateY(16px); }
@@ -500,22 +471,41 @@ a {
 }
 .animate-fade-up { animation: jsyxi-fade-up 0.7s ease-out both; }
 
+/* Shimmer sweep: the same 200%-wide repeating highlight tile, carried on a 600%-wide
+   strip that translates (matches the former -180% → 180% background-position run). */
 @keyframes jsyxi-shimmer {
-  0% { background-position: -180% 0; }
-  100% { background-position: 180% 0; }
+  from { transform: translateX(-3.3333%); }
+  to { transform: translateX(-63.3333%); }
 }
-.animate-shimmer {
-  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%);
-  background-size: 200% 100%;
+.animate-shimmer::after {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 600%;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%) 0 0 / 33.3333% 100% repeat-x;
+  content: "";
+  pointer-events: none;
   animation: jsyxi-shimmer 2.2s ease-in-out infinite;
 }
 
+/* Pulse ring: a ring drawn once as an outer box-shadow (never paints inside the
+   element), then scaled out and faded. */
 @keyframes jsyxi-pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.45); }
-  70% { box-shadow: 0 0 0 10px rgba(20, 184, 166, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
+  0% { transform: scale(1); opacity: 1; }
+  70%, 100% { transform: scale(1.25); opacity: 0; }
 }
-.animate-pulse-ring { animation: jsyxi-pulse-ring 2s ease-out infinite; }
+.animate-pulse-ring::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.45);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  animation: jsyxi-pulse-ring 2s ease-out infinite;
+}
 
 @keyframes jsyxi-scale-in {
   from { opacity: 0; transform: translateY(8px) scale(0.98); }
@@ -543,24 +533,6 @@ details[open] > :not(summary) {
   .product-browser {
     border-radius: 1.35rem;
     transform: none;
-  }
-
-  .showcase-float-review {
-    top: 15%;
-    left: -0.15rem;
-    width: 10.5rem;
-    padding: 0.7rem 0.75rem;
-  }
-
-  .showcase-float-growth {
-    top: 8%;
-    right: -0.2rem;
-    width: 8.5rem;
-  }
-
-  .showcase-float-lead {
-    right: 0;
-    bottom: 14%;
   }
 
   .integration-rail-track {
@@ -592,25 +564,6 @@ details[open] > :not(summary) {
   }
 }
 
-@media (max-width: 389px) {
-  .showcase-float-review {
-    left: 0.35rem;
-    top: 11%;
-    width: 9.5rem;
-  }
-
-  .showcase-float-growth,
-  .showcase-cursor {
-    display: none;
-  }
-
-  .showcase-float-lead {
-    right: 0.35rem;
-    bottom: 7%;
-    max-width: calc(100% - 1.4rem);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *,
@@ -623,7 +576,8 @@ details[open] > :not(summary) {
     transition-delay: 0ms !important;
   }
   .animate-float, .animate-gradient, .animate-fade-up, .animate-shimmer, .animate-pulse-ring,
-  .animate-scale-in, .showcase-float, .showcase-cursor, .integration-rail-track, .tech-scan-line,
+  .animate-gradient:not(.text-gradient-brand)::before, .animate-shimmer::after, .animate-pulse-ring::after,
+  .animate-scale-in, .integration-rail-track, .tech-scan-line,
   .tech-backdrop img, .tech-backdrop::before, .tech-backdrop-node {
     animation: none;
   }

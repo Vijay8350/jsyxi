@@ -1,5 +1,6 @@
 "use server";
 
+import { sellerSnapshot } from "@/lib/billing-parties";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
@@ -94,7 +95,9 @@ export async function assignPlanAction(_prev: ActionState, formData: FormData): 
             gstAmount,
             gstRate: rate as unknown as never,
             total,
+            buyerName: ws.name,
             gstin: ws.gstin,
+            ...sellerSnapshot(),
             status: "paid",
             lineItems: [{ description: `${plan.name} plan — ${periodLabel}`, qty: 1, unitAmount: total, amount: total }] as object,
           },

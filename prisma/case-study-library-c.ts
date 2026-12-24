@@ -5,7 +5,7 @@ export const CASE_STUDIES_C = [
     excerpt:
       "Illustrative case study: how a B2B manufacturer could turn incomplete website quote requests into a traceable, secure CRM workflow for sales and engineering.",
     coverImage: "/case-study-covers/manufacturer-quote-crm-workflow.webp",
-    publishedAt: "2026-07-07T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> Illustrative case study: This is a representative scenario created to explain a possible delivery approach. It is not a named customer claim, testimonial, or guaranteed result.
 
 ## Context
@@ -94,7 +94,7 @@ Teams planning a similar workflow can review the [software development service](
     excerpt:
       "Illustrative case study: a practical approach to unifying dispatch, warehouse, delivery, and exception signals in a decision-focused logistics dashboard.",
     coverImage: "/case-study-covers/logistics-operations-dashboard.webp",
-    publishedAt: "2026-07-06T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> Illustrative case study: This is a representative scenario created to explain a possible delivery approach. It is not a named customer claim, testimonial, or guaranteed result.
 
 ## Context
@@ -185,7 +185,7 @@ For a similar operations programme, explore [custom software development](/servi
     excerpt:
       "Illustrative case study: how a multi-location retailer could build a trustworthy store locator around accurate data, mobile usability, accessibility, and staged rollout.",
     coverImage: "/case-study-covers/retailer-store-locator-rollout.webp",
-    publishedAt: "2026-07-05T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> Illustrative case study: This is a representative scenario created to explain a possible delivery approach. It is not a named customer claim, testimonial, or guaranteed result.
 
 ## Context
@@ -272,7 +272,7 @@ Retailers considering this work can explore [e-commerce development](/services/e
     excerpt:
       "Illustrative case study: a search-to-consultation plan for a specialist services firm, connecting useful content, credible proof, qualification, and accountable follow-up.",
     coverImage: "/case-study-covers/professional-services-seo-funnel.webp",
-    publishedAt: "2026-07-04T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> Illustrative case study: This is a representative scenario created to explain a possible delivery approach. It is not a named customer claim, testimonial, or guaranteed result.
 
 ## Context
@@ -359,7 +359,7 @@ Firms can start by reviewing the [SEO service](/services/digital-marketing-seo),
     excerpt:
       "Illustrative case study: how a repeat-purchase brand could design a useful mobile commerce and loyalty experience around customer jobs, consent, and reliable operations.",
     coverImage: "/case-study-covers/mobile-commerce-loyalty-app.webp",
-    publishedAt: "2026-07-03T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> Illustrative case study: This is a representative scenario created to explain a possible delivery approach. It is not a named customer claim, testimonial, or guaranteed result.
 
 ## Context
@@ -445,7 +445,7 @@ Brands exploring this direction can compare [mobile app development](/services/m
     excerpt:
       "Illustrative case study: a scalable operating model for an agency managing widgets across client sites, with templates, approvals, QA, access control, and rollback.",
     coverImage: "/case-study-covers/agency-multi-client-widget-ops.webp",
-    publishedAt: "2026-07-02T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> Illustrative case study: This is a representative scenario created to explain a possible delivery approach. It is not a named customer claim, testimonial, or guaranteed result.
 
 ## Context

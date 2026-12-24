@@ -583,6 +583,16 @@ async function main() {
   mkdirSync(COVER_DIR, { recursive: true });
   mkdirSync(FIGURE_DIR, { recursive: true });
 
+  const guides = [
+    ["5-widgets-every-store-2026", "Five useful store widgets", "grid"],
+    ["collect-more-leads-no-developer", "From form to first reply", "form"],
+  ] as const;
+  for (const [slug, coverHeadline, motif] of guides) {
+    const art: BlogArt = { eyebrow: "Store setup", coverHeadline, motif, figure: { kind: "flow", title: "", items: [] } };
+    await render(coverSvg(art, slug), join(COVER_DIR, slug + ".webp"), 84);
+  }
+  if (process.argv.includes("--foundation")) return;
+
   const posts = BLOG_LIBRARY.filter((post) => post.art);
   if (posts.length === 0) {
     console.log("No posts carry an `art` spec — nothing to generate.");

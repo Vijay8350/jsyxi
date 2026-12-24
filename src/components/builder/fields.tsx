@@ -10,13 +10,13 @@ import { cn } from "@/lib/utils";
 
 type Val = unknown;
 
-export function FieldControl({ field, value, onChange }: { field: FieldDef; value: Val; onChange: (v: Val) => void }) {
+export function FieldControl({ field, value, onChange, id = "field-" + field.key }: { id?: string; field: FieldDef; value: Val; onChange: (v: Val) => void }) {
   switch (field.type) {
     case "textarea":
-      return <Textarea value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} placeholder={field.placeholder} />;
+      return <Textarea id={id} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} placeholder={field.placeholder} />;
     case "number":
       return (
-        <Input
+        <Input id={id}
           type="number" value={value === "" || value == null ? "" : Number(value)} min={field.min} max={field.max}
           onChange={(e) => onChange(e.target.value === "" ? "" : Number(e.target.value))}
         />
@@ -24,30 +24,30 @@ export function FieldControl({ field, value, onChange }: { field: FieldDef; valu
     case "color":
       return (
         <div className="flex items-center gap-2">
-          <input type="color" value={String(value ?? "#000000")} onChange={(e) => onChange(e.target.value)} className="h-9 w-12 cursor-pointer rounded border border-line bg-white" />
-          <Input value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} className="w-32 font-mono text-xs" />
+          <input aria-label={field.label + " picker"} type="color" value={String(value ?? "#000000")} onChange={(e) => onChange(e.target.value)} className="h-9 w-12 cursor-pointer rounded border border-line bg-white" />
+          <Input id={id} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} className="w-32 font-mono text-xs" />
         </div>
       );
     case "select":
       return (
-        <Select value={String(value ?? "")} onChange={(e) => onChange(e.target.value)}>
+        <Select id={id} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)}>
           {field.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select>
       );
     case "toggle":
-      return <Toggle checked={Boolean(value)} onChange={onChange} />;
+      return <Toggle id={id} checked={Boolean(value)} onChange={onChange} />;
     case "datetime": {
       const local = toLocalInput(String(value ?? ""));
-      return <Input type="datetime-local" value={local} onChange={(e) => onChange(fromLocalInput(e.target.value))} />;
+      return <Input id={id} type="datetime-local" value={local} onChange={(e) => onChange(fromLocalInput(e.target.value))} />;
     }
     case "image":
-      return <Input value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} placeholder="https://…/image.jpg" />;
+      return <Input id={id} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} placeholder="https://…/image.jpg" />;
     case "url":
     case "tel":
     case "email":
     case "text":
     default:
-      return <Input type={field.type === "email" ? "email" : field.type === "tel" ? "tel" : "text"} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} placeholder={field.placeholder} />;
+      return <Input id={id} type={field.type === "email" ? "email" : field.type === "tel" ? "tel" : "text"} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} placeholder={field.placeholder} />;
   }
 }
 
@@ -80,16 +80,16 @@ export function ListEditor({ field, value, onChange }: { field: FieldDef; value:
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">Item {idx + 1}</span>
             <div className="flex items-center gap-1">
-              <IconBtn onClick={() => move(idx, -1)} disabled={idx === 0}><ChevronUp className="h-4 w-4" /></IconBtn>
-              <IconBtn onClick={() => move(idx, 1)} disabled={idx === items.length - 1}><ChevronDown className="h-4 w-4" /></IconBtn>
-              <IconBtn onClick={() => remove(idx)} danger><Trash2 className="h-4 w-4" /></IconBtn>
+              <IconBtn label={"Move item " + (idx + 1) + " up"} onClick={() => move(idx, -1)} disabled={idx === 0}><ChevronUp className="h-4 w-4" /></IconBtn>
+              <IconBtn label={"Move item " + (idx + 1) + " down"} onClick={() => move(idx, 1)} disabled={idx === items.length - 1}><ChevronDown className="h-4 w-4" /></IconBtn>
+              <IconBtn label={"Remove item " + (idx + 1)} onClick={() => remove(idx)} danger><Trash2 className="h-4 w-4" /></IconBtn>
             </div>
           </div>
           <div className="space-y-2.5">
             {itemFields.map((f) => (
               <div key={f.key}>
-                <Label className="mb-1 text-xs">{f.label}</Label>
-                <FieldControl field={f} value={item[f.key]} onChange={(v) => update(idx, f.key, v)} />
+                <Label htmlFor={field.key + "-" + idx + "-" + f.key} className="mb-1 text-xs">{f.label}</Label>
+                <FieldControl id={field.key + "-" + idx + "-" + f.key} field={f} value={item[f.key]} onChange={(v) => update(idx, f.key, v)} />
               </div>
             ))}
           </div>
@@ -102,10 +102,11 @@ export function ListEditor({ field, value, onChange }: { field: FieldDef; value:
   );
 }
 
-function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+function Toggle({ id, checked, onChange }: { id: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
       type="button"
+      id={id}
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
@@ -116,10 +117,10 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
   );
 }
 
-function IconBtn({ children, onClick, disabled, danger }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; danger?: boolean }) {
+function IconBtn({ label, children, onClick, disabled, danger }: { label: string; children: React.ReactNode; onClick: () => void; disabled?: boolean; danger?: boolean }) {
   return (
     <button
-      type="button" onClick={onClick} disabled={disabled}
+      type="button" aria-label={label} onClick={onClick} disabled={disabled}
       className={cn("rounded p-1 text-slate-400 hover:bg-white disabled:opacity-30", danger && "hover:text-red-600")}
     >
       {children}

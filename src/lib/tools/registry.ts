@@ -33,10 +33,11 @@ export const TOOLS: ToolDef[] = [
         { key: "heading", label: "Heading", type: "text", group: "content", default: "What our customers say" },
         {
           key: "reviews", label: "Reviews", type: "list", group: "content", addLabel: "Add review",
+          // Obviously-sample content: never ship invented testimonials a customer might publish as-is.
           default: [
-            { author: "Aarti S.", rating: 5, text: "Absolutely love it — setup took two minutes.", date: "2 weeks ago" },
-            { author: "Rahul M.", rating: 5, text: "Great support and it just works on our store.", date: "1 month ago" },
-            { author: "Priya K.", rating: 4, text: "Clean design and easy to customize.", date: "1 month ago" },
+            { author: "Customer name", rating: 5, text: "Sample review — replace this with a real customer's words, shared with their permission.", date: "Sample review" },
+            { author: "Customer name", rating: 5, text: "Sample review — paste a genuine review from your store, Google or email feedback here.", date: "Sample review" },
+            { author: "Customer name", rating: 4, text: "Sample review — keep the customer's wording and their real star rating.", date: "Sample review" },
           ],
           itemFields: [
             { key: "author", label: "Author", type: "text", group: "content", default: "" },
@@ -59,7 +60,7 @@ export const TOOLS: ToolDef[] = [
     defaultConfig: {},
     templates: [
       { name: "Product Reviews Grid", useCase: "Store product page", industry: "E-commerce", preset: { layout: "grid", columns: 3 } },
-      { name: "Service Testimonials", useCase: "Agency landing page", industry: "Services", preset: { layout: "carousel", columns: 1, heading: "Trusted by teams like yours" } },
+      { name: "Service Testimonials", useCase: "Agency landing page", industry: "Services", preset: { layout: "carousel", columns: 1, heading: "Client testimonials" } },
     ],
   },
 
@@ -371,10 +372,10 @@ export const TOOLS: ToolDef[] = [
         {
           key: "items", label: "Stats", type: "list", group: "content", addLabel: "Add stat",
           default: [
-            { value: 12000, prefix: "", suffix: "+", label: "Happy customers", icon: "😀" },
-            { value: 4500, prefix: "", suffix: "", label: "Projects delivered", icon: "🚀" },
-            { value: 4.9, prefix: "", suffix: "/5", label: "Average rating", icon: "⭐" },
-            { value: 99, prefix: "", suffix: "%", label: "Uptime", icon: "⚡" },
+            { value: 120, prefix: "", suffix: "+", label: "Sample stat — use a number you can verify", icon: "📊" },
+            { value: 48, prefix: "", suffix: "", label: "Sample stat — e.g. projects completed", icon: "🚀" },
+            { value: 4.5, prefix: "", suffix: "/5", label: "Sample stat — e.g. your real average rating", icon: "⭐" },
+            { value: 24, prefix: "", suffix: "h", label: "Sample stat — e.g. typical response time", icon: "⚡" },
           ],
           itemFields: [
             { key: "value", label: "Target value", type: "number", group: "content", default: 100 },
@@ -410,7 +411,7 @@ export const TOOLS: ToolDef[] = [
     schema: {
       tabs: [TABS.content, TABS.layout, TABS.style, TABS.behaviour],
       fields: [
-        { key: "heading", label: "Heading", type: "text", group: "content", default: "Trusted by leading brands" },
+        { key: "heading", label: "Heading", type: "text", group: "content", default: "Add logos of brands you work with" },
         {
           key: "logos", label: "Logos", type: "list", group: "content", addLabel: "Add logo",
           default: [
@@ -497,10 +498,10 @@ export const TOOLS: ToolDef[] = [
         {
           key: "items", label: "Milestones", type: "list", group: "content", addLabel: "Add milestone",
           default: [
-            { date: "2021", title: "Founded", text: "We started with a simple idea and a small team.", icon: "🌱" },
-            { date: "2022", title: "First 1,000 customers", text: "Word spread and our community grew fast.", icon: "🚀" },
-            { date: "2023", title: "Series A", text: "We raised funding to expand the product.", icon: "💰" },
-            { date: "2024", title: "Global launch", text: "Now serving customers in 40+ countries.", icon: "🌍" },
+            { date: "2021", title: "Where it started", text: "Sample milestone — describe how your business began.", icon: "🌱" },
+            { date: "2022", title: "A milestone to celebrate", text: "Sample milestone — share a real moment you're proud of.", icon: "🚀" },
+            { date: "2023", title: "Growing the team", text: "Sample milestone — add what changed this year.", icon: "🤝" },
+            { date: "2024", title: "What's next", text: "Sample milestone — tell visitors where you're heading.", icon: "🌍" },
           ],
           itemFields: [
             { key: "date", label: "Date / period", type: "text", group: "content", default: "" },
@@ -587,7 +588,12 @@ export const TOOLS: ToolDef[] = [
     defaultConfig: {},
     templates: [
       { name: "Portfolio Grid", useCase: "Creator page", industry: "Creator", preset: {} },
-      { name: "Masonry Gallery", useCase: "Photography", industry: "Photography", preset: { layout: "masonry", columns: 4 } },
+      { name: "Masonry Gallery", useCase: "Photography", industry: "Photography", preset: { layout: "masonry", columns: 4, images: [
+        { src: "https://picsum.photos/seed/jsyxi-m1/600/800", caption: "Mountain sunrise", alt: "" }, { src: "https://picsum.photos/seed/jsyxi-m2/600/400", caption: "City streets", alt: "" },
+        { src: "https://picsum.photos/seed/jsyxi-m3/600/700", caption: "Ocean view", alt: "" }, { src: "https://picsum.photos/seed/jsyxi-m4/600/450", caption: "Forest trail", alt: "" },
+        { src: "https://picsum.photos/seed/jsyxi-m5/600/850", caption: "Desert dunes", alt: "" }, { src: "https://picsum.photos/seed/jsyxi-m6/600/500", caption: "Autumn leaves", alt: "" },
+        { src: "https://picsum.photos/seed/jsyxi-m7/600/650", caption: "Lakeside", alt: "" }, { src: "https://picsum.photos/seed/jsyxi-m8/600/420", caption: "Old town", alt: "" },
+      ] } },
     ],
   },
 
@@ -807,7 +813,7 @@ export const TOOLS: ToolDef[] = [
         { key: "bgColor", label: "Background", type: "color", group: "style", default: "#0b1220" },
         { key: "accentColor", label: "Button colour", type: "color", group: "style", default: "#0d9488" },
         { key: "rejectUrl", label: "Redirect on reject (URL)", type: "url", group: "behaviour", default: "" },
-        { key: "rememberDays", label: "Remember for (days)", type: "number", group: "behaviour", default: 30, min: 0, max: 365 },
+        { key: "rememberDays", label: "Remember for (days)", type: "number", group: "behaviour", default: 30, min: 0, max: 365, help: "How long a visitor's confirmation is remembered on their device. 0 = ask on every visit." },
       ],
     },
     defaultConfig: {},
@@ -828,7 +834,8 @@ export const TOOLS: ToolDef[] = [
     schema: {
       tabs: [TABS.content, TABS.layout, TABS.style, TABS.behaviour],
       fields: [
-        { key: "message", label: "Message", type: "textarea", group: "content", default: "We use cookies to improve your experience. By continuing, you agree to our use of cookies." },
+        { key: "message", label: "Message", type: "textarea", group: "content", default: "We use cookies to improve your experience. By continuing, you agree to our use of cookies.",
+          help: "When a visitor chooses, the widget sets window.jsyxiConsent (\"accept\" / \"reject\"), fires a \"jsyxi:consent\" event, updates Google consent mode via gtag if present, and on accept runs any <script type=\"text/plain\" data-jsyxi-consent> tags on your page. Tag non-essential scripts that way so they only load after consent." },
         { key: "acceptLabel", label: "Accept button", type: "text", group: "content", default: "Accept all" },
         { key: "rejectLabel", label: "Reject button", type: "text", group: "content", default: "Reject" },
         { key: "policyLabel", label: "Policy link text", type: "text", group: "content", default: "Cookie policy" },
@@ -961,7 +968,8 @@ export const TOOLS: ToolDef[] = [
             { key: "type", label: "Type", type: "text", group: "content", default: "Full-time" },
             { key: "salary", label: "Salary", type: "text", group: "content", default: "" },
             { key: "description", label: "Description", type: "textarea", group: "content", default: "" },
-            { key: "applyUrl", label: "Apply link", type: "url", group: "content", default: "" },
+            { key: "applyUrl", label: "Apply link", type: "url", group: "content", default: "", help: "Leave empty to use the apply email instead." },
+            { key: "applyEmail", label: "Apply email (optional)", type: "email", group: "content", default: "", placeholder: "jobs@yourcompany.com" },
           ],
         },
         { key: "accentColor", label: "Accent", type: "color", group: "style", default: "#0d9488" },
@@ -1090,9 +1098,9 @@ export const TOOLS: ToolDef[] = [
         {
           key: "plans", label: "Plans", type: "list", group: "content", addLabel: "Add plan",
           default: [
-            { name: "Starter", price: "₹0", period: "/mo", features: "1 widget\nBasic support\nCommunity access", cta: "Get started", url: "#", featured: false },
-            { name: "Pro", price: "₹999", period: "/mo", features: "Unlimited widgets\nPriority support\nRemove branding", cta: "Start Pro", url: "#", featured: true },
-            { name: "Agency", price: "₹2999", period: "/mo", features: "Everything in Pro\nClient workspaces\nDedicated manager", cta: "Contact us", url: "#", featured: false },
+            { name: "Starter", price: "₹0", period: "/mo", features: "1 widget\nBasic support\nCommunity access", cta: "Get started", url: "", featured: false },
+            { name: "Pro", price: "₹999", period: "/mo", features: "Unlimited widgets\nPriority support\nRemove branding", cta: "Start Pro", url: "", featured: true },
+            { name: "Agency", price: "₹2999", period: "/mo", features: "Everything in Pro\nClient workspaces\nDedicated manager", cta: "Contact us", url: "", featured: false },
           ],
           itemFields: [
             { key: "name", label: "Plan name", type: "text", group: "content", default: "" },
@@ -1100,7 +1108,7 @@ export const TOOLS: ToolDef[] = [
             { key: "period", label: "Period", type: "text", group: "content", default: "/mo" },
             { key: "features", label: "Features (one per line)", type: "textarea", group: "content", default: "" },
             { key: "cta", label: "Button label", type: "text", group: "content", default: "Choose" },
-            { key: "url", label: "Button URL", type: "url", group: "content", default: "#" },
+            { key: "url", label: "Button URL", type: "url", group: "content", default: "", help: "Buttons without a link are hidden on your site." },
             { key: "featured", label: "Highlight this plan", type: "toggle", group: "content", default: false },
           ],
         },
@@ -1129,7 +1137,7 @@ export const TOOLS: ToolDef[] = [
       fields: [
         { key: "text", label: "Message", type: "text", group: "content", default: "🎉 Free shipping on all orders over ₹999!" },
         { key: "linkLabel", label: "Link label", type: "text", group: "content", default: "Shop now" },
-        { key: "linkUrl", label: "Link URL", type: "url", group: "content", default: "#" },
+        { key: "linkUrl", label: "Link URL", type: "url", group: "content", default: "", help: "The link is hidden on your site until you add a URL." },
         { key: "position", label: "Position", type: "select", group: "layout", default: "top",
           options: [{ value: "top", label: "Top" }, { value: "bottom", label: "Bottom" }] },
         { key: "bgColor", label: "Background", type: "color", group: "style", default: "#0d9488" },
@@ -1342,10 +1350,10 @@ export const TOOLS: ToolDef[] = [
         {
           key: "items", label: "Stats", type: "list", group: "content", addLabel: "Add stat",
           default: [
-            { value: 12000, prefix: "", suffix: "+", label: "Happy customers" },
-            { value: 4.9, prefix: "", suffix: "/5", label: "Average rating" },
-            { value: 50, prefix: "", suffix: "+", label: "Countries" },
-            { value: 99, prefix: "", suffix: "%", label: "Uptime" },
+            { value: 120, prefix: "", suffix: "+", label: "Sample stat — use a number you can verify" },
+            { value: 4.5, prefix: "", suffix: "/5", label: "Sample stat — e.g. your real average rating" },
+            { value: 12, prefix: "", suffix: "", label: "Sample stat — e.g. cities served" },
+            { value: 24, prefix: "", suffix: "h", label: "Sample stat — e.g. typical response time" },
           ],
           itemFields: [
             { key: "value", label: "Number", type: "number", group: "content", default: 0 },
@@ -1406,10 +1414,10 @@ export const TOOLS: ToolDef[] = [
         {
           key: "items", label: "Items", type: "list", group: "content", addLabel: "Add item",
           default: [
-            { text: "🚚 Free shipping over ₹999" },
-            { text: "⭐ 4.9/5 from 12,000+ customers" },
-            { text: "🔒 Secure checkout" },
-            { text: "↩️ 30-day easy returns" },
+            { text: "📣 Add your own announcement here" },
+            { text: "🚚 Tell visitors about your shipping offer" },
+            { text: "🎁 Highlight a promotion or new arrival" },
+            { text: "💬 Share a short update or tip" },
           ],
           itemFields: [
             { key: "text", label: "Text", type: "text", group: "content", default: "" },
@@ -1446,9 +1454,9 @@ export const TOOLS: ToolDef[] = [
         {
           key: "items", label: "Testimonials", type: "list", group: "content", addLabel: "Add testimonial",
           default: [
-            { quote: "This is the easiest widget tool we've ever used. Live in minutes.", author: "Neha K.", role: "Founder, Bloom", rating: 5, avatar: "" },
-            { quote: "Support is fantastic and it just works on our store.", author: "Rahul M.", role: "Owner, TenderLeaf", rating: 5, avatar: "" },
-            { quote: "Clean, fast, and easy to customize to our brand.", author: "Divya R.", role: "Studio Craft", rating: 5, avatar: "" },
+            { quote: "Sample testimonial — replace with a real customer quote, used with their permission.", author: "Customer name", role: "Company — shared with permission", rating: 5, avatar: "" },
+            { quote: "Sample testimonial — keep the customer's own words and the rating they actually gave.", author: "Customer name", role: "Company — shared with permission", rating: 5, avatar: "" },
+            { quote: "Sample testimonial — add as many genuine quotes as you like; they rotate automatically.", author: "Customer name", role: "Company — shared with permission", rating: 5, avatar: "" },
           ],
           itemFields: [
             { key: "quote", label: "Quote", type: "textarea", group: "content", default: "" },
@@ -1558,7 +1566,7 @@ export const TOOLS: ToolDef[] = [
         { key: "heading", label: "Heading", type: "text", group: "content", default: "Ready to grow your store?" },
         { key: "subtext", label: "Subtext", type: "textarea", group: "content", default: "Start free today — no credit card required." },
         { key: "ctaLabel", label: "Button label", type: "text", group: "content", default: "Get started" },
-        { key: "ctaUrl", label: "Button URL", type: "url", group: "content", default: "#" },
+        { key: "ctaUrl", label: "Button URL", type: "url", group: "content", default: "", help: "The button is hidden on your site until you add a URL." },
         { key: "bgImage", label: "Background image (optional)", type: "image", group: "content", default: "" },
         { key: "align", label: "Alignment", type: "select", group: "layout", default: "center",
           options: [{ value: "left", label: "Left" }, { value: "center", label: "Center" }] },
@@ -1734,9 +1742,9 @@ export const TOOLS: ToolDef[] = [
     schema: {
       tabs: [TABS.content, TABS.layout, TABS.style, TABS.behaviour],
       fields: [
-        { key: "rating", label: "Rating (0–5)", type: "number", group: "content", default: 4.8, min: 0, max: 5 },
-        { key: "count", label: "Number of reviews", type: "number", group: "content", default: 1240, min: 0 },
-        { key: "label", label: "Label", type: "text", group: "content", default: "Rated by our customers" },
+        { key: "rating", label: "Rating (0–5)", type: "number", group: "content", default: 4.5, min: 0, max: 5, help: "Show only a rating you can back up (e.g. your Google or store average)." },
+        { key: "count", label: "Number of reviews", type: "number", group: "content", default: 120, min: 0 },
+        { key: "label", label: "Label", type: "text", group: "content", default: "Sample rating — enter your verified score" },
         { key: "source", label: "Source (optional)", type: "text", group: "content", default: "" },
         { key: "layout", label: "Layout", type: "select", group: "layout", default: "card",
           options: [{ value: "card", label: "Card" }, { value: "inline", label: "Inline badge" }] },
@@ -1766,10 +1774,10 @@ export const TOOLS: ToolDef[] = [
         { key: "role", label: "Role", type: "text", group: "content", default: "Customer Success Lead" },
         { key: "company", label: "Company", type: "text", group: "content", default: "Acme Co." },
         { key: "avatar", label: "Photo", type: "image", group: "content", default: "" },
-        { key: "phone", label: "Phone", type: "tel", group: "content", default: "" },
-        { key: "email", label: "Email", type: "email", group: "content", default: "" },
+        { key: "phone", label: "Phone", type: "tel", group: "content", default: "", placeholder: "+91 …" },
+        { key: "email", label: "Email", type: "email", group: "content", default: "hello@example.com" },
         { key: "address", label: "Address", type: "text", group: "content", default: "" },
-        { key: "website", label: "Website", type: "url", group: "content", default: "" },
+        { key: "website", label: "Website", type: "url", group: "content", default: "https://example.com" },
         { key: "accentColor", label: "Accent colour", type: "color", group: "style", default: "#0d9488" },
         { key: "rounded", label: "Rounded corners", type: "toggle", group: "style", default: true },
       ],

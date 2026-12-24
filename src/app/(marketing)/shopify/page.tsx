@@ -1,210 +1,98 @@
-import type { Metadata } from "next";
+import { PageSchema } from "@/components/seo/page-schema";
 import Image from "next/image";
-import { ArrowRight, ShoppingBag, Sparkles, Check, Clock, Puzzle, Wrench } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
+import { ArrowUpRight, ArrowRight, Check } from "lucide-react";
+import { pageMetadata } from "@/lib/page-metadata";
+import { APP_STORE_URL, DEAL_GUIDES } from "@/lib/crazy-deals";
+import { prisma } from "@/lib/db";
 import { ButtonLink } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { LeadForm } from "@/components/marketing/lead-form";
-import { SectionHeading } from "@/components/marketing/sections";
+import { CrazyDealsPreview } from "@/components/marketing/crazy-deals-preview";
 import { Reveal } from "@/components/marketing/reveal";
-import { MARKETING_IMAGES } from "@/lib/marketing-images";
 
-export const metadata: Metadata = {
-  title: "jsyxi for Shopify",
-  description:
-    "Native jsyxi apps for Shopify are on the way. Use our widgets on your Shopify store today with a one-line embed — and get free install help from our team.",
+const summary = pageMetadata(
+  "/shopify", "Crazy Deals for Shopify | Volume Discounts & Bundles",
+  "Explore Crazy Deals by Glowfinch for Shopify. Set quantity discounts, mix-and-match bundles, BOGO offers, free gifts and cart shipping goals.",
+);
+const preview = { url: "/crazy-deals/quantity.jpg", width: 1600, height: 900, alt: DEAL_GUIDES[0].alt };
+export const metadata = {
+  ...summary,
+  openGraph: { ...summary.openGraph, images: [preview] },
+  twitter: { ...summary.twitter, images: [preview] },
 };
 
-const ROADMAP = [
-  {
-    icon: Wrench,
-    title: "One-line embed — available today",
-    body: "Every jsyxi widget already works on Shopify. Paste a single snippet into your theme and you're live — no app install required.",
-    now: true,
-  },
-  {
-    icon: Puzzle,
-    title: "Native Shopify app — coming soon",
-    body: "We're building a native app for the Shopify App Store: one-click install, theme-app-extension blocks, and deep product integration.",
-    now: false,
-  },
-  {
-    icon: Sparkles,
-    title: "Product-aware widgets — on the roadmap",
-    body: "Reviews tied to products, cart-aware popups, and countdowns that sync with your sales — powered directly by your Shopify catalog.",
-    now: false,
-  },
-];
+export const revalidate = 300;
 
-const BENEFITS = [
-  "Works with any Shopify theme",
-  "No developer or theme edits needed",
-  "Loads in under 3 seconds",
-  "GST-compliant invoicing for Indian merchants",
-  "Reviews, forms, popups, countdowns & more",
-  "Free installation help from our team",
-];
-
-export default function ShopifyPage() {
+export default async function ShopifyPage() {
+  const posts = await prisma.contentItem.findMany({
+    where: { type: "blog", status: "published", slug: { in: DEAL_GUIDES.map(g => g.slug) } },
+    select: { slug: true },
+  });
   return (
     <>
-      {/* Hero */}
+      <PageSchema path="/shopify" name="Crazy Deals for Shopify" />
       <section className="relative isolate overflow-hidden border-b border-line/70">
         <div className="bg-hero-grid absolute inset-0 -z-20" aria-hidden />
-        <div className="absolute -left-24 top-12 -z-10 h-72 w-72 rounded-full bg-brand-300/35 blur-3xl" aria-hidden />
-        <div className="absolute -right-24 top-0 -z-10 h-96 w-96 rounded-full bg-emerald-300/25 blur-3xl" aria-hidden />
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:py-24">
-          <div className="text-center lg:text-left">
-            <Reveal>
-              <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-700/20">
-                  <ShoppingBag className="h-6 w-6" aria-hidden />
-                </span>
-                <Badge tone="brand">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden /> Native apps coming soon
-                </Badge>
-              </div>
-            </Reveal>
-            <Reveal delay={80}>
-              <h1 className="mx-auto mt-6 max-w-3xl text-[clamp(2.5rem,10vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.05em] text-ink lg:mx-0">
-                Supercharge your <span className="animate-gradient text-gradient-brand">Shopify store</span>
-              </h1>
-            </Reveal>
-            <Reveal delay={150}>
-              <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 lg:mx-0">
-                Add reviews, lead forms, popups, countdowns and more to your Shopify store today with a one-line
-                embed. Native Shopify apps are on the way — and our team will help you install everything for free.
-              </p>
-            </Reveal>
-            <Reveal delay={220}>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
-                <ButtonLink href="/signup" size="lg" className="w-full rounded-full px-7 sm:w-auto">
-                  Start free{" "}
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-                </ButtonLink>
-                <ButtonLink
-                  href="#install-help"
-                  variant="secondary"
-                  size="lg"
-                  className="w-full rounded-full px-7 sm:w-auto"
-                >
-                  Get free install help
-                </ButtonLink>
-              </div>
-            </Reveal>
-          </div>
-
-          <Reveal delay={120} className="tech-feature-visual relative mx-auto w-full max-w-2xl lg:max-w-none">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] border border-emerald-300/15 bg-[#071311] shadow-2xl shadow-emerald-950/20 sm:rounded-[2rem]">
-              <Image
-                src="/tech-growth-visual.png"
-                alt="Connected Shopify growth tools for reviews, lead capture, and conversion analytics"
-                fill
-                preload
-                sizes="(max-width: 1024px) 92vw, 52vw"
-                className="object-cover"
-              />
-              <div className="tech-scan-line absolute inset-x-0 top-0 h-px bg-emerald-200/80" aria-hidden />
-              <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/65 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md sm:left-6 sm:top-6">
-                <span className="h-2 w-2 rounded-full bg-emerald-300 motion-safe:animate-pulse" aria-hidden />
-                Storefront connected
-              </div>
-              <div className="absolute inset-x-4 bottom-4 grid grid-cols-3 gap-2 sm:inset-x-6 sm:bottom-6">
-                {["Reviews", "Leads", "Urgency"].map((label) => (
-                  <span
-                    key={label}
-                    className="rounded-xl border border-white/15 bg-slate-950/60 px-2 py-2 text-center text-[10px] font-semibold text-white backdrop-blur-md sm:px-3 sm:text-xs"
-                  >
-                    {label}
-                  </span>
-                ))}
-              </div>
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[0.85fr_1.15fr] lg:py-24">
+          <div>
+            <div className="flex items-center gap-3">
+              <Image src="/crazy-deals/icon.jpg" width={54} height={54} alt="" className="rounded-2xl shadow-sm" />
+              <div><p className="font-semibold text-ink">Crazy Deals by Glowfinch</p>
+                <p className="text-sm text-slate-600">Shopify app · Free plan available</p></div>
             </div>
-          </Reveal>
+            <h1 className="mt-6 text-[clamp(2.5rem,5vw,4.25rem)] font-extrabold leading-[1.04] tracking-[-0.05em] text-ink">
+              Volume discounts and bundles <span className="text-gradient-brand">for Shopify</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
+              Show shoppers what they save when they buy more. Use Crazy Deals to set up quantity breaks, build-your-own bundles, free gifts and shipping goals.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <ButtonLink href={APP_STORE_URL} size="lg" className="rounded-full px-5">View on Shopify App Store <ArrowUpRight className="h-4 w-4" /></ButtonLink>
+              <ButtonLink href="#install-help" size="lg" variant="secondary" className="rounded-full px-5">Get setup help</ButtonLink>
+            </div>
+            <p className="mt-4 text-sm text-slate-600">We publish Crazy Deals under our other brand, Glowfinch. Install and manage the app through Shopify. Its plans are separate from jsyxi widget subscriptions.</p>
+            <p className="mt-3 text-sm text-slate-600">
+              Looking for a Shopify store built or customised? See our{" "}
+              <Link href="/services/shopify-development" className="font-medium text-brand-800 underline">Shopify development service</Link>.
+            </p>
+          </div>
+          <CrazyDealsPreview />
         </div>
       </section>
 
-      {/* Roadmap */}
-      <section className="mx-auto max-w-6xl px-4 py-20">
-        <SectionHeading
-          title="Where we are with Shopify"
-          description="Use jsyxi on Shopify right now, with more native power arriving soon."
-        />
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {ROADMAP.map((r, index) => {
-            const Icon = r.icon;
-            return (
-              <Reveal key={r.title} delay={index * 80}>
-                <div className="premium-card relative h-full overflow-hidden rounded-2xl p-6">
-                  <span
-                    className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-500 to-emerald-300"
-                    aria-hidden
-                  />
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                      <Icon className="h-6 w-6" aria-hidden />
-                    </span>
-                    {r.now ? (
-                      <Badge tone="green">Available now</Badge>
-                    ) : (
-                      <Badge tone="slate">
-                        <Clock className="h-3 w-3" aria-hidden /> Coming soon
-                      </Badge>
-                    )}
-                  </div>
-                  <h3 className="mt-5 font-semibold text-ink">{r.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{r.body}</p>
-                </div>
-              </Reveal>
-            );
-          })}
-        </div>
-      </section>
+      {posts.length > 0 && (
+        <section id="guides" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6">
+          <p className="section-kicker">Shopify merchant guides</p>
+          <h2 className="mt-4 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Which offer fits your store?</h2>
+          <div className="mt-8 divide-y divide-line border-y border-line">
+            {DEAL_GUIDES.map(guide => {
+              const post = posts.find(p => p.slug === guide.slug);
+              if (!post) return null;
+              return (
+                <Link key={post.slug} href={"/blog/" + post.slug} className="group grid grid-cols-[1fr_auto] items-center gap-2 py-6 sm:grid-cols-[10rem_1fr_auto] sm:gap-6">
+                  <span className="text-sm font-semibold text-brand-700">{guide.label}</span>
+                  <span className="col-start-1 text-lg font-medium text-ink group-hover:text-brand-700 sm:col-start-2">{guide.question}</span>
+                  <ArrowRight className="col-start-2 row-span-2 row-start-1 h-5 w-5 text-brand-700 sm:col-start-3 sm:row-span-1" aria-hidden />
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
-      {/* Benefits */}
       <section className="border-y border-line bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-          <div className="grid items-center gap-12 md:grid-cols-2">
-            <Reveal>
-              <div>
-                <h2 className="text-3xl font-bold tracking-tight text-ink">Built for Indian Shopify merchants</h2>
-                <p className="mt-3 text-slate-600">
-                  Everything you need to convert more of your store&apos;s traffic — without touching code or slowing
-                  down your theme.
-                </p>
-                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {BENEFITS.map((b) => (
-                    <li key={b} className="flex items-center gap-2.5 text-sm text-slate-700">
-                      <Check className="h-5 w-5 shrink-0 text-brand-500" aria-hidden /> {b}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-            <Reveal delay={100} className="relative pb-8">
-              <div className="image-frame relative aspect-[4/3] rounded-[1.75rem] sm:rounded-[2rem]">
-                <Image
-                  src={MARKETING_IMAGES.merchant.src}
-                  alt={MARKETING_IMAGES.merchant.alt}
-                  fill
-                  sizes="(max-width: 768px) 92vw, 46vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent" />
-              </div>
-              <div className="glass-panel absolute inset-x-4 bottom-0 rounded-2xl p-4 font-mono text-[11px] text-slate-600 sm:inset-x-8">
-                <span className="text-brand-700">&lt;script</span> src=&quot;cdn.jsyxi.com/embed.js&quot;
-                <br />
-                &nbsp;&nbsp;data-widget=&quot;your-widget-key&quot;<span className="text-brand-700">&gt;&lt;/script&gt;</span>
-                <p className="mt-2 font-sans text-xs text-slate-500">
-                  One snippet, any theme. Or let us install it for you.
-                </p>
-              </div>
-            </Reveal>
+        <div className="mx-auto grid max-w-6xl items-center gap-9 px-4 py-14 sm:px-6 md:grid-cols-2">
+          <Image src="/crazy-deals/theme.jpg" width={1600} height={900} sizes="(min-width:768px) 48vw, 94vw"
+            className="rounded-2xl" alt="Crazy Deals theme blocks and storefront appearance settings" />
+          <div>
+            <h2 className="text-3xl font-bold tracking-tight text-ink">Place the offer in your theme</h2>
+            <p className="mt-4 leading-7 text-slate-600">Create an offer in Crazy Deals, add its block in the Shopify theme editor, then test a qualifying cart at checkout. You can check sales for each offer in the app.</p>
+            <p className="mt-4 leading-7 text-slate-600">For reviews, forms and FAQs, explore our separate <Link href="/tools" className="font-medium text-brand-700 underline">jsyxi widgets</Link>. Follow the <Link href="/help/install-on-shopify" className="font-medium text-brand-700 underline">Shopify embed guide</Link> to add them to your store.</p>
           </div>
         </div>
       </section>
 
-      {/* Install help lead form */}
       <section id="install-help" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-20 sm:px-6">
         <div className="dark-panel relative overflow-hidden rounded-[1.75rem] px-5 py-10 shadow-2xl shadow-emerald-950/15 sm:rounded-[2rem] sm:px-8 sm:py-12 lg:px-12">
           <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full border border-white/10" aria-hidden />
@@ -217,15 +105,13 @@ export default function ShopifyPage() {
                   We&apos;ll set it up on your store
                 </h2>
                 <p className="mt-4 leading-relaxed text-white/65">
-                  Tell us about your Shopify store and which widgets you&apos;d like. Our team will help you install
-                  and configure everything — free of charge. We&apos;ll also let you know the moment our native Shopify
-                  app is live.
+                  Share your store URL and the offer you have in mind. We can help you place a Crazy Deals block or install a jsyxi widget in your theme.
                 </p>
                 <ul className="mt-6 space-y-3">
                   {[
-                    "Personalized widget recommendations",
+                    "Personalised widget recommendations",
                     "Hands-on installation on your theme",
-                    "Early access to the native Shopify app",
+                    "Cart and checkout testing tips",
                   ].map((f) => (
                     <li key={f} className="flex items-center gap-2.5 text-sm text-white/75">
                       <Check className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden /> {f}
@@ -247,7 +133,7 @@ export default function ShopifyPage() {
                   submitLabel="Request install help"
                   pendingText="Sending…"
                   messageLabel="Your store & what you need"
-                  messagePlaceholder="Your Shopify store URL and the widgets you're interested in…"
+                  messagePlaceholder="Store URL, theme and the offer you want to run…"
                   successTitle="Request received!"
                 />
               </div>

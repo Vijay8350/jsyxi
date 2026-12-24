@@ -1,16 +1,16 @@
+import { PageSchema } from "@/components/seo/page-schema";
+import { sampleReviewBodies } from "@/lib/public-reviews";
+import { pageMetadata } from "@/lib/page-metadata";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Activity,
   ArrowRight,
   ArrowUpRight,
   BarChart3,
   Check,
-  CircleGauge,
   Code2,
-  Layers3,
   MousePointerClick,
-  Radio,
   ShieldCheck,
   Sparkles,
   Star,
@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { MARKETING_IMAGES } from "@/lib/marketing-images";
+import { SERVICE_KEYWORDS } from "@/lib/service-keywords";
+import { CONSULTATION_CTA, EMBED_PLATFORMS, START_FREE_CTA } from "@/lib/site-facts";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toolIcon } from "@/lib/tools/icons";
@@ -26,18 +28,38 @@ import { ProductShowcase } from "@/components/marketing/product-showcase";
 import { Reveal } from "@/components/marketing/reveal";
 import { TechNetwork } from "@/components/marketing/tech-network";
 
+const HOME_TITLE = "No-Code Website Widgets & Shopify Agency in India | jsyxi";
+
+function publishedToolCount() {
+  return prisma.tool.count({ where: { status: "published" } });
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const count = await publishedToolCount();
+  const description =
+    `Try ${count > 0 ? count + " " : ""}no-code website widgets free: reviews, WhatsApp chat, forms and popups. ` +
+    "Or hire our team for Shopify, ecommerce and custom software builds.";
+  const base = pageMetadata("/", HOME_TITLE, description);
+  return {
+    ...base,
+    title: { absolute: HOME_TITLE },
+    openGraph: { ...base.openGraph, title: HOME_TITLE },
+    twitter: { ...base.twitter, title: HOME_TITLE },
+  };
+}
+
 const STEPS = [
   {
     icon: MousePointerClick,
     number: "01",
-    title: "Pick a growth moment",
-    body: "Start with reviews, urgency, lead capture, chat, or another proven conversion pattern.",
+    title: "Choose a widget",
+    body: "Choose a template for your goal, from collecting enquiries to showing reviews.",
   },
   {
     icon: Code2,
     number: "02",
-    title: "Make it unmistakably yours",
-    body: "Shape the copy, colours, and behavior while the live preview updates beside you.",
+    title: "Customise and preview",
+    body: "Shape the copy, colours and behaviour while the live preview updates beside you.",
   },
   {
     icon: BarChart3,
@@ -47,7 +69,13 @@ const STEPS = [
   },
 ];
 
-const INTEGRATIONS = ["Shopify", "WordPress", "WooCommerce", "Webflow", "Framer", "Custom storefronts"];
+/** Agency services featured on the home page (linked individually, not just widget setup). */
+const FEATURED_SERVICES = [
+  "shopify-development",
+  "ecommerce-development",
+  "software-development",
+  "custom-crm-development",
+] as const;
 
 export default async function HomePage() {
   const [tools, toolCount, testimonials] = await Promise.all([
@@ -62,9 +90,9 @@ export default async function HomePage() {
         description: true,
       },
     }),
-    prisma.tool.count({ where: { status: "published" } }),
+    publishedToolCount(),
     prisma.siteTestimonial.findMany({
-      where: { approved: true, featured: true },
+      where: { approved: true, featured: true, body: { notIn: sampleReviewBodies } },
       orderBy: { sortOrder: "asc" },
       take: 3,
     }),
@@ -72,6 +100,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <PageSchema path="/" name="No-code website widgets and Shopify, ecommerce and software development" />
       <section className="relative isolate overflow-hidden border-b border-line/70">
         <div className="bg-hero-grid absolute inset-0 -z-20" aria-hidden />
         <div className="absolute -left-52 -top-48 -z-10 h-[34rem] w-[34rem] rounded-full bg-brand-200/50 blur-3xl" aria-hidden />
@@ -82,34 +111,34 @@ export default async function HomePage() {
             <Reveal>
               <Badge tone="brand" className="mx-auto rounded-full bg-white/80 px-3 py-1.5 shadow-sm backdrop-blur lg:mx-0">
                 <Sparkles className="h-3.5 w-3.5" />
-                {toolCount || 8} no-code widgets · one growth workspace
+                {`${toolCount > 0 ? `${toolCount} no-code widgets` : "No-code widgets"} · Shopify & software development`}
               </Badge>
             </Reveal>
             <Reveal delay={80}>
-              <h1 className="mx-auto mt-7 max-w-2xl text-[clamp(2.7rem,11.5vw,4rem)] font-extrabold leading-[0.98] tracking-[-0.055em] text-ink sm:text-6xl lg:mx-0 lg:text-[4.45rem]">
-                Turn more visits into{" "}
-                <span className="animate-gradient text-gradient-brand">moments that convert.</span>
+              <h1 className="mx-auto mt-7 max-w-2xl text-[clamp(2.3rem,9.5vw,3.5rem)] font-extrabold leading-[1.02] tracking-[-0.05em] text-ink sm:text-[3.4rem] lg:mx-0 lg:text-[3.85rem]">
+                Grow your website with{" "}
+                <span className="text-gradient-brand">ready-made widgets or a custom build.</span>
               </h1>
             </Reveal>
             <Reveal delay={150}>
               <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-slate-600 sm:text-xl lg:mx-0">
-                Launch polished reviews, forms, popups, countdowns, WhatsApp chat, and more—without waiting on a
-                developer. Build it yourself or hand the whole growth stack to our agency.
+                Launch no-code widgets yourself in minutes, free. Or hire our team to build your Shopify store,
+                ecommerce site or custom software.
               </p>
             </Reveal>
             <Reveal delay={220}>
               <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
-                <ButtonLink href="/signup" size="lg" className="w-full rounded-full px-7 sm:w-auto">
-                  Start building free
+                <ButtonLink href={START_FREE_CTA.href} size="lg" className="w-full rounded-full px-7 sm:w-auto">
+                  {START_FREE_CTA.label}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </ButtonLink>
                 <ButtonLink
-                  href="/contact"
+                  href={CONSULTATION_CTA.href}
                   variant="secondary"
                   size="lg"
                   className="w-full rounded-full px-7 sm:w-auto"
                 >
-                  Book a free consultation
+                  {CONSULTATION_CTA.label}
                 </ButtonLink>
               </div>
               <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500 lg:justify-start">
@@ -120,23 +149,23 @@ export default async function HomePage() {
                   <Check className="h-3.5 w-3.5 text-emerald-600" /> Free plan forever
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-emerald-600" /> One-line embed
+                  <Check className="h-3.5 w-3.5 text-emerald-600" /> Written project quotes in INR
                 </span>
               </div>
             </Reveal>
           </div>
 
-          <Reveal delay={180} y={24} className="relative lg:-mr-10">
-            <ProductShowcase />
-          </Reveal>
+          <div className="relative lg:-mr-10">
+            <ProductShowcase tools={tools.map(tool => tool.key)} />
+          </div>
         </div>
       </section>
 
       <section className="border-b border-line/70 bg-white/75 backdrop-blur">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 px-4 min-[420px]:grid-cols-2 sm:px-6 md:grid-cols-4">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 px-4 sm:px-6 md:grid-cols-4">
           {[
-            { value: "< 3s", label: "page-load target", icon: Zap },
-            { value: `${toolCount || 8}+`, label: "conversion widgets", icon: Sparkles },
+            { value: "Live preview", label: "before you publish", icon: Zap },
+            { value: toolCount > 0 ? String(toolCount) : "No-code", label: "conversion widgets", icon: Sparkles },
             { value: "1 line", label: "to embed anywhere", icon: Code2 },
             { value: "Protected", label: "from bots & duplicates", icon: ShieldCheck },
           ].map((item) => {
@@ -144,14 +173,14 @@ export default async function HomePage() {
             return (
               <div
                 key={item.label}
-                className="flex items-center gap-3 border-b border-line/70 px-3 py-4 last:border-b-0 min-[420px]:[&:nth-child(3)]:border-b-0 md:border-b-0 md:border-r md:last:border-r-0"
+                className="flex min-w-0 items-center gap-2.5 border-line/70 px-2 py-3.5 odd:border-r [&:nth-child(-n+2)]:border-b sm:gap-3 sm:px-3 sm:py-4 md:border-r md:last:border-r-0 md:[&:nth-child(-n+2)]:border-b-0"
               >
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
                   <Icon className="h-4 w-4" />
                 </span>
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm font-bold text-ink">{item.value}</p>
-                  <p className="text-[11px] text-slate-500">{item.label}</p>
+                  <p className="text-xs text-slate-500">{item.label}</p>
                 </div>
               </div>
             );
@@ -166,11 +195,11 @@ export default async function HomePage() {
           </p>
           <div className="integration-rail min-w-0 flex-1" role="list" aria-label="Compatible commerce platforms">
             <div className="integration-rail-track">
-              {[...INTEGRATIONS, ...INTEGRATIONS].map((name, index) => (
+              {[...EMBED_PLATFORMS, ...EMBED_PLATFORMS].map((name, index) => (
                 <span
                   key={`${name}-${index}`}
-                  role={index < INTEGRATIONS.length ? "listitem" : undefined}
-                  aria-hidden={index >= INTEGRATIONS.length}
+                  role={index < EMBED_PLATFORMS.length ? "listitem" : undefined}
+                  aria-hidden={index >= EMBED_PLATFORMS.length}
                   className="inline-flex items-center gap-2 whitespace-nowrap text-xs font-semibold text-slate-500"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-brand-400 shadow-[0_0_12px_rgba(45,212,191,0.7)]" />
@@ -182,95 +211,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
-        <Reveal>
-          <div className="dark-panel tech-feature-grid overflow-hidden rounded-[2rem] text-white shadow-2xl shadow-emerald-950/15 sm:rounded-[2.5rem]">
-            <div className="relative z-10 flex flex-col justify-center px-6 py-10 sm:px-10 sm:py-14 lg:px-12">
-              <p className="section-kicker !text-emerald-300">One connected growth layer</p>
-              <h2 className="mt-5 max-w-xl text-3xl font-bold tracking-[-0.04em] sm:text-5xl">
-                Every signal becomes a smarter next move.
-              </h2>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-white/60 sm:text-lg">
-                See what visitors respond to, route high-intent leads, and improve the moments that matter without
-                stitching together another stack.
-              </p>
-              <div className="mt-8 grid gap-3">
-                {[
-                  {
-                    icon: Radio,
-                    title: "Live visitor signals",
-                    body: "Views, clicks, and leads arrive in one workspace.",
-                  },
-                  {
-                    icon: CircleGauge,
-                    title: "Conversion clarity",
-                    body: "Know which widget and page created the action.",
-                  },
-                  {
-                    icon: Layers3,
-                    title: "Built to compound",
-                    body: "Launch fast, learn quickly, and keep every win.",
-                  },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.title}
-                      className="group flex gap-3 rounded-2xl border border-white/10 bg-white/[0.055] p-4 transition duration-300 hover:border-emerald-300/30 hover:bg-white/[0.085]"
-                    >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-300/10 text-emerald-300 ring-1 ring-emerald-300/20">
-                        <Icon className="h-4.5 w-4.5" />
-                      </span>
-                      <span>
-                        <span className="block text-sm font-semibold text-white">{item.title}</span>
-                        <span className="mt-1 block text-xs leading-relaxed text-white/50">{item.body}</span>
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-              <ButtonLink
-                href="/tools"
-                variant="ghost"
-                className="mt-8 w-fit rounded-full border border-white/15 bg-white/[0.08] px-5 text-white hover:bg-white/[0.14] hover:text-white"
-              >
-                Explore the growth workspace <ArrowRight className="h-4 w-4" />
-              </ButtonLink>
-            </div>
-
-            <div className="tech-feature-visual relative aspect-[5/4] min-h-[340px] overflow-hidden sm:aspect-[16/10] lg:aspect-auto lg:min-h-[610px]">
-              <Image
-                src="/tech-growth-visual.png"
-                alt="A connected commerce growth system with storefront, review, lead, and analytics modules"
-                fill
-                sizes="(max-width: 1024px) 100vw, 56vw"
-                className="object-cover object-[62%_center]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#071311] via-[#071311]/20 to-transparent lg:from-[#071311]/75" />
-              <div
-                className="tech-scan-line absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-300/90 to-transparent"
-                aria-hidden
-              />
-              <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-slate-950/60 p-3.5 backdrop-blur-xl sm:bottom-7 sm:left-7 sm:right-7">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold text-white">
-                  <Activity className="h-4 w-4 text-emerald-300" />
-                  Growth engine online
-                </span>
-                <span className="inline-flex items-center gap-2 text-[11px] text-white/55">
-                  <span className="animate-pulse-ring h-2 w-2 rounded-full bg-emerald-300" />
-                  Signals syncing live
-                </span>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
+      <section className="cv-auto mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
         <SectionHeading
           eyebrow="The toolkit"
-          title="Every conversion moment, in one place"
-          description="Choose a focused widget, shape it around your brand, and launch while the opportunity is still fresh."
+          title="Choose a widget to try"
+          description="Open any widget to test a template, change its colours and preview it on mobile."
         />
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {tools.map((tool, index) => {
@@ -289,10 +234,10 @@ export default async function HomePage() {
                     <Icon className="h-5 w-5" />
                   </span>
                   <h3 className="relative mt-5 font-semibold text-ink">{tool.name}</h3>
-                  <p className="relative mt-2 flex-1 text-sm leading-relaxed text-slate-500 line-clamp-3">
+                  <p className="relative mt-2 text-sm leading-relaxed text-slate-500 line-clamp-3">
                     {tool.description}
                   </p>
-                  <span className="relative mt-5 inline-flex items-center gap-1 text-xs font-semibold text-brand-700">
+                  <span className="relative mt-auto inline-flex items-center gap-1 pt-5 text-xs font-semibold text-brand-700">
                     Try it live
                     <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
@@ -308,18 +253,28 @@ export default async function HomePage() {
         </Reveal>
       </section>
 
-      <section className="dark-panel relative overflow-hidden py-20 text-white sm:py-28">
+      <aside aria-label="Shopify app" className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+        <Link href="/shopify" className="group flex flex-wrap items-center gap-5 rounded-3xl border border-orange-100 bg-[#fff6ef] p-6 sm:p-8">
+          <Image src="/crazy-deals/icon.jpg" alt="" width={64} height={64} className="rounded-2xl shadow-sm" />
+          <div className="min-w-0 flex-auto">
+            <h2 className="text-xl font-bold tracking-tight text-ink">Crazy Deals for Shopify</h2>
+            <p className="mt-1 text-sm leading-6 text-slate-600">Offer quantity discounts, mix-and-match bundles and free gifts on your store.</p>
+          </div>
+          <span className="inline-flex items-center gap-2 font-semibold text-brand-800">Explore the app <ArrowRight className="h-4 w-4" /></span>
+        </Link>
+      </aside>
+
+      <section className="cv-auto dark-panel relative overflow-hidden py-20 text-white sm:py-28">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.07)_1px,transparent_0)] bg-[size:30px_30px]" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
           <div>
             <Reveal>
               <p className="section-kicker !text-emerald-300">From idea to live</p>
               <h2 className="mt-5 text-4xl font-bold tracking-[-0.04em] sm:text-5xl">
-                A faster path from traffic to growth.
+                Add a widget in three steps.
               </h2>
               <p className="mt-5 text-base leading-relaxed text-white/60 sm:text-lg">
-                No tool sprawl, no release queue, and no guesswork. Just a clear workflow your whole team can
-                understand.
+                Try a template for free. Create an account when you are ready to publish.
               </p>
             </Reveal>
             <div className="mt-9 grid gap-3">
@@ -345,15 +300,17 @@ export default async function HomePage() {
             </div>
           </div>
           <Reveal delay={120} y={24}>
+            <p className="mb-3 text-center text-xs font-medium text-white/75">Demo dashboard · All numbers and status indicators are examples</p>
             <TechNetwork />
           </Reveal>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
+      <section className="cv-auto mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <Reveal className="relative">
             <div className="image-frame relative aspect-[4/3] rounded-[2rem]">
+              {/* Stock photography: the caption must not imply who is pictured. */}
               <Image
                 src={MARKETING_IMAGES.team.src}
                 alt={MARKETING_IMAGES.team.alt}
@@ -363,45 +320,48 @@ export default async function HomePage() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/20 bg-slate-950/55 p-4 text-white backdrop-blur-md">
-                <p className="text-sm font-semibold">One team, end to end</p>
-                <p className="mt-1 text-xs text-white/65">Strategy · design · build · optimization</p>
+                <p className="text-sm font-semibold">Design, build and launch</p>
+                <p className="mt-1 text-xs text-white/70">Shopify, ecommerce and custom software</p>
               </div>
             </div>
             <div className="glass-panel absolute -bottom-6 -right-2 rounded-2xl p-4 sm:right-6">
               <p className="text-2xl font-bold text-brand-700">Done for you</p>
-              <p className="mt-0.5 text-xs text-slate-500">when you want expert hands</p>
+              <p className="mt-0.5 text-xs text-slate-500">when you&apos;d rather hand it over</p>
             </div>
           </Reveal>
           <Reveal delay={100}>
-            <p className="section-kicker">The agency side</p>
+            <p className="section-kicker">Development services</p>
             <h2 className="mt-5 text-4xl font-bold tracking-[-0.04em] text-ink sm:text-5xl">
-              Prefer to hand us the outcome?
+              Need a store or software built?
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-slate-600">
-              Our team can design the storefront, build the experience, install every widget, connect your CRM, and
-              keep improving conversion after launch.
+              Our team builds Shopify stores, ecommerce websites, CRMs and custom business software, and can install
+              and configure your widgets too. Every project starts with a free consultation and a written quote in
+              INR, GST included.
             </p>
             <ul className="mt-7 grid gap-3 sm:grid-cols-2">
-              {[
-                "Store & landing-page design",
-                "Widget setup & installation",
-                "Lead-gen & CRM automation",
-                "Ongoing conversion optimization",
-              ].map((feature) => (
-                <li key={feature} className="flex items-start gap-2.5 text-sm text-slate-700">
-                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700">
-                    <Check className="h-3 w-3" />
-                  </span>
-                  {feature}
+              {FEATURED_SERVICES.map((slug) => (
+                <li key={slug}>
+                  <Link
+                    href={`/services/${slug}`}
+                    className="group flex min-h-11 items-center gap-2.5 text-sm font-medium text-slate-700 transition-colors hover:text-brand-800"
+                  >
+                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700">
+                      <Check className="h-3 w-3" />
+                    </span>
+                    <span className="underline decoration-line underline-offset-4 group-hover:decoration-brand-400">
+                      {SERVICE_KEYWORDS[slug].anchor}
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="/contact" size="lg" className="rounded-full px-7">
-                Book a consultation <ArrowRight className="h-4 w-4" />
+              <ButtonLink href={CONSULTATION_CTA.href} size="lg" className="rounded-full px-7">
+                {CONSULTATION_CTA.label} <ArrowRight className="h-4 w-4" />
               </ButtonLink>
               <ButtonLink href="/services" variant="secondary" size="lg" className="rounded-full px-7">
-                Explore services
+                See all services
               </ButtonLink>
             </div>
           </Reveal>
@@ -409,7 +369,7 @@ export default async function HomePage() {
       </section>
 
       {testimonials.length > 0 && (
-        <section className="border-y border-line/70 bg-white/70 py-20 sm:py-28">
+        <section className="cv-auto border-y border-line/70 bg-white/70 py-20 sm:py-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <SectionHeading
               eyebrow="Customer notes"
@@ -451,7 +411,7 @@ export default async function HomePage() {
 
       <DualCta
         title="Your next growth idea can be live today."
-        description="Start with the free toolkit, or bring us the outcome and let the agency handle the details."
+        description="Start free with the widget builder, or book a free consultation for a Shopify, ecommerce or software project."
       />
     </>
   );

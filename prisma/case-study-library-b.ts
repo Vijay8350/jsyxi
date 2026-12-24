@@ -5,7 +5,7 @@ export const CASE_STUDIES_B = [
     excerpt:
       "Illustrative case study: a practical demo-request journey that captures useful context, routes each lead clearly, and gives buyers a confident next step.",
     coverImage: "/case-study-covers/saas-demo-request-routing.webp",
-    publishedAt: "2026-07-14T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> **Illustrative scenario:** This is a representative scenario designed to show a possible approach. It is not a named customer claim, testimonial, or guaranteed result.
 
 ## Context
@@ -73,7 +73,7 @@ Routing also needs operational ownership. When territories, products, or staffin
 
 Success would be a buyer who understands what will happen next, a sales specialist who receives enough context to prepare, and an operations team that can explain where every request went. The strongest version of this system makes exceptions visible instead of pretending every lead fits a perfect branch.
 
-Teams can start by prototyping the request in [Jsyxi tools](/tools). For help connecting the form, routing logic, CRM, and reporting into one dependable workflow, explore [services](/services) or [contact the Jsyxi team](/contact).`,
+Teams can start by prototyping the request in [jsyxi tools](/tools). For help connecting the form, routing logic, CRM, and reporting into one dependable workflow, explore [services](/services) or [contact the jsyxi team](/contact).`,
   },
   {
     title: "Helping Patients Find the Right Clinic Location Faster",
@@ -81,7 +81,7 @@ Teams can start by prototyping the request in [Jsyxi tools](/tools). For help co
     excerpt:
       "Illustrative case study: a clearer multi-location clinic journey built around service availability, practical visit information, and responsible enquiry handling.",
     coverImage: "/case-study-covers/clinic-multi-location-discovery.webp",
-    publishedAt: "2026-07-13T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> **Illustrative scenario:** This is a representative scenario designed to show a possible approach. It is not a named customer claim, testimonial, medical outcome, or guaranteed result.
 
 ## Context
@@ -151,7 +151,7 @@ The experience should also provide a clear route for urgent needs according to t
 
 Success would mean a visitor can identify a plausible location, understand essential practical details, and contact the relevant reception team without searching several inconsistent pages. Clinic staff would be able to update one record and know where that information appears.
 
-The pattern can begin as a lightweight prototype using [Jsyxi tools](/tools). For accessibility, content modelling, integrations, or a tailored location finder, review [Jsyxi services](/services) or [start a conversation](/contact).`,
+The pattern can begin as a lightweight prototype using [jsyxi tools](/tools). For accessibility, content modelling, integrations, or a tailored location finder, review [jsyxi services](/services) or [start a conversation](/contact).`,
   },
   {
     title: "Designing a Webinar Registration Funnel for an Online Education Business",
@@ -159,7 +159,7 @@ The pattern can begin as a lightweight prototype using [Jsyxi tools](/tools). Fo
     excerpt:
       "Illustrative case study: a focused webinar funnel that aligns the promise, registration, reminders, attendance experience, and responsible follow-up.",
     coverImage: "/case-study-covers/education-webinar-lead-funnel.webp",
-    publishedAt: "2026-07-12T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> **Illustrative scenario:** This is a representative scenario designed to show a possible approach. It is not a named customer claim, testimonial, or guaranteed result.
 
 ## Context
@@ -228,7 +228,7 @@ Consent for reminders and marketing follow-up should be understandable. Registra
 
 Success would be a registrant who knows exactly what they signed up for, can join without searching for instructions, and receives follow-up that reflects their relationship to the event. The education team would be able to compare campaigns without confusing a large registration list with meaningful participation.
 
-Teams can prototype the journey with [Jsyxi tools](/tools). If the registration, event platform, email system, and reporting need a tailored connection, explore [services](/services) or [contact Jsyxi](/contact).`,
+Teams can prototype the journey with [jsyxi tools](/tools). If the registration, event platform, email system, and reporting need a tailored connection, explore [services](/services) or [contact jsyxi](/contact).`,
   },
   {
     title: "Turning Property Browsers into Better-Qualified Real-Estate Enquiries",
@@ -236,7 +236,7 @@ Teams can prototype the journey with [Jsyxi tools](/tools). If the registration,
     excerpt:
       "Illustrative case study: a property-discovery and enquiry flow that carries listing context, asks proportionate questions, and supports fair follow-up.",
     coverImage: "/case-study-covers/real-estate-qualified-inquiries.webp",
-    publishedAt: "2026-07-11T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> **Illustrative scenario:** This is a representative scenario designed to show a possible approach. It is not a named customer claim, testimonial, property promise, or guaranteed result.
 
 ## Context
@@ -304,7 +304,7 @@ Collect the minimum personal data needed for follow-up, explain how it will be u
 
 Success would be a visitor who can move from broad exploration to a contextual enquiry without losing their place, and a staff member who can begin with the property and intent already understood. The business would see where requests are misrouted and improve the workflow without making opaque judgments about people.
 
-The first version can be mapped using [Jsyxi tools](/tools). For custom listing integrations, enquiry routing, or a full property platform review, explore [services](/services) or [talk with the team](/contact).`,
+The first version can be mapped using [jsyxi tools](/tools). For custom listing integrations, enquiry routing, or a full property platform review, explore [services](/services) or [talk with the team](/contact).`,
   },
   {
     title: "Creating a Mobile-First Discovery Journey for a Neighbourhood Restaurant",
@@ -312,7 +312,7 @@ The first version can be mapped using [Jsyxi tools](/tools). For custom listing 
     excerpt:
       "Illustrative case study: a mobile-first restaurant journey that makes menus, current hours, directions, service updates, and contact actions easier to find.",
     coverImage: "/case-study-covers/restaurant-digital-menu-hours.webp",
-    publishedAt: "2026-07-10T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> **Illustrative scenario:** This is a representative scenario designed to show a possible approach. It is not a named customer claim, testimonial, or guaranteed result.
 
 ## Context
@@ -380,7 +380,7 @@ Contact channels need visible response expectations. Do not request payment card
 
 Success would be a guest who can answer the practical questions for a visit in a few clear steps, and a restaurant team that can update key information without editing several conflicting pages. Staff would receive better-context enquiries while retaining the human conversation hospitality requires.
 
-Restaurants can prototype focused contact and announcement experiences with [Jsyxi tools](/tools). For a custom menu, booking integration, or mobile performance review, explore [services](/services) or [contact the team](/contact).`,
+Restaurants can prototype focused contact and announcement experiences with [jsyxi tools](/tools). For a custom menu, booking integration, or mobile performance review, explore [services](/services) or [contact the team](/contact).`,
   },
   {
     title: "Connecting Class Schedules, FAQs, and Enquiries for a Fitness Studio",
@@ -388,7 +388,7 @@ Restaurants can prototype focused contact and announcement experiences with [Jsy
     excerpt:
       "Illustrative case study: a joined-up fitness studio journey that clarifies class options, practical FAQs, schedule details, and appropriate enquiry routes.",
     coverImage: "/case-study-covers/fitness-studio-class-inquiries.webp",
-    publishedAt: "2026-07-09T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> **Illustrative scenario:** This is a representative scenario designed to show a possible approach. It is not a named customer claim, testimonial, health outcome, or guaranteed result.
 
 ## Context
@@ -456,7 +456,7 @@ Schedule and policy changes need clear ownership. Confirmation copy must disting
 
 Success would be a visitor who can understand a class, find a suitable published session, and ask a contextual question without navigating disconnected systems. The studio would have fewer avoidable information gaps and a clearer way to see which content or schedule state needs attention.
 
-Teams can begin with [Jsyxi tools](/tools) for forms and announcements. For schedule integrations, accessibility, or a tailored studio journey, review [services](/services) or [contact Jsyxi](/contact).`,
+Teams can begin with [jsyxi tools](/tools) for forms and announcements. For schedule integrations, accessibility, or a tailored studio journey, review [services](/services) or [contact jsyxi](/contact).`,
   },
   {
     title: "Structuring Faster Trip Enquiries for a Boutique Travel Operator",
@@ -464,7 +464,7 @@ Teams can begin with [Jsyxi tools](/tools) for forms and announcements. For sche
     excerpt:
       "Illustrative case study: a structured trip-discovery and messaging journey that gives travellers an easy start and operators enough context to respond usefully.",
     coverImage: "/case-study-covers/travel-operator-whatsapp-inquiries.webp",
-    publishedAt: "2026-07-08T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `> **Illustrative scenario:** This is a representative scenario designed to show a possible approach. It is not a named customer claim, testimonial, booking promise, or guaranteed result.
 
 ## Context
@@ -533,6 +533,6 @@ Collect only useful planning information, state how it will be used, and avoid r
 
 Success would be a traveller who can begin a conversation without writing a perfect brief, and an adviser who understands the trip idea well enough to respond thoughtfully. The operator would see where handoffs fail, which destination pages leave recurring questions unanswered, and when the structured path needs refinement.
 
-Travel teams can prototype the contact layer with [Jsyxi tools](/tools). For custom itinerary workflows, integrations, or service design, explore [Jsyxi services](/services) or [start a conversation](/contact).`,
+Travel teams can prototype the contact layer with [jsyxi tools](/tools). For custom itinerary workflows, integrations, or service design, explore [jsyxi services](/services) or [start a conversation](/contact).`,
   },
 ] as const;

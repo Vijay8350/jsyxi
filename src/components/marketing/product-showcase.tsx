@@ -1,11 +1,24 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Check, MousePointerClick, Star, TrendingUp } from "lucide-react";
+import { ArrowUpRight, Star, ChevronDown, Tag } from "lucide-react";
 import { MARKETING_IMAGES } from "@/lib/marketing-images";
 
-export function ProductShowcase() {
+const options = [
+  { key: "reviews", label: "Reviews" },
+  { key: "faq", label: "FAQ" },
+  { key: "popup", label: "Offer" },
+];
+
+export function ProductShowcase({ tools }: { tools: string[] }) {
+  const available = options.filter(item => tools.includes(item.key));
+  const [selection, setSelection] = useState(available[0]?.key);
+  const current = available.find(item => item.key === selection);
   return (
     <figure className="product-stage mx-auto w-full max-w-[620px]">
-      <figcaption className="sr-only">A storefront enhanced with jsyxi review, lead, and analytics widgets.</figcaption>
+      <figcaption className="sr-only">Switch between example widgets on a sample storefront.</figcaption>
       <div className="product-browser">
         <div className="flex h-11 items-center justify-between border-b border-white/10 bg-slate-950/95 px-4">
           <div className="flex items-center gap-1.5" aria-hidden>
@@ -14,7 +27,7 @@ export function ProductShowcase() {
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
           </div>
           <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-medium tracking-wide text-white/60">
-            bloomandco.in
+            Demo storefront
           </span>
           <span className="h-5 w-5 rounded-full border border-white/10" aria-hidden />
         </div>
@@ -22,70 +35,69 @@ export function ProductShowcase() {
         <div className="relative min-h-[400px] overflow-hidden bg-slate-900 sm:min-h-[500px]">
           <Image
             src={MARKETING_IMAGES.merchant.src}
+            preload
             alt={MARKETING_IMAGES.merchant.alt}
             fill
             sizes="(max-width: 1024px) 92vw, 48vw"
             className="object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 p-7 text-white sm:p-9">
+          <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-9">
             <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-300">
               Small batch. Big care.
             </span>
-            <h3 className="mt-2 max-w-sm text-3xl font-bold tracking-tight sm:text-4xl">
+            <p className="mt-2 max-w-sm text-3xl font-bold tracking-tight sm:text-4xl">
               Made to be remembered.
-            </h3>
+            </p>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/72">
               Thoughtful essentials, packed by hand and delivered with care.
             </p>
-            <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-950">
-              Shop the collection <ArrowUpRight className="h-3.5 w-3.5" />
-            </span>
+            <Link href={current ? "/tools/" + current.key + "#demo" : "/tools"}
+              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-semibold text-slate-950 hover:bg-brand-50">
+              {current ? "Customise this widget" : "Browse widgets"} <ArrowUpRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </div>
 
-      <div className="showcase-float showcase-float-review">
-        <div className="flex items-center gap-1 text-amber-400" aria-label="Five star review">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <Star key={index} className="h-3.5 w-3.5 fill-current" />
+      {current && (
+        <div className="absolute inset-x-5 top-24 z-10 flex items-start justify-between gap-3 sm:inset-x-12" aria-live="polite">
+          {selection === "reviews" && (
+            <div className="rounded-2xl bg-white p-4 shadow-xl">
+              <div className="flex gap-1 text-amber-500" role="img" aria-label="Five stars">
+                {Array.from({ length: 5 }, (_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}
+              </div>
+              <p className="mt-2 text-sm font-semibold text-slate-900">“The quality is beautiful.”</p>
+              <p className="mt-1 text-xs text-slate-500">Example review</p>
+            </div>
+          )}
+          {selection === "faq" && (
+            <details className="rounded-2xl bg-white p-4 text-sm text-ink shadow-xl">
+              <summary className="flex cursor-pointer items-center gap-3 font-semibold">
+                When will my order ship? <ChevronDown className="h-4 w-4" />
+              </summary>
+              <p className="mt-2">We ship within two business days.</p>
+            </details>
+          )}
+          {selection === "popup" && (
+            <div className="flex items-center gap-3 rounded-2xl bg-brand-800 p-4 text-sm text-white shadow-xl">
+              <Tag className="h-5 w-5" />
+              <p><strong>10% off your first order</strong><br />Use code WELCOME10</p>
+            </div>
+          )}
+        </div>
+      )}
+      {available.length > 1 && (
+        <div role="group" aria-label="Preview a widget" className="mt-5 flex flex-wrap justify-center gap-2">
+          {available.map(item => (
+            <button key={item.key} type="button" aria-pressed={selection === item.key}
+              onClick={() => setSelection(item.key)}
+              className="min-h-11 rounded-full border border-brand-200 bg-white px-4 text-sm font-semibold text-brand-800 aria-pressed:border-brand-800 aria-pressed:bg-brand-800 aria-pressed:text-white">
+              {item.label}
+            </button>
           ))}
         </div>
-        <p className="mt-2 text-sm font-semibold text-slate-900">“The quality is beautiful.”</p>
-        <p className="mt-1 text-[11px] text-slate-500">Verified customer · just now</p>
-      </div>
-
-      <div className="showcase-float showcase-float-lead">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-          <Check className="h-4 w-4" />
-        </span>
-        <div>
-          <p className="text-xs font-semibold text-slate-900">New lead captured</p>
-          <p className="mt-0.5 text-[11px] text-slate-500">Sent to your workspace</p>
-        </div>
-      </div>
-
-      <div className="showcase-float showcase-float-growth">
-        <div className="flex items-center justify-between gap-6">
-          <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-            <TrendingUp className="h-3.5 w-3.5 text-emerald-600" /> Conversion
-          </span>
-          <span className="text-sm font-bold text-emerald-600">+24%</span>
-        </div>
-        <div className="mt-3 flex h-8 items-end gap-1" aria-hidden>
-          {[28, 44, 36, 54, 63, 58, 82].map((height, index) => (
-            <span
-              key={height + index}
-              className="w-3 rounded-sm bg-gradient-to-t from-teal-600 to-emerald-300"
-              style={{ height: `${height}%` }}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className="showcase-cursor" aria-hidden>
-        <MousePointerClick className="h-4 w-4" />
-      </div>
+      )}
     </figure>
   );
 }

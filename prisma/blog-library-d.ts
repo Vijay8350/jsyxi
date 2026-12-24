@@ -7,7 +7,7 @@ export const BLOG_POSTS_D: BlogLibraryPost[] = [
     excerpt:
       "Add a fast, accessible FAQ accordion to any website in minutes, write answers that deflect support tickets, and structure them so Google can read them.",
     coverImage: "/blog-covers/how-to-add-faq-accordion-to-website.webp",
-    publishedAt: "2026-01-06T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "FAQ accordions that answer the real questions",
@@ -160,7 +160,7 @@ Ready to build one? [Start free](/signup) and publish your first accordion today
     excerpt:
       "Embed a map that loads fast, shows the right pin, and gives visitors one-tap directions, without slowing your page down or trapping their scroll.",
     coverImage: "/blog-covers/how-to-add-google-map-to-website.webp",
-    publishedAt: "2026-01-09T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Maps that get people to your door",
@@ -299,7 +299,7 @@ Publish your address as text, add the [Maps widget](/tools/maps) below it, and t
     excerpt:
       "Publish opening hours that stay accurate, show a live open or closed status, and handle holidays, so customers stop arriving at a closed shutter.",
     coverImage: "/blog-covers/how-to-show-business-hours-on-website.webp",
-    publishedAt: "2026-01-13T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Opening hours customers can rely on",
@@ -449,7 +449,7 @@ Write out your real schedule including breaks and holidays, publish it with the 
     excerpt:
       "Build a fast, touch-friendly photo gallery with a lightbox, covering image sizing, alt text, layout choices, and the accessibility details most galleries miss.",
     coverImage: "/blog-covers/how-to-add-photo-gallery-with-lightbox.webp",
-    publishedAt: "2026-01-16T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Galleries that load fast and sell the detail",
@@ -593,7 +593,7 @@ Choose the eight images that actually answer your visitor's question, compress a
     excerpt:
       "Show your Instagram content on your site without wrecking page speed: what to embed, where to place it, and how to keep social proof genuinely persuasive.",
     coverImage: "/blog-covers/how-to-add-instagram-feed-to-website.webp",
-    publishedAt: "2026-01-20T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Social proof from the feed your customers already trust",
@@ -740,7 +740,7 @@ Decide which job the feed does on each page, curate a set that supports it, and 
     excerpt:
       "Build a contact form people actually finish: field choice, validation, spam control, routing into your CRM, and the follow-up that turns it into revenue.",
     coverImage: "/blog-covers/how-to-add-contact-form-without-code.webp",
-    publishedAt: "2026-01-23T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Contact forms people actually finish",
@@ -898,7 +898,7 @@ Cut your form to the fields you will genuinely use, publish it with the [Form Bu
     excerpt:
       "Give visitors an instant estimate instead of a quote form: how to design pricing inputs, show an honest range, and capture the lead without hiding the number.",
     coverImage: "/blog-covers/how-to-add-price-calculator-to-website.webp",
-    publishedAt: "2026-01-27T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Instant estimates instead of quote forms",
@@ -1044,7 +1044,7 @@ Write down how your team actually quotes, reduce it to the three or four variabl
     excerpt:
       "Publish events people actually attend: clear dates and timezones, add-to-calendar links, honest capacity, and a registration path that does not lose attendees.",
     coverImage: "/blog-covers/how-to-add-event-calendar-to-website.webp",
-    publishedAt: "2026-01-30T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Events people can actually find and attend",
@@ -1187,7 +1187,7 @@ List your next three events with complete details and timezones, publish them wi
     excerpt:
       "Turn a neglected careers page into a hiring channel: listings that filter properly, honest descriptions, salary transparency, and an application path that works.",
     coverImage: "/blog-covers/how-to-build-careers-page-with-job-board.webp",
-    publishedAt: "2026-02-03T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Careers pages that attract the right applications",
@@ -1332,7 +1332,7 @@ Rewrite your open roles with a standard title, location, work mode, and salary r
     excerpt:
       "Show transformations credibly with a draggable before and after comparison: shooting matched pairs, avoiding misleading edits, and keeping it fast and accessible.",
     coverImage: "/blog-covers/how-to-add-before-and-after-image-slider.webp",
-    publishedAt: "2026-02-06T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Before and after comparisons that hold up",
