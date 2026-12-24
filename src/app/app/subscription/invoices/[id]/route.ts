@@ -1,3 +1,4 @@
+import { invoiceParties } from "@/lib/billing-parties";
 import { requireWorkspaceContext } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
@@ -23,6 +24,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     return new Response("Invoice not found", { status: 404 });
   }
 
+  const { buyer, seller } = invoiceParties(invoice, invoice.workspace.name);
   const items = Array.isArray(invoice.lineItems) ? (invoice.lineItems as unknown as LineItem[]) : [];
   const cur = invoice.currency;
   const ratePct = (Number(invoice.gstRate) * 100).toFixed(2);
@@ -79,7 +81,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
         <div class="muted">Widget tools for growing businesses</div>
       </div>
       <div class="meta">
-        <h1>Tax Invoice</h1>
+        <h1>${seller.gstin ? "Tax invoice" : "Invoice"}</h1>
         <div><strong>Invoice</strong> ${esc(invoice.invoiceNumber)}</div>
         <div><strong>Date</strong> ${esc(issued)}</div>
         <div><strong>FY</strong> ${esc(invoice.financialYear)}</div>
@@ -90,13 +92,15 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     <div class="parties">
       <div>
         <h2>Billed to</h2>
-        <div style="font-weight:600">${esc(invoice.workspace.name)}</div>
-        ${invoice.workspace.gstin ? `<div class="muted">GSTIN: ${esc(invoice.workspace.gstin)}</div>` : ""}
+        <div style="font-weight:600">${esc(buyer.name)}</div>
+        ${buyer.gstin ? `<div class="muted">GSTIN: ${esc(buyer.gstin)}</div>` : ""}
       </div>
       <div style="text-align:right">
         <h2>From</h2>
-        <div style="font-weight:600">jsyxi</div>
-        ${invoice.gstin ? `<div class="muted">GSTIN: ${esc(invoice.gstin)}</div>` : ""}
+        <div style="font-weight:600">${esc(seller.name)}</div>
+        ${seller.address ? `<div class="muted">${esc(seller.address)}</div>` : ""}
+        ${seller.email ? `<div class="muted">${esc(seller.email)}</div>` : ""}
+        ${seller.gstin ? `<div class="muted">GSTIN: ${esc(seller.gstin)}</div>` : ""}
       </div>
     </div>
 

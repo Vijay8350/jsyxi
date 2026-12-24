@@ -11,7 +11,6 @@ import { formatInTz } from "@/lib/time";
 import { canManageBilling } from "@/lib/actions/admin/_helpers";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/ui/misc";
 import { PageHeader, KeyValue, AccessDenied } from "@/components/admin/ui";
 import { WorkspaceBilling } from "@/components/admin/workspace-billing";
 

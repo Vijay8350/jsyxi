@@ -7,7 +7,7 @@ export const BLOG_POSTS_K: BlogLibraryPost[] = [
     excerpt:
       "How many plans, how to name them, what to show and hide, and how to handle the questions that stop people choosing. A guide to pricing pages that convert.",
     coverImage: "/blog-covers/pricing-page-design-guide.webp",
-    publishedAt: "2026-07-28T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Conversion",
       coverHeadline: "Help them choose, do not just list plans",
@@ -160,7 +160,7 @@ Add a one-line audience description under each plan name, mark one as recommende
     excerpt:
       "The small words around buttons, fields, and errors decide whether people continue. A practical guide to writing labels, hints, and error messages that help.",
     coverImage: "/blog-covers/microcopy-that-removes-friction.webp",
-    publishedAt: "2026-08-01T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Conversion",
       coverHeadline: "The smallest words do the most work",
@@ -311,7 +311,7 @@ Walk your own checkout and enquiry form, write down every moment you would hesit
     excerpt:
       "Build a list you own, send messages people open, and keep deliverability intact. The practical basics for a store without a marketing team.",
     coverImage: "/blog-covers/email-marketing-basics-for-small-stores.webp",
-    publishedAt: "2026-08-02T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Marketing",
       coverHeadline: "The channel you actually own",
@@ -456,7 +456,7 @@ Check that SPF, DKIM, and DMARC are configured for your sending domain, then bui
     excerpt:
       "Turning social attention into site visits and orders: link strategy, landing pages that match the post, tracking that survives, and what to measure.",
     coverImage: "/blog-covers/driving-instagram-traffic-to-your-website.webp",
-    publishedAt: "2026-08-07T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Marketing",
       coverHeadline: "Attention there, orders here",
@@ -600,7 +600,7 @@ Change your profile link to point at the product in your latest post, then open 
     excerpt:
       "Paid clicks are wasted on the wrong page. Message match, load speed, form length, and tracking - the checks to run before spending another rupee.",
     coverImage: "/blog-covers/google-ads-landing-page-checklist.webp",
-    publishedAt: "2026-08-08T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Marketing",
       coverHeadline: "You paid for the click. Do not waste the page.",
@@ -769,7 +769,7 @@ Take your highest-spend ad group, open its landing page on a mid-range phone, an
     excerpt:
       "Hosted, open-source, or marketplace-first? A decision framework covering total cost, payment and logistics fit, migration risk, and what actually locks you in.",
     coverImage: "/blog-covers/choosing-an-ecommerce-platform.webp",
-    publishedAt: "2026-08-14T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Ecommerce",
       coverHeadline: "Choose for the next three years, not this week",
@@ -910,7 +910,7 @@ If you would rather have it scoped and built, see our [ecommerce development ser
     excerpt:
       "Redesigns are the most common cause of sudden traffic loss. How to plan, migrate URLs, preserve content, and verify - before and after launch.",
     coverImage: "/blog-covers/website-redesign-without-losing-traffic.webp",
-    publishedAt: "2026-08-15T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "SEO",
       coverHeadline: "The redirect map is the whole job",
@@ -1066,7 +1066,7 @@ If you want it handled end to end, see our [digital marketing and SEO service](/
     excerpt:
       "Updating what you already published usually beats writing something new. How to find the pages worth refreshing, what to change, and how to measure the result.",
     coverImage: "/blog-covers/refreshing-old-content-for-seo.webp",
-    publishedAt: "2026-08-21T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Content",
       coverHeadline: "The cheapest traffic is content you already own",
@@ -1215,7 +1215,7 @@ If you want this run as a programme, see our [digital marketing and SEO service]
     excerpt:
       "Wrong conversion data leads to confidently wrong decisions. How to define conversions, implement them reliably, handle consent, and verify the numbers.",
     coverImage: "/blog-covers/conversion-tracking-setup-guide.webp",
-    publishedAt: "2026-08-22T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Analytics",
       coverHeadline: "Wrong numbers are worse than no numbers",
@@ -1357,7 +1357,7 @@ Complete one real order on your own site and verify the conversion records exact
     excerpt:
       "Visitors who search convert far better than those who browse. How to fix no-result queries, handle synonyms and misspellings, and mine search data for gaps.",
     coverImage: "/blog-covers/site-search-optimization-for-stores.webp",
-    publishedAt: "2026-08-27T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Ecommerce",
       coverHeadline: "Your highest-intent visitors are typing",

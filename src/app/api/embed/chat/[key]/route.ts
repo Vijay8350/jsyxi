@@ -3,6 +3,7 @@ import { originAllowed } from "@/lib/metering";
 import { CORS_HEADERS, corsJson, requestOrigin, readBody } from "@/lib/http";
 import { askAssistant, parseHistory } from "@/lib/assistant";
 import { retrieveWidgetKnowledge } from "@/lib/knowledge";
+import { allowAiReply } from "@/lib/rate-limit";
 
 export async function OPTIONS() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -30,6 +31,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ key: st
   const body = await readBody(req);
   const message = typeof body.message === "string" ? body.message.trim().slice(0, 1000) : "";
   if (!message) return corsJson({ ok: false, reply: fallback, error: "empty" }, 400);
+
+  // Every reply is a paid AI call: limit per visitor, per widget and globally. The widget shows
+  // the fallback and keeps its built-in Q&A matching when limited.
+  if (!allowAiReply(req, `chat:${resolved.widget.id}`)) {
+    return corsJson({ ok: false, reply: fallback, error: "rate_limited" }, 429);
+  }
 
   const knowledge = Array.isArray(cfg.knowledge)
     ? (cfg.knowledge as Record<string, unknown>[]).map((k) => ({ question: String(k.question ?? ""), answer: String(k.answer ?? "") }))

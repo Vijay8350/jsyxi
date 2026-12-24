@@ -4,9 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:local": "node scripts/dev-local.mjs",
+    "test:templates": "tsx tests/widget-templates.mjs",
+    "test:widgets": "tsx tests/widget-browser.mjs",
+    "test:site": "tsx tests/site-smoke.mjs",
     "build": "next build",
+    "postbuild": "node scripts/prepare-standalone.mjs",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
@@ -14,8 +20,11 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "content:generate-blog-art": "tsx scripts/generate-blog-art.ts",
+    "content:refresh-foundation": "tsx prisma/refresh-foundation.ts",
+    "content:publish-crazy-deals": "tsx prisma/publish-blog-library.ts --crazy-deals",
     "content:publish-blogs": "tsx prisma/publish-blog-library.ts",
-    "content:publish-case-studies": "tsx prisma/publish-case-study-library.ts"
+    "content:publish-case-studies": "tsx prisma/publish-case-study-library.ts",
+    "seo:indexnow": "tsx scripts/indexnow-submit.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -48,6 +57,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
+    "playwright-core": "^1.65.2",
     "prisma": "^6.19.3",
     "tailwindcss": "^4",
     "tsx": "^4.23.1",

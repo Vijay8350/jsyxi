@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useRef, useEffect, useCallback, useTransition } from "react";
+import { useState, useRef, useEffect, useTransition } from "react";
 import { ArrowLeft, Check, Cloud, AlertTriangle, Loader2 } from "lucide-react";
 import type { ToolConfigSchema, FieldDef } from "@/lib/tools/types";
 import { saveDraftAction, publishWidgetAction, unpublishWidgetAction } from "@/lib/actions/widget";
@@ -32,52 +32,86 @@ export function Builder(props: {
 }) {
   const [config, setConfig] = useState(props.initialConfig);
   const [name, setName] = useState(props.initialName);
-  const [version, setVersion] = useState(props.initialVersion);
+  const version = useRef(props.initialVersion);
   const [status, setStatus] = useState(props.initialStatus);
-  const [tab, setTab] = useState(props.schema.tabs[0]?.key ?? "content");
+  // Only offer tabs that actually contain settings (several tools have none for Layout/Behaviour).
+  const tabs = props.schema.tabs.filter((t) => props.schema.fields.some((f) => f.group === t.key));
+  const [tab, setTab] = useState(tabs[0]?.key ?? props.schema.tabs[0]?.key ?? "content");
   const [save, setSave] = useState<SaveState>("idle");
   const [panel, setPanel] = useState<"design" | "embed">("design");
   const [publishMsg, setPublishMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startPublish] = useTransition();
 
-  const dirtyRef = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const first = useRef(true);
+  const snapshot = { name, config };
+  const draft = useRef(snapshot);
+  const saved = useRef(snapshot);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const saving = useRef<Promise<boolean> | null>(null);
+  const conflict = useRef(false);
 
-  const doSave = useCallback(async () => {
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // A response only acknowledges the exact snapshot it saved. Later edits
+  // stay dirty and use the version returned by that request.
+  async function flush(): Promise<boolean> {
+    clearTimeout(timer.current);
+    if (saving.current) return saving.current;
+    if (conflict.current) return false;
+    if (draft.current === saved.current) return true;
     setSave("saving");
-    const res = await saveDraftAction({ widgetId: props.widgetId, config, name, configVersion: version });
-    if (res.ok && res.configVersion != null) {
-      setVersion(res.configVersion);
-      dirtyRef.current = false;
-      setSave("saved");
-    } else if (res.conflict) {
-      setSave("conflict");
-    } else {
-      setSave("error");
+    async function write() {
+      try {
+        while (draft.current !== saved.current) {
+          const snapshot = draft.current;
+          const res = await saveDraftAction({ widgetId: props.widgetId, ...snapshot, configVersion: version.current });
+          if (!res.ok || res.configVersion == null) {
+            conflict.current = !!res.conflict;
+            setSave(res.conflict ? "conflict" : "error");
+            setPublishMsg({ ok: false, text: res.error || "Unsaved changes. Reload if another editor has modified this widget." });
+            return false;
+          }
+          version.current = res.configVersion;
+          saved.current = snapshot;
+        }
+        setSave("saved");
+        return true;
+      } catch {
+        setSave("error");
+        setPublishMsg({ ok: false, text: "Save failed. Check your connection and retry before leaving." });
+        return false;
+      } finally {
+        saving.current = null;
+      }
     }
-  }, [config, name, version, props.widgetId]);
+    saving.current = write();
+    return saving.current;
+  }
 
-  // Debounced autosave on config/name change.
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    dirtyRef.current = true;
+  function edit(next: typeof draft.current) {
+    draft.current = next;
+    setName(next.name);
+    setConfig(next.config);
+    setPublishMsg(null);
+    if (conflict.current) return;
     setSave("saving");
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => { doSave(); }, 900);
-    return () => { if (timer.current) clearTimeout(timer.current); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config, name]);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => void flush(), 900);
+  }
 
-  const setField = (key: string, value: unknown) => setConfig((c) => ({ ...c, [key]: value }));
+  function setField(key: string, value: unknown) {
+    edit({ ...draft.current, config: { ...draft.current.config, [key]: value } });
+  }
 
   const publish = () => {
     startPublish(async () => {
-      // Flush any pending edits first so published_config matches the editor.
-      if (dirtyRef.current || save === "saving") await doSave();
-      const res = await publishWidgetAction(props.widgetId);
-      if (res.ok) { setStatus("published_active"); setPublishMsg({ ok: true, text: res.message ?? "Published." }); }
-      else setPublishMsg({ ok: false, text: res.error ?? "Could not publish." });
+      if (!(await flush())) return;
+      try {
+        const res = await publishWidgetAction(props.widgetId, version.current);
+        if (res.ok) { setStatus("published_active"); setPublishMsg({ ok: true, text: res.message ?? "Published." }); }
+        else setPublishMsg({ ok: false, text: res.error ?? "Could not publish." });
+      } catch {
+        setPublishMsg({ ok: false, text: "Could not confirm publication. Check your connection and reload to verify the live status." });
+      }
     });
   };
   const unpublish = () => {
@@ -98,7 +132,7 @@ export function Builder(props: {
         <div className="flex items-center gap-3">
           <Link href="/app/widgets" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-ink"><ArrowLeft className="h-5 w-5" /></Link>
           <div>
-            <Input value={name} onChange={(e) => setName(e.target.value)} className="h-9 w-56 font-semibold" aria-label="Widget name" />
+            <Input value={name} disabled={pending} onChange={(e) => edit({ ...draft.current, name: e.target.value })} className="h-9 w-56 font-semibold" aria-label="Widget name" />
             <div className="mt-1 flex items-center gap-2 px-1">
               <Badge tone={isLive ? "green" : status === "unpublished" ? "slate" : "slate"}>{isLive ? "Live" : status === "unpublished" ? "Unpublished" : "Draft"}</Badge>
               <SaveIndicator state={save} />
@@ -107,11 +141,12 @@ export function Builder(props: {
         </div>
         <div className="flex items-center gap-2">
           {isLive && <Button variant="secondary" onClick={unpublish} disabled={pending}>Unpublish</Button>}
-          <Button onClick={publish} disabled={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}{isLive ? "Update & republish" : "Publish"}</Button>
+          <Button onClick={publish} disabled={pending || save === "conflict"}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}{isLive ? "Update & republish" : "Publish"}</Button>
         </div>
       </div>
 
       {publishMsg && <Alert tone={publishMsg.ok ? "success" : "error"}>{publishMsg.text}</Alert>}
+      {save === "error" && <Button variant="secondary" onClick={() => { setPublishMsg(null); void flush(); }}>Retry save</Button>}
       {save === "conflict" && <Alert tone="warning" title="Edited elsewhere">This widget was changed in another tab. Reload to get the latest version before editing.</Alert>}
 
       {/* Panel switch */}
@@ -125,9 +160,11 @@ export function Builder(props: {
           {/* Editor */}
           <div className="rounded-xl border border-line bg-white shadow-sm">
             <div className="flex gap-1 overflow-x-auto border-b border-line px-2">
-              {props.schema.tabs.map((t) => (
+              {tabs.map((t) => (
                 <button
                   key={t.key}
+                  type="button"
+                  aria-pressed={tab === t.key}
                   onClick={() => setTab(t.key)}
                   className={cn("whitespace-nowrap px-3 py-3 text-sm font-medium border-b-2 -mb-px transition-colors",
                     tab === t.key ? "border-brand-600 text-brand-700" : "border-transparent text-slate-500 hover:text-ink")}
@@ -136,10 +173,10 @@ export function Builder(props: {
                 </button>
               ))}
             </div>
-            <div className="space-y-4 p-5">
+            <fieldset disabled={pending} className="min-w-0 space-y-4 p-5">
               {tabFields.map((f) => <FieldRow key={f.key} field={f} value={config[f.key]} onChange={(v) => setField(f.key, v)} />)}
               {tabFields.length === 0 && <p className="py-6 text-center text-sm text-slate-400">No settings in this tab.</p>}
-            </div>
+            </fieldset>
           </div>
 
           {/* Preview */}
@@ -168,7 +205,7 @@ function FieldRow({ field, value, onChange }: { field: FieldDef; value: unknown;
     return (
       <div className="flex items-center justify-between gap-4">
         <div>
-          <Label className="mb-0">{field.label}</Label>
+          <Label htmlFor={"field-" + field.key} className="mb-0">{field.label}</Label>
           {field.help && <p className="text-xs text-slate-500">{field.help}</p>}
         </div>
         <FieldControl field={field} value={value} onChange={onChange} />
@@ -177,7 +214,7 @@ function FieldRow({ field, value, onChange }: { field: FieldDef; value: unknown;
   }
   return (
     <div>
-      <Label>{field.label}</Label>
+      <Label htmlFor={"field-" + field.key}>{field.label}</Label>
       <FieldControl field={field} value={value} onChange={onChange} />
       {field.help && <p className="mt-1 text-xs text-slate-500">{field.help}</p>}
     </div>

@@ -7,7 +7,7 @@ export const BLOG_POSTS_I: BlogLibraryPost[] = [
     excerpt:
       "Replace the PDF menu nobody can read on a phone: how to structure categories, price honestly, mark dietary information, and keep the menu current.",
     coverImage: "/blog-covers/how-to-add-restaurant-menu-to-website.webp",
-    publishedAt: "2026-05-29T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "The PDF menu is costing you covers",
@@ -158,7 +158,7 @@ Type your current menu out as text, publish it with the [Restaurant Menu widget]
     excerpt:
       "Show work that wins enquiries: which projects to include, what context each needs, how to filter a growing archive, and where to put the enquiry action.",
     coverImage: "/blog-covers/how-to-add-portfolio-to-your-website.webp",
-    publishedAt: "2026-06-02T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Work that answers can you do mine",
@@ -299,7 +299,7 @@ Pick the six projects that best represent the work you want more of, write the c
     excerpt:
       "A team page is a trust page. Which people to include, what each profile needs, how to handle photos and privacy, and how to keep it from going stale.",
     coverImage: "/blog-covers/how-to-add-a-team-page-to-your-website.webp",
-    publishedAt: "2026-06-05T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Real faces beat a stock photo of a handshake",
@@ -438,7 +438,7 @@ Photograph your client-facing team consistently, write one line of responsibilit
     excerpt:
       "Sliders are easy to add and easy to get wrong. When a slider is the right tool, how to configure it accessibly, and what to use instead when it is not.",
     coverImage: "/blog-covers/how-to-add-an-image-slider-to-your-website.webp",
-    publishedAt: "2026-06-06T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Only the first slide gets seen",
@@ -579,7 +579,7 @@ Check whether your homepage slider is carrying a message that needs to be seen. 
     excerpt:
       "Count-up statistics build credibility when the numbers are real and defensible. Which numbers to show, how to label them honestly, and how to keep them current.",
     coverImage: "/blog-covers/how-to-add-animated-counters-to-your-website.webp",
-    publishedAt: "2026-06-12T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Numbers you can defend in a meeting",
@@ -720,7 +720,7 @@ Write down four numbers you can source, define, and date. Publish them with the 
     excerpt:
       "Client logos build credibility only when they are recognisable and permitted. How to choose them, get permission, and present them without slowing the page.",
     coverImage: "/blog-covers/how-to-add-a-client-logo-showcase.webp",
-    publishedAt: "2026-06-13T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "One name they know beats twelve they do not",
@@ -852,7 +852,7 @@ List your last ten clients, confirm which have given permission, and publish onl
     excerpt:
       "A timeline turns years in business into visible credibility. Which milestones to include, how to write entries, and how to keep it from becoming a graveyard.",
     coverImage: "/blog-covers/how-to-add-a-company-timeline-to-your-website.webp",
-    publishedAt: "2026-06-16T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Longevity is a claim you can show",
@@ -984,7 +984,7 @@ Write down the six moments that actually changed what you can do for customers, 
     excerpt:
       "An accessibility toolbar helps some visitors and fixes nothing structural. What it can genuinely do, what it cannot, and why overlays are not compliance.",
     coverImage: "/blog-covers/how-to-add-an-accessibility-toolbar.webp",
-    publishedAt: "2026-06-19T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "A convenience, not a compliance shortcut",
@@ -1124,7 +1124,7 @@ Run the five-check accessibility audit on your homepage, a product page, and you
     excerpt:
       "A small control that matters on long pages. When it helps, where to place it so it does not cover anything, and the accessibility details usually missed.",
     coverImage: "/blog-covers/how-to-add-a-back-to-top-button.webp",
-    publishedAt: "2026-06-20T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "The smallest useful control on a long page",
@@ -1259,7 +1259,7 @@ Check what already occupies the bottom-right corner on your phone, then add the 
     excerpt:
       "Live view counts can nudge a decision or destroy trust. When a real counter helps, why fabricated numbers are a serious risk, and how to present them honestly.",
     coverImage: "/blog-covers/how-to-add-a-visitor-counter-to-your-website.webp",
-    publishedAt: "2026-06-26T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "Real numbers only, or none at all",

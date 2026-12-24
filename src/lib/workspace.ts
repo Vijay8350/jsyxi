@@ -1,10 +1,10 @@
-import { prisma } from "@/lib/db";
+import type { Prisma } from "@/generated/prisma";
 import { slugify } from "@/lib/utils";
 import { addMonths } from "@/lib/time";
 import { newRefCode } from "@/lib/ids";
 
 /** Generate a globally-unique workspace slug from a base string. */
-export async function uniqueWorkspaceSlug(base: string): Promise<string> {
+export async function uniqueWorkspaceSlug(prisma: Prisma.TransactionClient, base: string): Promise<string> {
   const root = slugify(base) || "workspace";
   let candidate = root;
   for (let i = 0; i < 50; i++) {
@@ -16,9 +16,9 @@ export async function uniqueWorkspaceSlug(base: string): Promise<string> {
 }
 
 /** Provision a new workspace on the Free plan with owner membership, subscription, usage counter. */
-export async function provisionWorkspace(userId: string, name: string, timezone = "Asia/Kolkata") {
+export async function provisionWorkspace(prisma: Prisma.TransactionClient, userId: string, name: string, timezone = "Asia/Kolkata") {
   const freePlan = await prisma.plan.findUniqueOrThrow({ where: { slug: "free" } });
-  const slug = await uniqueWorkspaceSlug(name);
+  const slug = await uniqueWorkspaceSlug(prisma, name);
   const now = new Date();
 
   const workspace = await prisma.workspace.create({

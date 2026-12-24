@@ -1,5 +1,6 @@
 "use server";
 
+import { contactTopicLabel } from "@/lib/contact-topics";
 import { createLead } from "@/lib/leads";
 import { sendMail } from "@/lib/mail";
 import { leadSchema, fieldErrors } from "@/lib/validation";
@@ -19,13 +20,24 @@ export async function submitLeadAction(_prev: ActionState, formData: FormData): 
     return fail("Please pick a valid time slot.", { scheduledSlot: "Invalid slot" });
   }
 
-  await createLead({
+  if (d.source === "consultation" && (!scheduledSlot || scheduledSlot.getTime() <= Date.now())) {
+    return fail("Choose a future consultation time.");
+  }
+
+  // Consultations route on serviceTopic="consultation"; keep the visitor's chosen
+  // topic (e.g. "shopify-development") visible to staff at the top of the message.
+  const projectTopic = d.projectTopic
+    ? `Project topic: ${contactTopicLabel(d.projectTopic) ?? d.projectTopic} (${d.projectTopic})`
+    : "";
+  const message = [projectTopic, d.message].filter(Boolean).join("\n\n");
+
+  const lead = await createLead({
     source: d.source,
     serviceTopic: d.serviceTopic || null,
     name: d.name,
     email: d.email,
     phone: d.phone || null,
-    message: d.message || null,
+    message: message || null,
     scheduledSlot,
     requestKey: d.requestKey,
   });
@@ -36,17 +48,18 @@ export async function submitLeadAction(_prev: ActionState, formData: FormData): 
     : null;
 
   await sendMail({
-    to: d.email,
+    to: lead.contactEmail,
+    idempotencyKey: "lead-confirmation-" + lead.id,
     templateKey: "lead_confirmation",
     subject: isBooking ? "Your consultation request is in — jsyxi" : "Thanks for reaching out — jsyxi",
     body: isBooking
-      ? `Hi ${d.name},\n\nThanks for booking a consultation with jsyxi. We've noted your preferred slot:\n${when} (IST)\n\nA member of our team will confirm shortly. Reply to this email if anything changes.\n\n— Team jsyxi`
-      : `Hi ${d.name},\n\nThanks for getting in touch with jsyxi. We've received your enquiry and a member of our team will reply within one business day.\n\n${d.message ? `Your message:\n"${d.message}"\n\n` : ""}— Team jsyxi`,
+      ? `We received your consultation request for ${when} (IST). Our team will confirm availability separately.\n\nTeam jsyxi`
+      : "We received your enquiry. Our team will be in touch within one business day.\n\nTeam jsyxi",
   });
 
   return succeed(
     isBooking
-      ? "Your consultation request is in — we'll confirm your slot by email shortly."
+      ? "We received your preferred time. Our team will contact you to confirm availability."
       : "Thanks! We've received your message and will reply within one business day.",
   );
 }

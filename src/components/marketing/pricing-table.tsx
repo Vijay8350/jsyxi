@@ -16,9 +16,6 @@ export type PricingPlan = {
   annualDiscount: number;
   maxWidgets: number;
   maxMonthlyViews: number;
-  maxProjects: number;
-  maxMembers: number;
-  aiAccess: boolean;
   brandingRemovable: boolean;
   prioritySupport: boolean;
   freeInstallation: boolean;
@@ -42,7 +39,7 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
     <div>
       {/* Billing toggle */}
       <div
-        className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2"
+        className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2"
         role="group"
         aria-label="Billing frequency"
       >
@@ -52,7 +49,7 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
           aria-pressed={!yearly}
           aria-controls="pricing-plans"
           className={cn(
-            "rounded-md px-1 py-0.5 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 motion-reduce:transition-none",
+            "inline-flex min-h-11 items-center rounded-lg px-2 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 motion-reduce:transition-none",
             yearly ? "text-slate-500 hover:text-ink" : "text-ink",
           )}
         >
@@ -65,18 +62,23 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
           aria-label="Yearly billing"
           aria-controls="pricing-plans"
           onClick={() => setYearly((v) => !v)}
-          className={cn(
-            "relative inline-flex h-6 w-11 items-center rounded-full transition-[background-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 motion-reduce:transition-none",
-            yearly ? "bg-brand-600" : "bg-slate-300",
-          )}
+          // 44px tap target around the 24px visual track.
+          className="group/switch inline-flex min-h-11 min-w-14 items-center justify-center rounded-full focus-visible:outline-none"
         >
           <span
             aria-hidden="true"
             className={cn(
-              "inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200 ease-out motion-reduce:transition-none",
-              yearly ? "translate-x-5" : "translate-x-0.5",
+              "relative inline-flex h-6 w-11 items-center rounded-full transition-[background-color,box-shadow] duration-200 group-focus-visible/switch:ring-4 group-focus-visible/switch:ring-brand-100 motion-reduce:transition-none",
+              yearly ? "bg-brand-600" : "bg-slate-300",
             )}
-          />
+          >
+            <span
+              className={cn(
+                "inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200 ease-out motion-reduce:transition-none",
+                yearly ? "translate-x-5" : "translate-x-0.5",
+              )}
+            />
+          </span>
         </button>
         <button
           type="button"
@@ -84,13 +86,13 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
           aria-pressed={yearly}
           aria-controls="pricing-plans"
           className={cn(
-            "rounded-md px-1 py-0.5 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 motion-reduce:transition-none",
+            "inline-flex min-h-11 items-center rounded-lg px-2 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 motion-reduce:transition-none",
             yearly ? "text-ink" : "text-slate-500 hover:text-ink",
           )}
         >
           Yearly
           <span className="ml-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-            2 months free
+            See savings
           </span>
         </button>
       </div>
@@ -112,12 +114,9 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
           const rows: { label: string; value: React.ReactNode }[] = [
             { label: "Widgets", value: limitLabel(plan.maxWidgets) },
             { label: "Monthly views", value: limitLabel(plan.maxMonthlyViews) },
-            { label: "Projects", value: plan.maxProjects > 0 ? limitLabel(plan.maxProjects) : "—" },
-            { label: "Team members", value: limitLabel(plan.maxMembers) },
           ];
           const flags: { label: string; on: boolean }[] = [
             { label: "Remove jsyxi branding", on: plan.brandingRemovable },
-            { label: "AI-powered tools", on: plan.aiAccess },
             { label: "Priority support", on: plan.prioritySupport },
             { label: "Free installation", on: plan.freeInstallation },
           ];
@@ -135,12 +134,12 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
             >
               {featured && (
                 <Badge tone="brand" className="absolute -top-3 left-6">
-                  Most popular
+                  Recommended
                 </Badge>
               )}
-              <h3 id={`pricing-plan-${plan.slug}`} className="text-lg font-bold text-ink">
+              <h2 id={`pricing-plan-${plan.slug}`} className="text-lg font-bold text-ink">
                 {plan.name}
-              </h3>
+              </h2>
               <div className="mt-3 flex items-baseline gap-1">
                 <AnimatedValue monthly={monthlyDisplay} yearly={yearlyDisplay} showYearly={yearly} />
                 {!plan.isFree && <span className="text-sm text-slate-500">/mo</span>}
@@ -148,7 +147,7 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
               {plan.isFree ? (
                 <p className="mt-1 h-4 text-xs text-slate-500">Free forever</p>
               ) : (
-                <p className="mt-1 grid h-4 text-xs text-slate-500">
+                <p className="mt-1 grid min-h-4 text-xs text-slate-500">
                   <span
                     aria-hidden={yearly}
                     className={cn(
@@ -165,17 +164,17 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
                       yearly ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
                     )}
                   >
-                    {inr(annual)} billed yearly
+                    {inr(annual)} yearly{plan.annualDiscount > 0 && ` · Save ${inr(plan.annualDiscount)}`}
                   </span>
                 </p>
               )}
 
               <ButtonLink
-                href="/signup"
+                href={plan.isFree ? "/signup" : `/signup?plan=${encodeURIComponent(plan.slug)}&billing=${yearly ? "annual" : "monthly"}`}
                 variant={featured ? "primary" : "secondary"}
                 className="mt-5 w-full motion-reduce:transform-none motion-reduce:transition-none"
               >
-                {plan.isFree ? "Get started free" : "Choose " + plan.name}
+                {plan.isFree ? "Get started free" : "Request " + plan.name}
               </ButtonLink>
 
               <dl className="mt-6 space-y-2.5 border-t border-line pt-5 text-sm">
@@ -207,7 +206,7 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
         })}
       </div>
       <p className="mt-6 text-center text-xs text-slate-500">
-        All prices are in INR and inclusive of 18% GST. Upgrades are activated in-app after signup — no public checkout.
+        All prices are in INR and inclusive of 18% GST. After signup, confirm your request. Our team handles payment and activation.
       </p>
     </div>
   );

@@ -5,7 +5,7 @@ export const BLOG_POSTS_A = [
     excerpt:
       "Audit the complete buying journey—from traffic promise to checkout—with a practical, mobile-first checklist your team can repeat every quarter.",
     coverImage: "/blog-covers/ecommerce-cro-audit-2026.webp",
-    publishedAt: "2026-07-31T05:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `A conversion-rate audit is not a hunt for one magic button. It is a structured review of the promises, decisions, and technical steps between a visitor's first click and a completed order.
 
 The most useful audit produces a short, ranked backlog. It tells your team what is broken, what is merely unclear, and what should be tested rather than changed on instinct. Use this checklist for a new store, before an important campaign, or as a quarterly health check.
@@ -138,7 +138,7 @@ If your audit reveals structural storefront problems rather than isolated copy c
     excerpt:
       "Build a credible review system: ask at the right moment, preserve balanced feedback, and place proof beside the decisions it can genuinely support.",
     coverImage: "/blog-covers/product-reviews-social-proof.webp",
-    publishedAt: "2026-07-30T09:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `Product reviews work best as decision evidence, not decoration. A useful review system helps a shopper answer specific questions: Does the item fit as expected? Is the colour accurate? Was setup manageable? How did it hold up after regular use?
 
 ## Start with a trust standard
@@ -241,7 +241,7 @@ Do not chase a perfect average. Look for whether the content answers real questi
 - Keep visible reviews and structured data consistent
 - Test the experience on mobile, keyboard, and screen readers
 
-Ready to build the visible experience? Configure the [Reviews widget](/tools/reviews), preview it with real content and long customer names, and test it on the product templates where customers make their hardest decisions. For a deeper storefront integration, see [Shopify Development](/services/shopify-development) or [contact the JSYXI team](/contact).`,
+Ready to build the visible experience? Configure the [Reviews widget](/tools/reviews), preview it with real content and long customer names, and test it on the product templates where customers make their hardest decisions. For a deeper storefront integration, see [Shopify Development](/services/shopify-development) or [contact the jsyxi team](/contact).`,
   },
   {
     title: "Countdown Timers That Create Honest Urgency—Without Fake Scarcity",
@@ -249,7 +249,7 @@ Ready to build the visible experience? Configure the [Reviews widget](/tools/rev
     excerpt:
       "Use countdowns for real deadlines, communicate the promise clearly, and design an expiry state that protects customer trust after the clock reaches zero.",
     coverImage: "/blog-covers/countdown-timers-honest-urgency.webp",
-    publishedAt: "2026-07-29T09:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `A countdown timer is a promise about time. It tells a customer that something meaningful will change when the clock reaches zero. If nothing changes—or the timer quietly restarts—the interface teaches the customer that the deadline was not real.
 
 ## Begin with a deadline you can explain
@@ -378,7 +378,7 @@ Build the component in the [Countdown Timer tool](/tools/countdown), then test i
     excerpt:
       "Turn a chat launcher into a reliable sales and support channel with clear intent, useful prefilled messages, sensible placement, routing, and measurement.",
     coverImage: "/blog-covers/whatsapp-widget-playbook-1600.webp",
-    publishedAt: "2026-07-28T09:00:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     body: `A WhatsApp widget can shorten the distance between a product question and a useful answer. It can also create an unmanaged queue, interrupt shoppers, and set expectations your team cannot meet.
 
 ## Decide which conversations you want
@@ -500,6 +500,6 @@ Launch on a small set of high-intent pages first. Review conversation quality an
 
 The button is the easy part. A premium experience comes from contextual messages, accurate availability, trained ownership, responsible data handling, and answers connected to real store operations.
 
-Configure your first flow with the [WhatsApp Widget](/tools/whatsapp). If you need page-specific context, CRM routing, or a deeper storefront workflow, explore [Shopify Development](/services/shopify-development) or [talk to JSYXI](/contact) about the integration.`,
+Configure your first flow with the [WhatsApp Widget](/tools/whatsapp). If you need page-specific context, CRM routing, or a deeper storefront workflow, explore [Shopify Development](/services/shopify-development) or [talk to jsyxi](/contact) about the integration.`,
   },
 ] as const;

@@ -11,21 +11,14 @@ import { Field } from "@/components/ui/label";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Alert } from "@/components/ui/misc";
 import { ButtonLink } from "@/components/ui/button";
+import { CONTACT_TOPICS, DEFAULT_CONTACT_TOPIC } from "@/lib/contact-topics";
 import { cn } from "@/lib/utils";
 
 type Mode = "enquiry" | "consultation";
 
-const TOPICS = [
-  { value: "quote", label: "General enquiry / quote" },
-  { value: "store-design", label: "Store & landing-page design" },
-  { value: "widget-setup", label: "Widget setup & installation" },
-  { value: "lead-gen", label: "Lead-gen & CRM automation" },
-  { value: "cro", label: "Conversion optimization" },
-  { value: "shopify", label: "Shopify help" },
-  { value: "support", label: "Product support" },
-];
-
 const SLOT_HOURS = [10, 12, 15, 17];
+/** IST dates (MM-DD) with no consultation slots, besides weekends. */
+const CLOSED_DAYS = ["12-25", "01-01"];
 const IST_OFFSET_MS = (5 * 60 + 30) * 60000;
 
 type Day = { key: string; label: string; slots: { iso: string; time: string }[] };
@@ -46,6 +39,7 @@ function buildSlots(): Day[] {
     const [y, m, d] = key.split("-").map(Number);
     const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
     if (dow === 0 || dow === 6) continue; // skip weekends
+    if (CLOSED_DAYS.includes(key.slice(5))) continue; // skip 25 Dec and 1 Jan
     const slots = SLOT_HOURS.map((h) => {
       const iso = new Date(Date.UTC(y, m - 1, d, h, 0) - IST_OFFSET_MS).toISOString();
       const time = `${h > 12 ? h - 12 : h}:00 ${h >= 12 ? "PM" : "AM"}`;
@@ -63,11 +57,18 @@ function buildSlots(): Day[] {
   return days;
 }
 
-export function ContactForm() {
+export function ContactForm({
+  consultation,
+  initialTopic = DEFAULT_CONTACT_TOPIC,
+}: {
+  consultation: boolean;
+  /** Pre-selected topic, e.g. from /contact?service=<slug>. */
+  initialTopic?: string;
+}) {
   const [state, action] = useActionState(submitLeadAction, initialActionState);
-  const [mode, setMode] = useState<Mode>("enquiry");
+  const [mode, setMode] = useState<Mode>(consultation ? "consultation" : "enquiry");
   const [requestKey, setRequestKey] = useState("");
-  const [topic, setTopic] = useState("quote");
+  const [topic, setTopic] = useState(initialTopic);
   const [days, setDays] = useState<Day[]>([]);
   const [slot, setSlot] = useState("");
 
@@ -101,7 +102,7 @@ export function ContactForm() {
             variant="secondary"
             className="w-full motion-reduce:transform-none motion-reduce:transition-none sm:w-auto"
           >
-            Browse tools
+            Browse widgets
           </ButtonLink>
           <ButtonLink
             href="/signup"
@@ -142,7 +143,7 @@ export function ContactForm() {
           onClick={() => setMode("consultation")}
           icon={<CalendarClock className="h-4 w-4" aria-hidden="true" />}
         >
-          Book a consultation
+          Book a free consultation
         </TabButton>
       </div>
       <p className="sr-only" aria-live="polite" aria-atomic="true">
@@ -169,20 +170,31 @@ export function ContactForm() {
         </div>
 
         <Field label="Phone (optional)" htmlFor="phone" error={state.fieldErrors?.phone}>
-          <Input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="+91 98765 43210" />
+          <Input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="Include country code" />
+        </Field>
+
+        {/* Enquiries route by serviceTopic. Consultations keep serviceTopic="consultation"
+            (the Consultations queue) and send the chosen topic as projectTopic. */}
+        <Field
+          label={mode === "enquiry" ? "What can we help with?" : "What is the consultation about?"}
+          htmlFor="serviceTopic"
+        >
+          <Select
+            id="serviceTopic"
+            name={mode === "enquiry" ? "serviceTopic" : "projectTopic"}
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+          >
+            {CONTACT_TOPICS.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
+              </option>
+            ))}
+          </Select>
         </Field>
 
         {mode === "enquiry" ? (
           <>
-            <Field label="What can we help with?" htmlFor="serviceTopic">
-              <Select id="serviceTopic" name="serviceTopic" value={topic} onChange={(e) => setTopic(e.target.value)}>
-                {TOPICS.map((t) => (
-                  <option key={t.value} value={t.value}>
-                    {t.label}
-                  </option>
-                ))}
-              </Select>
-            </Field>
             <Field label="Message" htmlFor="message" error={state.fieldErrors?.message}>
               <Textarea id="message" name="message" placeholder="Tell us a bit about your business and goals…" />
             </Field>
@@ -196,7 +208,7 @@ export function ContactForm() {
             <input type="hidden" name="serviceTopic" value="consultation" />
             <input type="hidden" name="scheduledSlot" value={slot} />
 
-            <p className="mb-2 mt-1 text-sm font-medium text-slate-700">Pick a slot (times in IST)</p>
+            <p className="mb-2 mt-1 text-sm font-medium text-slate-700">Choose a preferred time (IST). Our team will confirm availability.</p>
             {days.length === 0 ? (
               <p
                 className="flex items-center gap-2 rounded-lg border border-line bg-slate-50 px-3 py-3 text-sm text-slate-500"
@@ -218,7 +230,7 @@ export function ContactForm() {
                           aria-label={`${day.label}, ${s.time} IST`}
                           aria-pressed={slot === s.iso}
                           className={cn(
-                            "rounded-lg border px-3 py-1.5 text-sm font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 motion-reduce:transform-none motion-reduce:transition-none",
+                            "min-h-10 rounded-lg border px-3 py-2 text-sm font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 motion-reduce:transform-none motion-reduce:transition-none",
                             slot === s.iso
                               ? "border-brand-600 bg-brand-600 text-white shadow-sm shadow-brand-600/20"
                               : "border-line bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700",

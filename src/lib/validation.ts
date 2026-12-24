@@ -11,7 +11,7 @@ export const signupSchema = z.object({
   name: z.string().trim().min(1, "Enter your name").max(LIMITS.NAME_MAX),
   email: emailSchema,
   password: passwordSchema,
-  workspaceName: z.string().trim().min(1, "Enter a workspace name").max(LIMITS.NAME_MAX).optional(),
+  workspaceName: z.string().trim().max(LIMITS.NAME_MAX).optional(),
 });
 
 export const loginSchema = z.object({
@@ -35,6 +35,9 @@ export const leadSchema = z.object({
   phone: z.string().trim().max(40).optional().or(z.literal("")),
   message: z.string().trim().max(LIMITS.LONG_MAX).optional().or(z.literal("")),
   serviceTopic: z.string().trim().max(80).optional().or(z.literal("")),
+  // Consultation bookings keep serviceTopic="consultation" for queue routing and
+  // carry the visitor's chosen contact topic here (recorded on the lead message).
+  projectTopic: z.string().trim().max(80).optional().or(z.literal("")),
   source: z.enum(["quote", "consultation", "chat", "whatsapp", "lead_magnet", "request_upgrade"]).default("quote"),
   scheduledSlot: z.string().datetime().optional().or(z.literal("")),
   requestKey: z.string().min(6).max(120),

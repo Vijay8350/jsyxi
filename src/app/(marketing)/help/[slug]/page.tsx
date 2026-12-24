@@ -1,3 +1,6 @@
+import { PageSchema } from "@/components/seo/page-schema";
+import { helpGuides } from "@/lib/help-guides";
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,9 +13,10 @@ import { Reveal } from "@/components/marketing/reveal";
 type Params = { params: Promise<{ slug: string }> };
 
 async function getArticle(slug: string) {
-  return prisma.contentItem.findFirst({
+  const article = await prisma.contentItem.findFirst({
     where: { slug, type: "help_article", status: "published" },
   });
+  return article ?? helpGuides.find(g => g.slug === slug);
 }
 
 export async function generateStaticParams() {
@@ -20,14 +24,14 @@ export async function generateStaticParams() {
     where: { type: "help_article", status: "published" },
     select: { slug: true },
   });
-  return items.map((i) => ({ slug: i.slug }));
+  return [...new Set([...items, ...helpGuides].map(i => i.slug))].map(slug => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticle(slug);
   if (!article) return { title: "Article not found" };
-  return { title: article.title, description: article.excerpt ?? undefined };
+  return pageMetadata("/help/" + encodeURIComponent(slug), article.title, article.excerpt ?? article.title);
 }
 
 export default async function HelpArticlePage({ params }: Params) {
@@ -37,6 +41,7 @@ export default async function HelpArticlePage({ params }: Params) {
 
   return (
     <>
+      <PageSchema path={"/help/" + slug} name={article.title} parent="Help" />
       <section className="relative isolate overflow-hidden border-b border-line/70 bg-hero-grid">
         <TechBackdrop className="-z-10" />
         <div className="relative mx-auto max-w-3xl px-4 py-14 sm:py-20">
@@ -57,9 +62,7 @@ export default async function HelpArticlePage({ params }: Params) {
       </section>
 
       <article className="mx-auto max-w-3xl px-4 py-14 sm:py-16">
-        <Reveal>
-          <ArticleBody body={article.body} />
-        </Reveal>
+        <ArticleBody body={article.body} />
 
         <Reveal delay={100}>
           <div className="premium-card mt-12 flex flex-col items-start justify-between gap-5 rounded-2xl p-6 sm:flex-row sm:items-center">

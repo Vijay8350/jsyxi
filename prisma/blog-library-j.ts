@@ -7,7 +7,7 @@ export const BLOG_POSTS_J: BlogLibraryPost[] = [
     excerpt:
       "Button copy, placement, size, and contrast decide whether an action happens. A practical guide to designing call-to-action buttons that people actually press.",
     coverImage: "/blog-covers/how-to-add-a-cta-button-that-gets-clicked.webp",
-    publishedAt: "2026-06-27T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Conversion",
       coverHeadline: "One action, stated in the visitor's words",
@@ -152,7 +152,7 @@ Rewrite the label on your single most important button as an outcome, make sure 
     excerpt:
       "An announcement bar is the least intrusive way to say one thing site-wide. What belongs there, how long to leave it up, and how to avoid stacking banners.",
     coverImage: "/blog-covers/how-to-use-an-announcement-bar-well.webp",
-    publishedAt: "2026-06-30T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Widget guides",
       coverHeadline: "One message, site-wide, easy to dismiss",
@@ -297,7 +297,7 @@ Pick the one message that is genuinely true site-wide this week, publish it with
     excerpt:
       "Descriptions that answer real questions instead of listing adjectives: structure, specifications, objection handling, and writing for both buyers and search.",
     coverImage: "/blog-covers/how-to-write-product-descriptions-that-sell.webp",
-    publishedAt: "2026-07-03T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Ecommerce",
       coverHeadline: "Answer the question that stops the purchase",
@@ -443,7 +443,7 @@ Take your highest-return product, list the last twenty return reasons and suppor
     excerpt:
       "A clear return policy sells more than it costs. How to write one customers understand, where to show it, and how to reduce returns without hiding the terms.",
     coverImage: "/blog-covers/return-policy-that-builds-trust.webp",
-    publishedAt: "2026-07-04T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Ecommerce",
       coverHeadline: "The policy is a sales page, not a legal one",
@@ -592,7 +592,7 @@ Rewrite your policy as five plain answers, put a one-line summary above the add-
     excerpt:
       "Return-to-origin quietly eats margin on cash-on-delivery orders. Practical steps at checkout, confirmation, and dispatch that cut failed deliveries.",
     coverImage: "/blog-covers/reduce-rto-and-cod-losses.webp",
-    publishedAt: "2026-07-10T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Ecommerce",
       coverHeadline: "The order that costs you twice",
@@ -737,7 +737,7 @@ Pull last month's RTO reason codes, split them by payment method and city, and f
     excerpt:
       "What to send, when to send it, and what to say. A three-message recovery sequence that leads with help rather than discounts, plus the consent rules that apply.",
     coverImage: "/blog-covers/abandoned-cart-email-sequence.webp",
-    publishedAt: "2026-07-11T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Ecommerce",
       coverHeadline: "Help first, discount last",
@@ -894,7 +894,7 @@ Build the three-message sequence with a holdout group so you can measure real in
     excerpt:
       "The period between payment and delivery decides repeat purchases and support volume. What to send, when, and how to handle delays without losing the customer.",
     coverImage: "/blog-covers/post-purchase-experience-checklist.webp",
-    publishedAt: "2026-07-17T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Ecommerce",
       coverHeadline: "The order is not the end of the sale",
@@ -1055,7 +1055,7 @@ Place a test order through your own store and record every message you receive a
     excerpt:
       "Acquiring a customer is the expensive part. How to measure repeat rate properly, find the repurchase window, and build the few programmes that actually work.",
     coverImage: "/blog-covers/customer-retention-repeat-purchase-playbook.webp",
-    publishedAt: "2026-07-18T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Growth",
       coverHeadline: "The second order is where profit starts",
@@ -1209,7 +1209,7 @@ Calculate your first-to-second-order rate by cohort and find your repurchase win
     excerpt:
       "Which channels to run, what to promise, how to write replies that end the conversation, and how to turn repeat questions into pages that prevent them.",
     coverImage: "/blog-covers/customer-support-playbook-for-small-stores.webp",
-    publishedAt: "2026-07-24T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Operations",
       coverHeadline: "Fewer channels, kept properly",
@@ -1358,7 +1358,7 @@ List your top ten contact reasons from last month, write the best answer to each
     excerpt:
       "Reviews decide local choices. How to ask consistently without breaking platform rules, make leaving one effortless, and respond in a way future customers read.",
     coverImage: "/blog-covers/how-to-get-more-google-reviews.webp",
-    publishedAt: "2026-07-25T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "SEO",
       coverHeadline: "Ask everyone, incentivise no one",

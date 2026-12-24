@@ -1,3 +1,4 @@
+import { searchSnippets } from "@/lib/search-snippets";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
@@ -14,6 +15,7 @@ import {
   ORGANIZATION_ID,
   SITE_NAME,
   SITE_URL,
+  SOCIAL_IMAGE,
   WEBSITE_ID,
   absoluteSiteUrl,
   caseStudyCluster,
@@ -22,15 +24,18 @@ import {
   caseStudySeoDescription,
   caseStudySeoTitle,
   isIndexableCaseStudy,
+  organizationNode,
 } from "@/lib/seo";
 
 type Params = { params: Promise<{ slug: string }> };
+
+const CONSULTATION = { href: "/contact?mode=consultation#contact-form", label: "Book a free consultation" };
 
 export const revalidate = 300;
 
 const getStudy = cache(async (slug: string) => {
   return prisma.contentItem.findFirst({
-    where: { slug, type: "case_study", status: "published" },
+    where: { slug, type: "case_study", status: "published", NOT: { slug: "bloom-botanicals-case-study", title: "Bloom Botanicals grew repeat sales 32% with reviews + countdowns" } },
   });
 });
 
@@ -55,7 +60,7 @@ function isDifferentCalendarDate(first: Date, second: Date): boolean {
 
 export async function generateStaticParams() {
   const items = await prisma.contentItem.findMany({
-    where: { type: "case_study", status: "published" },
+    where: { type: "case_study", status: "published", NOT: { slug: "bloom-botanicals-case-study", title: "Bloom Botanicals grew repeat sales 32% with reviews + countdowns" } },
     select: { slug: true },
   });
   return items.map((item) => ({ slug: item.slug }));
@@ -66,25 +71,24 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const study = await getStudy(slug);
   if (!study) {
     return {
-      title: "Case study not found",
+      title: "Playbook not found",
       robots: { index: false, follow: false },
     };
   }
 
   const pageUrl = caseStudyPageUrl(study.slug);
   const title = caseStudySeoTitle(study.slug, study.title);
-  const description = caseStudySeoDescription(study.excerpt);
-  const socialImage = absoluteSiteUrl(study.coverImage) ?? `${SITE_URL}/og.png`;
+  const description = searchSnippets[slug] ?? caseStudySeoDescription(study.excerpt);
+  const coverUrl = absoluteSiteUrl(study.coverImage);
+  const socialImage = coverUrl ?? SOCIAL_IMAGE.url;
   const isIndexable = isIndexableCaseStudy(study.body);
-  const image = study.coverImage?.startsWith("/case-study-covers/")
-    ? {
-        url: socialImage,
-        width: 1600,
-        height: 900,
-        type: "image/webp",
-        alt: `${study.title} case-study illustration`,
-      }
-    : { url: socialImage, alt: `${study.title} case-study illustration` };
+  const alt = `${study.title} playbook illustration`;
+  // Covers in /case-study-covers/ are all 1600×900 WebP.
+  const image = !coverUrl
+    ? { ...SOCIAL_IMAGE, alt }
+    : study.coverImage?.startsWith("/case-study-covers/")
+      ? { url: socialImage, width: 1600, height: 900, type: "image/webp", alt }
+      : { url: socialImage, alt };
 
   return {
     title,
@@ -137,6 +141,7 @@ export default async function CaseStudyPage({ params }: Params) {
     where: {
       type: "case_study",
       status: "published",
+      NOT: { slug: "bloom-botanicals-case-study", title: "Bloom Botanicals grew repeat sales 32% with reviews + countdowns" },
       id: { not: study.id },
     },
     orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
@@ -167,12 +172,7 @@ export default async function CaseStudyPage({ params }: Params) {
   const articleId = `${pageUrl}#article`;
   const webPageId = `${pageUrl}#webpage`;
   const graph: Record<string, unknown>[] = [
-    {
-      "@type": "Organization",
-      "@id": ORGANIZATION_ID,
-      name: SITE_NAME,
-      url: SITE_URL,
-    },
+    organizationNode(),
     {
       "@type": "WebSite",
       "@id": WEBSITE_ID,
@@ -186,6 +186,7 @@ export default async function CaseStudyPage({ params }: Params) {
       url: pageUrl,
       name: study.title,
       ...(study.excerpt ? { description: study.excerpt } : {}),
+      inLanguage: "en-IN",
       isPartOf: { "@id": WEBSITE_ID },
       breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
       ...(isIndexable ? { mainEntity: { "@id": articleId } } : {}),
@@ -205,7 +206,7 @@ export default async function CaseStudyPage({ params }: Params) {
         {
           "@type": "ListItem",
           position: 2,
-          name: "Case studies",
+          name: "Playbooks",
           item: `${SITE_URL}/case-studies`,
         },
         {
@@ -224,7 +225,7 @@ export default async function CaseStudyPage({ params }: Params) {
       "@id": `${pageUrl}#primaryimage`,
       url: imageUrl,
       contentUrl: imageUrl,
-      caption: `${study.title} case-study illustration`,
+      caption: `${study.title} playbook illustration`,
       ...(study.coverImage?.startsWith("/case-study-covers/")
         ? { width: 1600, height: 900 }
         : {}),
@@ -244,6 +245,7 @@ export default async function CaseStudyPage({ params }: Params) {
         : {}),
       dateModified: study.updatedAt.toISOString(),
       articleSection: caseStudyClusterLabel(study.slug),
+      inLanguage: "en-IN",
       author: { "@id": ORGANIZATION_ID },
       publisher: { "@id": ORGANIZATION_ID },
       ...(imageUrl ? { image: { "@id": `${pageUrl}#primaryimage` } } : {}),
@@ -275,7 +277,7 @@ export default async function CaseStudyPage({ params }: Params) {
                 </li>
                 <li>
                   <Link href="/case-studies" className="hover:text-brand-700">
-                    Case studies
+                    Playbooks
                   </Link>
                 </li>
                 <li aria-hidden>
@@ -288,7 +290,7 @@ export default async function CaseStudyPage({ params }: Params) {
             </nav>
             <Reveal className="mt-5">
               <Badge tone="brand" className="rounded-full bg-white/80 px-3 py-1.5 shadow-sm backdrop-blur">
-                {isIllustrative ? "Illustrative case study" : "Customer story"}
+                {isIllustrative ? "Example project plan" : "Customer story"}
               </Badge>
               <h1 className="mt-5 text-[clamp(2.35rem,8.5vw,4.4rem)] font-extrabold leading-[1.04] tracking-[-0.045em] text-ink">
                 {study.title}
@@ -338,7 +340,7 @@ export default async function CaseStudyPage({ params }: Params) {
               <ContentCover
                 src={study.coverImage}
                 title={study.title}
-                alt={`${study.title} case-study illustration`}
+                alt={`${study.title} playbook illustration`}
                 fallback="skincare"
                 preload
                 sizes="(max-width: 767px) calc(100vw - 2rem), 736px"
@@ -354,14 +356,14 @@ export default async function CaseStudyPage({ params }: Params) {
             <div className="premium-card mt-12 rounded-2xl p-6 text-center sm:p-8">
               <p className="font-semibold text-ink">Could this approach fit your business?</p>
               <p className="mt-2 text-sm text-slate-600">
-                Start free, or book a consultation to turn the most relevant ideas into a practical plan.
+                Book a free consultation to turn the most relevant ideas into a practical plan for your project.
               </p>
               <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
-                <ButtonLink href="/signup" className="w-full rounded-full sm:w-auto">
-                  Start free
+                <ButtonLink href={CONSULTATION.href} className="w-full rounded-full sm:w-auto">
+                  {CONSULTATION.label}
                 </ButtonLink>
-                <ButtonLink href="/contact" variant="secondary" className="w-full rounded-full sm:w-auto">
-                  Book a consultation
+                <ButtonLink href="/services" variant="secondary" className="w-full rounded-full sm:w-auto">
+                  View agency services
                 </ButtonLink>
               </div>
             </div>
@@ -376,7 +378,7 @@ export default async function CaseStudyPage({ params }: Params) {
                   Continue exploring
                 </p>
                 <h2 id="related-case-studies" className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                  Related case studies
+                  Related playbooks
                 </h2>
               </div>
               <Link href="/case-studies" className="hidden items-center gap-1 text-sm font-semibold text-brand-700 sm:inline-flex">
@@ -407,12 +409,12 @@ export default async function CaseStudyPage({ params }: Params) {
                       {related.title}
                     </h3>
                     {related.excerpt && (
-                      <p className="mt-2 line-clamp-2 flex-1 text-sm text-slate-500">
+                      <p className="mt-2 line-clamp-2 text-sm text-slate-500">
                         {related.excerpt}
                       </p>
                     )}
-                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand-600">
-                      Read the story
+                    <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-medium text-brand-600">
+                      Read the playbook
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </span>
                   </div>
@@ -423,7 +425,12 @@ export default async function CaseStudyPage({ params }: Params) {
         )}
       </article>
 
-      <DualCta />
+      <DualCta
+        title="Plan your project with us"
+        description="Book a free consultation to scope your build, or start with a free widget today."
+        primary={CONSULTATION}
+        secondary={{ href: "/signup", label: "Start free" }}
+      />
     </>
   );
 }

@@ -1,13 +1,24 @@
+import { SHOPIFY_POSTS } from "./blog-library-shopify";
 import { PrismaClient } from "../src/generated/prisma";
 import { BLOG_LIBRARY } from "./blog-library";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  const slugs = BLOG_LIBRARY.map((post) => post.slug);
+  const posts = process.argv.includes("--crazy-deals") ? SHOPIFY_POSTS : BLOG_LIBRARY;
+  const slugs = posts.map((post) => post.slug);
   const existing = await prisma.contentItem.findMany({
     where: { slug: { in: slugs } },
-    select: { slug: true, type: true, title: true },
+    select: {
+      slug: true,
+      type: true,
+      title: true,
+      excerpt: true,
+      body: true,
+      coverImage: true,
+      status: true,
+      publishedAt: true,
+    },
   });
   const collisions = existing.filter((item) => item.type !== "blog");
 
@@ -22,55 +33,62 @@ async function main() {
     );
   }
 
+  // Only write posts that are new or actually differ. Every write bumps
+  // updatedAt (which feeds dateModified and the sitemap), so re-running the
+  // script on an unchanged library must not touch any row.
+  const existingBySlug = new Map(existing.map((item) => [item.slug, item]));
+  const changed = posts.filter((post) => {
+    const current = existingBySlug.get(post.slug);
+    if (!current) return true;
+    return !(
+      current.title === post.title &&
+      current.excerpt === post.excerpt &&
+      current.body === post.body &&
+      current.coverImage === post.coverImage &&
+      current.status === "published" &&
+      current.publishedAt?.getTime() === new Date(post.publishedAt).getTime()
+    );
+  });
+
   if (process.argv.includes("--check")) {
     console.log(
-      `Preflight passed: ${BLOG_LIBRARY.length} posts, ${existing.length} existing blog records, no slug collisions.`,
+      `Preflight passed: ${posts.length} posts, ${existing.length} existing blog records, no slug collisions; ${changed.length} would be written.`,
     );
     return;
   }
 
-  const author =
-    (await prisma.staffUser.findFirst({
-      where: { staffRole: "content", status: "active" },
-      select: { id: true },
-    })) ??
-    (await prisma.staffUser.findFirst({
-      where: { status: "active" },
-      orderBy: { createdAt: "asc" },
-      select: { id: true },
-    }));
+  const published = changed.length
+    ? await prisma.$transaction(
+        changed.map((post) =>
+          prisma.contentItem.upsert({
+            where: { slug: post.slug },
+            update: {
+              type: "blog",
+              title: post.title,
+              excerpt: post.excerpt,
+              body: post.body,
+              coverImage: post.coverImage,
+              status: "published",
+              publishedAt: new Date(post.publishedAt),
+            },
+            create: {
+              type: "blog",
+              title: post.title,
+              slug: post.slug,
+              excerpt: post.excerpt,
+              body: post.body,
+              coverImage: post.coverImage,
+              status: "published",
+              publishedAt: new Date(post.publishedAt),
+            },
+          }),
+        ),
+      )
+    : [];
 
-  const authorStaffId = author?.id ?? null;
-  const published = await prisma.$transaction(
-    BLOG_LIBRARY.map((post) =>
-      prisma.contentItem.upsert({
-        where: { slug: post.slug },
-        update: {
-          type: "blog",
-          title: post.title,
-          excerpt: post.excerpt,
-          body: post.body,
-          coverImage: post.coverImage,
-          status: "published",
-          authorStaffId,
-          publishedAt: new Date(post.publishedAt),
-        },
-        create: {
-          type: "blog",
-          title: post.title,
-          slug: post.slug,
-          excerpt: post.excerpt,
-          body: post.body,
-          coverImage: post.coverImage,
-          status: "published",
-          authorStaffId,
-          publishedAt: new Date(post.publishedAt),
-        },
-      }),
-    ),
+  console.log(
+    `Published or updated ${published.length} blog posts; ${posts.length - published.length} already current.`,
   );
-
-  console.log(`Published ${published.length} blog posts.`);
   for (const post of published) console.log(`  /blog/${post.slug}`);
 }
 

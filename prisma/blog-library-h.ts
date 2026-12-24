@@ -7,7 +7,7 @@ export const BLOG_POSTS_H: BlogLibraryPost[] = [
     excerpt:
       "What to ask before hiring, how to read a proposal, which red flags matter, and how to structure the engagement so you keep control of your own store.",
     coverImage: "/blog-covers/choosing-shopify-development-agency.webp",
-    publishedAt: "2026-05-26T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Agency",
       coverHeadline: "Hire for the outcome, not the deck",
@@ -162,7 +162,7 @@ If you want to talk through scope first, our [Shopify development service](/serv
     excerpt:
       "When an off-the-shelf tool is genuinely enough, when a custom build pays for itself, and how to avoid the expensive middle ground of heavily customised software.",
     coverImage: "/blog-covers/custom-software-vs-saas-for-small-business.webp",
-    publishedAt: "2026-06-09T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Software",
       coverHeadline: "Buy the ordinary, build the differentiating",
@@ -310,7 +310,7 @@ If you want that scoped honestly, our [software development service](/services/s
     excerpt:
       "Every app adds scripts, cost, and risk. A structured audit to find what each one contributes, remove the leftovers, and clean up the code they leave behind.",
     coverImage: "/blog-covers/shopify-app-bloat-audit.webp",
-    publishedAt: "2026-06-23T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Ecommerce",
       coverHeadline: "Every app is a subscription and a script",
@@ -458,7 +458,7 @@ For a deeper cleanup, our [Shopify development service](/services/shopify-develo
     excerpt:
       "Everything to verify before and after going live: redirects, indexing, analytics, forms, performance, legal pages, and the checks people always forget.",
     coverImage: "/blog-covers/website-launch-checklist.webp",
-    publishedAt: "2026-07-07T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Operations",
       coverHeadline: "The checks that prevent a bad first week",
@@ -607,7 +607,7 @@ Build your redirect map first - it is the task most often skipped and most expen
     excerpt:
       "Websites decay quietly. A monthly routine that catches broken links, stale content, security updates, performance regressions, and dead forms before customers do.",
     coverImage: "/blog-covers/website-maintenance-checklist-monthly.webp",
-    publishedAt: "2026-07-14T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Operations",
       coverHeadline: "An hour a month beats a crisis a year",
@@ -771,7 +771,7 @@ Put a recurring hour in the calendar, start with a backup restore test and a for
     excerpt:
       "What a small website actually has to do about personal data: what you collect, consent, notices, retention, and vendor obligations - explained without legalese.",
     coverImage: "/blog-covers/website-privacy-compliance-india.webp",
-    publishedAt: "2026-07-21T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Compliance",
       coverHeadline: "Know what you collect before you write a policy",
@@ -933,7 +933,7 @@ Build the inventory first - every form, tag, and vendor. Delete the fields and t
     excerpt:
       "Third-party tracking keeps shrinking. How to keep measuring what matters using first-party data, server-side events, and metrics that survive consent choices.",
     coverImage: "/blog-covers/first-party-analytics-without-third-party-cookies.webp",
-    publishedAt: "2026-08-04T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Analytics",
       coverHeadline: "Measure what you own",
@@ -1090,7 +1090,7 @@ Build one report from your own order and enquiry data, add a "how did you hear a
     excerpt:
       "Which languages to add, how to structure URLs, what actually needs translating, and the technical details that decide whether the effort pays off.",
     coverImage: "/blog-covers/multi-language-website-india.webp",
-    publishedAt: "2026-08-11T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Growth",
       coverHeadline: "Translate the journey, not just the homepage",
@@ -1251,7 +1251,7 @@ Test demand with one translated landing page and a small campaign before committ
     excerpt:
       "B2B buyers research quietly and decide as a group. How to structure a site for long cycles, multiple stakeholders, and enquiries that sales actually wants.",
     coverImage: "/blog-covers/b2b-website-lead-generation-playbook.webp",
-    publishedAt: "2026-08-18T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "B2B",
       coverHeadline: "Built for a committee, not a click",
@@ -1390,7 +1390,7 @@ For a site built around this, see our [software development](/services/software-
     excerpt:
       "No-code tools are the right answer more often than developers admit and less often than vendors claim. A practical framework for deciding, and for combining both.",
     coverImage: "/blog-covers/no-code-vs-custom-development.webp",
-    publishedAt: "2026-08-25T05:30:00.000Z",
+    publishedAt: "2026-08-28T09:00:00.000Z",
     art: {
       eyebrow: "Software",
       coverHeadline: "The question is not which is better",

@@ -53,9 +53,31 @@ export type ToolDef = {
   templates: TemplateDef[];
 };
 
+/** Seeded templates include a copy of the original sample events. Keep their dates current.
+ * Custom templates and existing drafts retain the dates their owners selected.
+ */
+export function applyTemplate(schema: ToolConfigSchema, preset: Record<string, unknown>) {
+  const defaults = defaultsFromSchema(schema);
+  const config = { ...defaults, ...preset };
+  const original = schema.fields.find(f => f.key === "events")?.default;
+  const events = preset.events;
+  if (Array.isArray(original) && Array.isArray(events) && events.length === original.length &&
+      events.every((event, i) => event?.title === original[i].title && event?.date === original[i].date)) {
+    config.events = events.map((event, i) => ({ ...event, date: (defaults.events as {date:string}[])[i].date }));
+  }
+  return config;
+}
+
 /** Build a defaultConfig object from a schema's field defaults. */
 export function defaultsFromSchema(schema: ToolConfigSchema): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  for (const f of schema.fields) out[f.key] = f.default;
+  for (const f of schema.fields) {
+    // Only adjust new sample events, never dates from an existing widget.
+    out[f.key] = f.key === "events" && Array.isArray(f.default)
+      ? f.default.map((event, i) => ({
+          ...event, date: new Date(Date.now() + (i + 1) * 7 * 86400000).toISOString().slice(0, 10),
+        }))
+      : f.default;
+  }
   return out;
 }

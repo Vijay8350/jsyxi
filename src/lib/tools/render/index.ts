@@ -1,37 +1,21 @@
 // Isomorphic tool renderers → scoped HTML + CSS. Used by the builder preview, the /e embed
 // page, and the embed API. Interactivity lives in EMBED_RUNTIME_JS (shared by preview + loader).
 
-export type RenderMode = "block" | "overlay";
-export type RenderOpts = {
-  id: string; // container element id → CSS scope root
-  embedKey?: string;
-  apiBase?: string;
-  preview?: boolean;
-  branding?: boolean;
-};
-export type RenderResult = { mode: RenderMode; html: string; css: string };
+// Every config value reaching markup goes through a helper (esc / pick / col / num / bool /
+// safeUrl / linkAttrs / cssUrl) — never `${config.x}` or `String(config.x)` raw. renderWidget()
+// additionally runs the schema sanitizer (../sanitize.ts) before any renderer sees the config.
+import { sanitizeConfig } from "../sanitize";
+import { renderChatbot } from "./chatbot";
+import {
+  arr, bool, brandingHtml, col, cssUrl, ctaLink, esc, linkAttrs, normalizedUrl, num, pick, safeUrl, scopeBase,
+  type Cfg, type RenderOpts, type RenderResult,
+} from "./helpers";
 
-type Cfg = Record<string, unknown>;
+export type { RenderMode, RenderOpts, RenderResult } from "./helpers";
 
-const esc = (s: unknown): string =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
-
-const num = (v: unknown, d = 0): number => {
-  const n = typeof v === "number" ? v : parseFloat(String(v));
-  return Number.isFinite(n) ? n : d;
-};
-const bool = (v: unknown, d = false): boolean => (typeof v === "boolean" ? v : v === "true" ? true : v === "false" ? false : d);
-const col = (v: unknown, d: string): string => {
-  const s = String(v ?? "").trim();
-  return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(s) ? s : d;
-};
-const safeUrl = (v: unknown): string => {
-  const s = String(v ?? "").trim();
-  if (!s) return "#";
-  if (/^(https?:|mailto:|tel:|\/)/i.test(s)) return esc(s);
-  return `https://${esc(s)}`;
-};
-const arr = (v: unknown): Cfg[] => (Array.isArray(v) ? (v as Cfg[]) : []);
+const ALIGN3 = ["left", "center", "right"] as const;
+const ALIGN2 = ["left", "center"] as const;
+const CORNER = ["bottom-right", "bottom-left"] as const;
 
 function stars(n: number, color: string): string {
   const full = Math.max(0, Math.min(5, Math.round(n)));
@@ -42,12 +26,15 @@ function stars(n: number, color: string): string {
   return out;
 }
 
-function brandingHtml(show: boolean, apiBase: string): string {
-  if (!show) return "";
-  return `<div class="jw-brand"><a href="${apiBase || "https://jsyxi.local"}" target="_blank" rel="noopener">Powered by <b>jsyxi</b></a></div>`;
+export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): RenderResult {
+  // Choke point: every render (builder preview, /e page, embed API) sees schema-coerced config only.
+  const result = renderContent(toolKey, sanitizeConfig(toolKey, config), opts);
+  // Host sites do not necessarily use the same box model or hidden styles as the editor.
+  result.css = scopeBase("#" + opts.id, result.css);
+  return result;
 }
 
-export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): RenderResult {
+function renderContent(toolKey: string, config: Cfg, opts: RenderOpts): RenderResult {
   const r = `#${opts.id}`;
   const apiBase = opts.apiBase ?? "";
   const brand = brandingHtml(!!opts.branding, apiBase);
@@ -57,7 +44,8 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
     case "reviews": {
       const items = arr(config.reviews);
       const cols = Math.max(1, Math.min(4, num(config.columns, 3)));
-      const layout = String(config.layout ?? "grid");
+      const layout = pick(config.layout, ["grid", "carousel", "list"] as const, "grid");
+      const carousel = layout === "carousel";
       const accent = col(config.accentColor, "#f59e0b");
       const cardBg = col(config.cardBackground, "#ffffff");
       const rounded = bool(config.rounded, true);
@@ -74,18 +62,27 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
         </figure>`,
         )
         .join("");
-      const html = `<div class="jw jw-reviews jw-${layout}">
+      // Root modifier and item container use distinct, tool-prefixed classes (a root `jw-grid`
+      // used to collide with the inner `.jw-grid` list and squeeze the whole widget into columns).
+      const html = `<div class="jw jw-reviews jw-rv-${layout}">
         ${bool(config.showHeading, true) ? `<h3 class="jw-heading">${esc(config.heading)}</h3>` : ""}
-        <div class="jw-grid">${cards}</div>
+        <div class="jw-rv-items"${carousel ? ' role="region" aria-label="Reviews" tabindex="0"' : ""}>${cards}</div>
+        ${carousel && items.length > 1 ? `<div class="jw-rv-nav"><button class="jw-rv-prev" type="button" aria-label="Previous reviews">‹</button><button class="jw-rv-next" type="button" aria-label="Next reviews">›</button></div>` : ""}
         ${brand}
       </div>`;
       const css = `
         ${r} .jw-reviews{font-family:inherit}
         ${r} .jw-heading{font-size:22px;font-weight:700;margin:0 0 16px;text-align:center;color:#0f172a}
-        ${r} .jw-grid{display:grid;grid-template-columns:repeat(${cols},1fr);gap:16px}
-        ${r} .jw-carousel .jw-grid,${r} .jw-list .jw-grid{grid-template-columns:1fr}
-        ${r} .jw-carousel .jw-grid{grid-auto-flow:column;grid-auto-columns:minmax(280px,1fr);overflow-x:auto;scroll-snap-type:x mandatory}
-        ${r} .jw-card{background:${cardBg};border:1px solid #e5e7eb;border-radius:${rounded ? "14px" : "4px"};padding:18px;scroll-snap-align:start}
+        ${r} .jw-rv-items{display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:16px}
+        @media(max-width:680px){${r} .jw-rv-grid .jw-rv-items{grid-template-columns:1fr}}
+        ${r} .jw-rv-list .jw-rv-items{grid-template-columns:1fr}
+        ${r} .jw-rv-carousel .jw-rv-items{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max(min(280px,86%),calc((100% - ${(Math.max(1, Math.min(3, cols)) - 1) * 16}px) / ${Math.max(1, Math.min(3, cols))}));overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:4px}
+        ${r} .jw-rv-items:focus-visible{outline:2px solid ${accent};outline-offset:4px}
+        ${r} .jw-rv-nav{display:flex;justify-content:center;gap:10px;margin-top:14px}
+        ${r} .jw-rv-nav button{width:38px;height:38px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;color:#334155;font-size:22px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+        ${r} .jw-rv-nav button:hover:not(:disabled){border-color:${accent};color:#0f172a}
+        ${r} .jw-rv-nav button:disabled{opacity:.4;cursor:default}
+        ${r} .jw-card{margin:0;min-width:0;background:${cardBg};border:1px solid #e5e7eb;border-radius:${rounded ? "14px" : "4px"};padding:18px;scroll-snap-align:start}
         ${r} .jw-rating{font-size:16px;letter-spacing:2px;margin-bottom:8px}
         ${r} .jw-card blockquote{margin:0 0 14px;color:#334155;font-size:15px;line-height:1.55}
         ${r} .jw-card figcaption{display:flex;align-items:center;gap:10px;font-size:14px}
@@ -102,11 +99,12 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const accent = col(config.accentColor, "#dc2626");
       const textColor = col(config.textColor, "#111827");
       const bg = col(config.backgroundColor, "#f3f4f6");
-      const layout = String(config.layout ?? "boxes");
+      const layout = pick(config.layout, ["boxes", "inline"] as const, "boxes");
       const showLabels = bool(config.showLabels, true);
       const endAt = esc(config.endAt);
       const html = `<div class="jw jw-countdown" data-endat="${endAt}" data-hide="${bool(config.hideOnExpire, false)}" data-expired="${esc(config.expiredMessage)}">
         <h3 class="jw-heading">${esc(config.heading)}</h3>
+        ${!endAt && opts.preview ? '<p>Sample countdown. Set an end date before publishing.</p>' : ""}
         <div class="jw-clock jw-${layout}">
           ${["days", "hours", "minutes", "seconds"].map((u) => `<div class="jw-unit"><span class="jw-num" data-u="${u}">00</span>${showLabels ? `<span class="jw-lbl">${u}</span>` : ""}</div>`).join("")}
         </div>
@@ -115,7 +113,8 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const css = `
         ${r} .jw-countdown{text-align:center;font-family:inherit}
         ${r} .jw-heading{font-size:20px;font-weight:700;margin:0 0 14px;color:${textColor}}
-        ${r} .jw-clock{display:inline-flex;gap:10px}
+        ${r} .jw-clock{display:inline-flex;gap:8px;max-width:100%;flex-wrap:wrap;justify-content:center}
+        @media(max-width:360px){${r} .jw-clock .jw-unit{min-width:0;padding:8px 4px}${r} .jw-clock .jw-num{font-size:24px}${r} .jw-clock .jw-lbl{font-size:9px}}
         ${r} .jw-unit{display:flex;flex-direction:column;align-items:center;min-width:64px}
         ${r} .jw-boxes .jw-unit{background:${bg};border-radius:12px;padding:12px 8px}
         ${r} .jw-num{font-size:32px;font-weight:800;color:${accent};font-variant-numeric:tabular-nums;line-height:1}
@@ -133,13 +132,19 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const accent = col(config.accentColor, "#0ea5e9");
       const border = col(config.borderColor, "#e5e7eb");
       const openFirst = bool(config.openFirst, true);
-      const html = `<div class="jw jw-faq" data-multiple="${bool(config.allowMultiple, false)}">
+      // "Open list" renders every answer expanded with plain headings (no toggles to operate).
+      const list = pick(config.layout, ["accordion", "list"] as const, "accordion") === "list";
+      const html = `<div class="jw jw-faq${list ? " jw-faq-list" : ""}" data-layout="${list ? "list" : "accordion"}" data-multiple="${bool(config.allowMultiple, false)}">
         <h3 class="jw-heading">${esc(config.heading)}</h3>
         <div class="jw-items">
           ${items
-            .map(
-              (it, i) => `<div class="jw-item${openFirst && i === 0 ? " jw-open" : ""}">
-              <button class="jw-q" type="button"><span>${esc(it.question)}</span><span class="jw-chev">⌄</span></button>
+            .map((it, i) => list
+              ? `<div class="jw-item jw-open">
+              <h4 class="jw-qh">${esc(it.question)}</h4>
+              <div class="jw-a"><p>${esc(it.answer)}</p></div>
+            </div>`
+              : `<div class="jw-item${openFirst && i === 0 ? " jw-open" : ""}">
+              <button class="jw-q" type="button"><span>${esc(it.question)}</span><span class="jw-chev" aria-hidden="true">⌄</span></button>
               <div class="jw-a"><p>${esc(it.answer)}</p></div>
             </div>`,
             )
@@ -155,8 +160,10 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
         ${r} .jw-chev{transition:transform .2s;color:${accent};font-size:20px}
         ${r} .jw-item.jw-open .jw-chev{transform:rotate(180deg)}
         ${r} .jw-a{max-height:0;overflow:hidden;transition:max-height .25s ease}
-        ${r} .jw-item.jw-open .jw-a{max-height:400px}
-        ${r} .jw-a p{margin:0;padding:0 4px 16px;color:#475569;line-height:1.6}
+        ${r} .jw-item.jw-open .jw-a{max-height:none}
+        ${r} .jw-a p{margin:0;padding:0 4px 16px;color:#475569;line-height:1.6;white-space:pre-line}
+        ${r} .jw-qh{margin:0;padding:16px 4px 8px;font-size:16px;font-weight:600;color:#0f172a;border-left:3px solid ${accent};padding-left:10px}
+        ${r} .jw-faq-list .jw-a p{padding-left:13px}
         ${r} .jw-brand{margin-top:14px;font-size:12px}${r} .jw-brand a{color:#94a3b8;text-decoration:none}`;
       return { mode: "block", html, css };
     }
@@ -167,24 +174,33 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const cols = Math.max(2, Math.min(6, num(config.columns, 4)));
       const rounded = bool(config.rounded, true);
       const showCaptions = bool(config.showCaptions, false);
-      const html = `<div class="jw jw-ig">
+      const carousel = pick(config.layout, ["grid", "carousel"] as const, "grid") === "carousel";
+      const html = `<div class="jw jw-ig${carousel ? " jw-ig-carousel" : ""}">
         <div class="jw-ighead"><b>${esc(config.username)}</b></div>
-        <div class="jw-iggrid">
+        <div class="jw-iggrid"${carousel ? ' role="region" aria-label="Posts" tabindex="0"' : ""}>
           ${posts
             .map(
-              (p) => `<a class="jw-igcell" href="${safeUrl(p.link)}" target="_blank" rel="noopener">
+              (p) => `<a class="jw-igcell" ${linkAttrs(p.link)}>
               ${p.image ? `<img src="${safeUrl(p.image)}" alt="${esc(p.caption)}"/>` : `<span class="jw-igph">◎</span>`}
               ${showCaptions && p.caption ? `<span class="jw-igcap">${esc(p.caption)}</span>` : ""}
             </a>`,
             )
             .join("")}
         </div>
+        ${carousel && posts.length > 1 ? `<div class="jw-ig-nav"><button class="jw-ig-prev" type="button" aria-label="Previous posts">‹</button><button class="jw-ig-next" type="button" aria-label="Next posts">›</button></div>` : ""}
         ${brand}
       </div>`;
       const css = `
         ${r} .jw-ig{font-family:inherit}
         ${r} .jw-ighead{margin-bottom:12px;font-size:16px;color:#0f172a}
         ${r} .jw-iggrid{display:grid;grid-template-columns:repeat(${cols},1fr);gap:8px}
+        ${r} .jw-ig-carousel .jw-iggrid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - ${(cols - 1) * 8}px) / ${cols});overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:4px}
+        ${r} .jw-ig-carousel .jw-igcell{scroll-snap-align:start}
+        ${r} .jw-ig-carousel .jw-iggrid:focus-visible{outline:2px solid #94a3b8;outline-offset:4px}
+        @media(max-width:640px){${r} .jw-ig-carousel .jw-iggrid{grid-auto-columns:calc((100% - 8px) / 2.3)}}
+        ${r} .jw-ig-nav{display:flex;justify-content:center;gap:10px;margin-top:12px}
+        ${r} .jw-ig-nav button{width:36px;height:36px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;color:#334155;font-size:22px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+        ${r} .jw-ig-nav button:disabled{opacity:.4;cursor:default}
         ${r} .jw-igcell{position:relative;aspect-ratio:1;overflow:hidden;border-radius:${rounded ? "12px" : "2px"};background:#f1f5f9;display:block}
         ${r} .jw-igcell img{width:100%;height:100%;object-fit:cover}
         ${r} .jw-igph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:28px}
@@ -219,16 +235,17 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
     // ── Form ───────────────────────────────────────────────────────────────────
     case "form": {
       const fields = arr(config.fields);
+      const email = fields.find(f => f.name === "email") ?? fields.find(f => f.type === "email");
       const accent = col(config.accentColor, "#0d9488");
-      const layout = String(config.layout ?? "stacked");
-      const action = opts.embedKey ? `${apiBase}/api/embed/form/${opts.embedKey}` : "";
+      const layout = pick(config.layout, ["stacked", "inline"] as const, "stacked");
+      const action = opts.embedKey ? esc(`${apiBase}/api/embed/form/${opts.embedKey}`) : "";
       const inputs = fields
         .map((f) => {
           const name = esc(f.name || "field");
           const label = esc(f.label || name);
-          const req = bool(f.required) ? "required" : "";
+          const req = bool(f.required) || (email === f && config.captureAsLead !== false) ? "required" : "";
           const ph = esc(f.placeholder ?? "");
-          const type = String(f.type ?? "text");
+          const type = email === f ? "email" : pick(f.type, ["text", "email", "tel", "textarea"] as const, "text");
           const control =
             type === "textarea"
               ? `<textarea name="${name}" placeholder="${ph}" ${req}></textarea>`
@@ -240,20 +257,26 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
         <h3 class="jw-heading">${esc(config.heading)}</h3>
         ${config.description ? `<p class="jw-desc">${esc(config.description)}</p>` : ""}
         <div class="jw-fields">${inputs}</div>
-        <button type="submit" class="jw-submit">${esc(config.submitLabel || "Submit")}</button>
-        <div class="jw-success" hidden>${esc(config.successMessage || "Thanks!")}</div>
+        <div class="jw-hp" aria-hidden="true"><label>Leave this field empty <input type="text" name="_hp" value="" tabindex="-1" autocomplete="off"/></label></div>
+        ${!opts.preview && (config.captureAsLead === false || !action) ? '<p role="status">This form is not accepting submissions.</p>' : `<button type="submit" class="jw-submit">${esc(config.submitLabel || "Submit")}</button>`}
+        <div class="jw-error" role="alert" hidden></div>
+        <div class="jw-success" role="status" hidden>${esc(config.successMessage || "Thanks!")}</div>
       </form>`;
       const css = `
-        ${r} .jw-form{font-family:inherit;max-width:520px}
+        ${r} .jw-form{font-family:inherit;max-width:520px;position:relative}
+        ${r} .jw-hp{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
         ${r} .jw-heading{font-size:22px;font-weight:700;margin:0 0 6px;color:#0f172a}
         ${r} .jw-desc{color:#64748b;margin:0 0 16px}
-        ${r} .jw-fields{display:grid;gap:12px}
-        ${r} .jw-inline .jw-fields{grid-template-columns:1fr 1fr}
+        ${r} .jw-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+        ${r} .jw-f{min-width:0}
+        ${r} .jw-inline .jw-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+        @media(max-width:460px){${r} .jw-inline .jw-fields{grid-template-columns:1fr}}
         ${r} .jw-f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500;color:#334155}
         ${r} .jw-f input,${r} .jw-f textarea{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit;width:100%}
         ${r} .jw-f textarea{min-height:96px}
         ${r} .jw-f input:focus,${r} .jw-f textarea:focus{outline:2px solid ${accent}55;border-color:${accent}}
         ${r} .jw-submit{margin-top:16px;background:${accent};color:#fff;border:0;border-radius:8px;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer}
+        ${r} .jw-error{margin-top:12px;color:#991b1b;background:#fff1f2;padding:10px;border-radius:8px}
         ${r} .jw-success{margin-top:14px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:8px;padding:12px}`;
       return { mode: "block", html, css };
     }
@@ -262,10 +285,11 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
     case "whatsapp": {
       const phone = String(config.phone ?? "").replace(/[^0-9]/g, "");
       const btnColor = col(config.buttonColor, "#25D366");
-      const pos = String(config.position ?? "bottom-right");
+      const pos = pick(config.position, CORNER, "bottom-right");
       const msg = encodeURIComponent(String(config.prefilledMessage ?? ""));
       const link = phone ? `https://wa.me/${phone}?text=${msg}` : "#";
-      const html = `<div class="jw jw-wa jw-${pos}" data-delay="${num(config.delaySeconds, 0)}">
+      const mobile = bool(config.showOnMobile, true);
+      const html = `<div class="jw jw-wa jw-${pos}" data-mobile="${mobile ? 1 : 0}" data-delay="${opts.preview ? 0 : num(config.delaySeconds, 0)}">
         <div class="jw-wapanel" hidden>
           <div class="jw-wahead">
             ${config.avatar ? `<img src="${safeUrl(config.avatar)}" alt=""/>` : `<span class="jw-waav">${esc(String(config.agentName ?? "S").charAt(0))}</span>`}
@@ -273,7 +297,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
             <button class="jw-waclose" type="button" aria-label="Close">×</button>
           </div>
           <div class="jw-wabody"><p class="jw-wabubble">${esc(config.greeting)}</p></div>
-          <a class="jw-wago" href="${link}" target="_blank" rel="noopener">Start chat</a>
+          <a class="jw-wago" ${linkAttrs(link)}>${phone ? "Start chat" : "Set a WhatsApp number"}</a>
         </div>
         <button class="jw-wabtn" type="button">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.4 0-1 .1-3.2-.9-2.7-1.2-4.4-4-4.5-4.2-.1-.2-1-1.4-1-2.6s.6-1.8.9-2.1c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.2.2-.3.4-.1.7.2.3.9 1.4 1.9 2.3 1.3 1.1 2 1.2 2.3 1.1.2-.1.4-.4.6-.7.2-.3.4-.2.6-.1l1.8.9c.2.1.4.2.5.3.1.3.1.7-.1 1.3Z"/></svg>
@@ -284,29 +308,28 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const css = `
         ${r} .jw-wa{position:fixed;bottom:20px;${side};z-index:2147483000;font-family:inherit}
         ${r} .jw-wabtn{display:flex;align-items:center;gap:8px;background:${btnColor};color:#fff;border:0;border-radius:999px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.2)}
-        ${r} .jw-wapanel{position:absolute;bottom:70px;${side.split(":")[0]}:0;width:300px;background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden}
+        ${r} .jw-wapanel{position:absolute;bottom:70px;${side.split(":")[0]}:0;width:min(300px,calc(100vw - 44px));background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden}
         ${r} .jw-wahead{display:flex;align-items:center;gap:10px;background:#075E54;color:#fff;padding:12px 14px}
         ${r} .jw-wahead img,${r} .jw-waav{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#128C7E;display:flex;align-items:center;justify-content:center;font-weight:700}
         ${r} .jw-wahead b{display:block;font-size:14px}${r} .jw-wahead em{font-style:normal;font-size:12px;opacity:.85}
         ${r} .jw-waclose{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1}
         ${r} .jw-wabody{padding:16px;background:#ECE5DD;min-height:70px}
         ${r} .jw-wabubble{background:#fff;border-radius:10px;padding:10px 12px;margin:0;font-size:14px;color:#111;box-shadow:0 1px 1px rgba(0,0,0,.1)}
-        ${r} .jw-wago{display:block;text-align:center;background:${btnColor};color:#fff;padding:12px;font-weight:600;text-decoration:none}`;
+        ${r} .jw-wago{display:block;text-align:center;background:${btnColor};color:#fff;padding:12px;font-weight:600;text-decoration:none}
+        @media(max-width:640px){${r} .jw-wa[data-mobile="0"]{display:none!important}}`;
       return { mode: "overlay", html, css };
     }
 
     // ── Popup / Announcement bar (overlay) ─────────────────────────────────────
     case "popup": {
-      const mode = String(config.mode ?? "bar");
+      const mode = pick(config.mode, ["bar", "modal"] as const, "bar");
       const bg = col(config.backgroundColor, "#111827");
       const fg = col(config.textColor, "#ffffff");
       const ctaColor = col(config.ctaColor, "#f59e0b");
-      const pos = String(config.position ?? "top");
-      const cta = config.ctaLabel
-        ? `<a class="jw-cta" href="${safeUrl(config.ctaUrl)}" target="_blank" rel="noopener">${esc(config.ctaLabel)}</a>`
-        : "";
+      const pos = pick(config.position, ["top", "bottom"] as const, "top");
+      const cta = ctaLink("jw-cta", config.ctaUrl, config.ctaLabel, opts.preview);
       const dismiss = bool(config.dismissible, true) ? `<button class="jw-close" type="button" aria-label="Dismiss">×</button>` : "";
-      const html = `<div class="jw jw-popup jw-${mode} jw-${pos}" data-once="${bool(config.showOnce, true)}" data-delay="${num(config.delaySeconds, 2)}" data-key="${esc(opts.embedKey ?? opts.id)}" hidden>
+      const html = `<div class="jw jw-popup jw-${mode} jw-${pos}" data-once="${bool(config.showOnce, true)}" data-delay="${opts.preview ? 0 : num(config.delaySeconds, 2)}" data-key="${esc(opts.embedKey ?? opts.id)}" hidden>
         ${mode === "modal" ? `<div class="jw-backdrop"></div>` : ""}
         <div class="jw-panel">
           <div class="jw-copy"><b>${esc(config.heading)}</b>${config.message ? `<span>${esc(config.message)}</span>` : ""}</div>
@@ -334,7 +357,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
     case "hours": {
       const days = arr(config.days);
       const accent = col(config.accentColor, "#0d9488");
-      const layout = String(config.layout ?? "table");
+      const layout = pick(config.layout, ["table", "compact"] as const, "table");
       const showStatus = bool(config.showStatus, true);
       const schedule = JSON.stringify(days.map((d) => ({ closed: bool(d.closed, false), from: String(d.from ?? ""), to: String(d.to ?? "") })));
       const rows = days
@@ -368,7 +391,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const items = arr(config.items);
       const cols = Math.max(1, Math.min(4, num(config.columns, 4)));
       const accent = col(config.accentColor, "#0d9488");
-      const align = String(config.align ?? "center");
+      const align = pick(config.align, ALIGN2, "center");
       const cells = items
         .map((it) => {
           const val = num(it.value, 0);
@@ -405,16 +428,19 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const gray = bool(config.grayscale, true);
       const ticker = String(config.layout ?? "grid") === "ticker";
       const speed = Math.max(5, Math.min(120, num(config.speed, 30)));
-      const cell = (l: Cfg) => `<a class="jw-logo" href="${safeUrl(l.link)}" target="_blank" rel="noopener" title="${esc(l.alt)}">${l.image ? `<img src="${safeUrl(l.image)}" alt="${esc(l.alt)}"/>` : `<span class="jw-logoph">${esc(l.alt || "Logo")}</span>`}</a>`;
-      const cells = logos.map(cell).join("");
+      // The ticker repeats the strip; repeated copies are hidden from assistive tech and tab order.
+      const cell = (l: Cfg, dup = false) => `<a class="jw-logo" ${linkAttrs(l.link)} title="${esc(l.alt)}"${dup ? ' aria-hidden="true" tabindex="-1"' : ""}>${l.image ? `<img src="${safeUrl(l.image)}" alt="${dup ? "" : esc(l.alt)}"/>` : `<span class="jw-logoph">${esc(l.alt || "Logo")}</span>`}</a>`;
+      const cells = logos.map((l) => cell(l)).join("");
+      const dupCells = logos.map((l) => cell(l, true)).join("");
       const head = config.heading ? `<h3 class="jw-heading">${esc(config.heading)}</h3>` : "";
       const html = ticker
-        ? `<div class="jw jw-logos jw-tickerw${gray ? " jw-gray" : ""}">${head}<div class="jw-tickview"><div class="jw-track">${cells}${cells}</div></div>${brand}</div>`
+        ? `<div class="jw jw-logos jw-tickerw${gray ? " jw-gray" : ""}" data-speed="${speed}">${head}<div class="jw-tickview"><div class="jw-track">${cells}${dupCells}</div></div>${brand}</div>`
         : `<div class="jw jw-logos${gray ? " jw-gray" : ""}">${head}<div class="jw-loggrid">${cells}</div>${brand}</div>`;
       const css = `
         ${r} .jw-logos{font-family:inherit}
         ${r} .jw-heading{font-size:16px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;text-align:center;margin:0 0 20px}
-        ${r} .jw-loggrid{display:grid;grid-template-columns:repeat(${cols},1fr);gap:24px;align-items:center}
+        ${r} .jw-loggrid{display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:24px;align-items:center}
+        @media(max-width:520px){${r} .jw-loggrid{grid-template-columns:repeat(${Math.min(2,cols)},minmax(0,1fr));gap:12px}}
         ${r} .jw-logo{display:flex;align-items:center;justify-content:center;height:56px}
         ${r} .jw-logo img{max-height:44px;max-width:100%;object-fit:contain}
         ${r} .jw-logoph{font-weight:800;font-size:18px;color:#94a3b8;letter-spacing:.02em}
@@ -528,7 +554,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const rounded = bool(config.rounded, true);
       const lb = bool(config.lightbox, true);
       const caps = bool(config.showCaptions, false);
-      const data = JSON.stringify(images.map((g) => ({ src: safeUrl(g.src), cap: String(g.caption ?? "") })));
+      const data = JSON.stringify(images.map((g) => ({ src: normalizedUrl(g.src), cap: String(g.caption ?? "") })));
       const cells = images
         .map((g, i) => `<button class="jw-gcell" type="button" data-i="${i}"${lb ? "" : " disabled"}>
           ${g.src ? `<img src="${safeUrl(g.src)}" alt="${esc(g.alt || g.caption)}" loading="lazy"/>` : `<span class="jw-gph">◎</span>`}
@@ -546,7 +572,9 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
         ${r} .jw-heading{font-size:22px;font-weight:700;margin:0 0 16px;color:#0f172a}
         ${r} .jw-grid .jw-ggrid{display:grid;grid-template-columns:repeat(${cols},1fr);gap:${gap}px}
         ${r} .jw-masonry .jw-ggrid{columns:${cols};column-gap:${gap}px}
-        ${r} .jw-masonry .jw-gcell{break-inside:avoid;margin-bottom:${gap}px;width:100%}
+        ${r} .jw-masonry .jw-gcell{break-inside:avoid;margin-bottom:${gap}px;width:100%;min-height:80px}
+        ${r} .jw-masonry .jw-gcell img{height:auto;aspect-ratio:auto 4/3}
+        ${r} .jw-masonry .jw-gcell:not(:has(img)){aspect-ratio:4/3}
         ${r} .jw-gcell{position:relative;padding:0;border:0;background:#f1f5f9;cursor:pointer;overflow:hidden;border-radius:${rounded ? "12px" : "2px"};display:block}
         ${r} .jw-grid .jw-gcell{aspect-ratio:1}
         ${r} .jw-gcell img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
@@ -569,15 +597,15 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
 
     // ── Custom Button ──────────────────────────────────────────────────────────
     case "button": {
-      const action = String(config.action ?? "url");
+      const action = pick(config.action, ["url", "tel", "email", "scroll", "copy"] as const, "url");
       const target = String(config.target ?? "");
       const bg = col(config.bgColor, "#0d9488");
       const tc = col(config.textColor, "#ffffff");
-      const size = String(config.size ?? "md");
+      const size = pick(config.size, ["sm", "md", "lg"] as const, "md");
       const radius = Math.max(0, Math.min(40, num(config.radius, 10)));
       const outline = String(config.variant ?? "solid") === "outline";
       const full = bool(config.fullWidth, false);
-      const align = String(config.align ?? "left");
+      const align = pick(config.align, ALIGN3, "left");
       const newTab = bool(config.newTab, true);
       let tag = "button";
       let attrs = "";
@@ -612,7 +640,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const size = Math.max(36, Math.min(72, num(config.size, 48)));
       const bg = col(config.bgColor, "#0d9488");
       const ic = col(config.iconColor, "#ffffff");
-      const pos = String(config.position ?? "bottom-right");
+      const pos = pick(config.position, CORNER, "bottom-right");
       const rounded = String(config.shape ?? "circle") === "rounded";
       const progress = bool(config.showProgress, true);
       const rad = size / 2 - 3;
@@ -620,7 +648,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const ring = progress
         ? `<svg class="jw-bttring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${rad}" fill="none" stroke="${ic}33" stroke-width="3"/><circle class="jw-bttfg" cx="${size / 2}" cy="${size / 2}" r="${rad}" fill="none" stroke="${ic}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${circ.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`
         : "";
-      const html = `<div class="jw jw-btt jw-${pos}" data-threshold="${num(config.threshold, 300)}" data-progress="${progress}" data-circ="${circ.toFixed(1)}" hidden>
+      const html = `<div class="jw jw-btt jw-${pos}" data-threshold="${opts.preview ? 0 : num(config.threshold, 300)}" data-progress="${progress}" data-circ="${circ.toFixed(1)}" hidden>
         <button class="jw-bttbtn" type="button" aria-label="Back to top">
           ${ring}<span class="jw-btticon">↑</span>${config.label ? `<span class="jw-bttlabel">${esc(config.label)}</span>` : ""}
         </button>
@@ -640,7 +668,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
     // ── Before / After ─────────────────────────────────────────────────────────
     case "beforeafter": {
       const vert = String(config.orientation ?? "horizontal") === "vertical";
-      const aspect = String(config.aspect ?? "16/9");
+      const aspect = pick(config.aspect, ["16/9", "4/3", "1/1"] as const, "16/9");
       const start = Math.max(0, Math.min(100, num(config.startPos, 50)));
       const handle = col(config.handleColor, "#0d9488");
       const imgOrPh = (src: unknown, label: string) => src ? `<img src="${safeUrl(src)}" alt=""/>` : `<span class="jw-baph">${label}</span>`;
@@ -683,7 +711,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const sl = slides.map((s) => `<div class="jw-slide">
         ${s.image ? `<img src="${safeUrl(s.image)}" alt="${esc(s.title)}"/>` : `<span class="jw-slph"></span>`}
         ${overlay ? `<span class="jw-slov"></span>` : ""}
-        ${(s.title || s.text || s.ctaLabel) ? `<div class="jw-slcap"><b>${esc(s.title)}</b>${s.text ? `<span>${esc(s.text)}</span>` : ""}${s.ctaLabel ? `<a class="jw-slcta" href="${safeUrl(s.ctaUrl)}" target="_blank" rel="noopener">${esc(s.ctaLabel)}</a>` : ""}</div>` : ""}
+        ${(s.title || s.text || s.ctaLabel) ? `<div class="jw-slcap"><b>${esc(s.title)}</b>${s.text ? `<span>${esc(s.text)}</span>` : ""}${ctaLink("jw-slcta", s.ctaUrl, s.ctaLabel, opts.preview)}</div>` : ""}
       </div>`).join("");
       const dotsHtml = dots ? `<div class="jw-sldots">${slides.map((_, i) => `<button class="jw-sldot${i === 0 ? " jw-active" : ""}" data-i="${i}" type="button" aria-label="Slide ${i + 1}"></button>`).join("")}</div>` : "";
       const html = `<div class="jw jw-slider" data-autoplay="${bool(config.autoplay, true)}" data-interval="${num(config.interval, 5)}">
@@ -724,7 +752,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const filterHtml = filters && cats.length
         ? `<div class="jw-pfilters"><button class="jw-pfilter jw-active" data-cat="*" type="button">All</button>${cats.map((c) => `<button class="jw-pfilter" data-cat="${esc(c)}" type="button">${esc(c)}</button>`).join("")}</div>`
         : "";
-      const data = JSON.stringify(projects.map((p) => ({ image: safeUrl(p.image), title: String(p.title ?? ""), category: String(p.category ?? ""), description: String(p.description ?? ""), link: p.link ? safeUrl(p.link) : "" })));
+      const data = JSON.stringify(projects.map((p) => ({ image: normalizedUrl(p.image), title: String(p.title ?? ""), category: String(p.category ?? ""), description: String(p.description ?? ""), link: p.link ? normalizedUrl(p.link) : "" })));
       const cells = projects.map((p, i) => `<button class="jw-pcell" type="button" data-i="${i}" data-cat="${esc(p.category)}">
         ${p.image ? `<img src="${safeUrl(p.image)}" alt="${esc(p.title)}" loading="lazy"/>` : `<span class="jw-pph">◧</span>`}
         <span class="jw-pover"><b>${esc(p.title)}</b>${p.category ? `<em>${esc(p.category)}</em>` : ""}</span>
@@ -796,7 +824,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
 
     // ── Age Verification (overlay) ─────────────────────────────────────────────
     case "agegate": {
-      const mode = String(config.mode ?? "yesno");
+      const mode = pick(config.mode, ["yesno", "birthyear"] as const, "yesno");
       const bg = col(config.bgColor, "#0b1220");
       const accent = col(config.accentColor, "#0d9488");
       const html = `<div class="jw jw-agegate" data-mode="${mode}" data-min="${num(config.minAge, 18)}" data-remember="${num(config.rememberDays, 30)}" data-reject="${config.rejectUrl ? safeUrl(config.rejectUrl) : ""}" data-rejectmsg="${esc(config.rejectMessage)}" data-key="${esc(opts.embedKey ?? opts.id)}" hidden>
@@ -827,7 +855,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
 
     // ── Cookie Consent (overlay) ───────────────────────────────────────────────
     case "cookie": {
-      const style = String(config.style ?? "banner");
+      const style = pick(config.style, ["banner", "floating"] as const, "banner");
       const bg = col(config.bgColor, "#0b1220");
       const tc = col(config.textColor, "#e2e8f0");
       const accent = col(config.accentColor, "#0d9488");
@@ -864,7 +892,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const tax = num(config.taxPercent, 0);
       const disc = num(config.discountPercent, 0);
       const showBd = bool(config.showBreakdown, true);
-      const inputs = fields.map((f, i) => {
+      const inputs = fields.map((f) => {
         const type = String(f.type ?? "number");
         const dv = num(f.default, 0), mn = num(f.min, 0), mx = num(f.max, 100), st = num(f.step, 1) || 1, coef = num(f.coefficient, 1);
         const control = type === "slider"
@@ -909,9 +937,18 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const sorted = events.slice().sort((a, b) => String(a.date ?? "").localeCompare(String(b.date ?? "")));
       const gcal = (ev: Cfg) => {
-        const d = String(ev.date ?? "").replace(/-/g, "");
-        if (!d) return "";
-        return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(String(ev.title ?? ""))}&dates=${d}/${d}&location=${encodeURIComponent(String(ev.location ?? ""))}`;
+        const date = String(ev.date ?? "");
+        const start = new Date(date + "T00:00:00Z");
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(start.getTime()) || start.toISOString().slice(0, 10) !== date) return "";
+        const time = String(ev.time ?? "").trim().match(/^(\d{1,2}):(\d{2})\s*(am|pm)?$/i);
+        const timed = time && +time[2] < 60 && (time[3] ? +time[1] >= 1 && +time[1] <= 12 : +time[1] < 24);
+        if (timed) {
+          const hour = time[3] ? +time[1] % 12 + (/pm/i.test(time[3]) ? 12 : 0) : +time[1];
+          start.setUTCHours(hour, +time[2]);
+        }
+        const stamp = (d: Date) => d.toISOString().slice(0, timed ? 19 : 10).replace(/[-:]/g, "");
+        const dates = stamp(start) + "/" + stamp(new Date(start.getTime() + (timed ? 3600000 : 86400000)));
+        return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(String(ev.title ?? ""))}&dates=${dates}&location=${encodeURIComponent(String(ev.location ?? ""))}`;
       };
       const rows = sorted.map((ev) => {
         const parts = String(ev.date ?? "").split("-");
@@ -964,10 +1001,16 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const filterHtml = filters && depts.length
         ? `<div class="jw-jfilters"><button class="jw-jfilter jw-active" data-d="*" type="button">All</button>${depts.map((d) => `<button class="jw-jfilter" data-d="${esc(d)}" type="button">${esc(d)}</button>`).join("")}</div>`
         : "";
-      const data = JSON.stringify(jobs.map((j) => ({ title: String(j.title ?? ""), department: String(j.department ?? ""), location: String(j.location ?? ""), type: String(j.type ?? ""), salary: String(j.salary ?? ""), description: String(j.description ?? ""), applyUrl: j.applyUrl ? safeUrl(j.applyUrl) : "" })));
+      // Apply target: the apply link, else a mailto: to the apply email (subject = role title).
+      const applyHref = (j: Cfg) => {
+        if (j.applyUrl && normalizedUrl(j.applyUrl) !== "#") return normalizedUrl(j.applyUrl);
+        const mail = String(j.applyEmail ?? "").trim();
+        return /^[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+$/.test(mail) ? `mailto:${mail}?subject=${encodeURIComponent("Application: " + String(j.title ?? ""))}` : "";
+      };
+      const data = JSON.stringify(jobs.map((j) => ({ title: String(j.title ?? ""), department: String(j.department ?? ""), location: String(j.location ?? ""), type: String(j.type ?? ""), salary: String(j.salary ?? ""), description: String(j.description ?? ""), applyUrl: applyHref(j) })));
       const cards = jobs.map((j, i) => `<div class="jw-jcard" data-d="${esc(j.department)}">
         <div class="jw-jinfo"><b class="jw-jtitle">${esc(j.title)}</b><div class="jw-jmeta">${j.department ? `<span>${esc(j.department)}</span>` : ""}${j.location ? `<span>${esc(j.location)}</span>` : ""}${j.type ? `<span class="jw-jtype">${esc(j.type)}</span>` : ""}${j.salary ? `<span class="jw-jsal">${esc(j.salary)}</span>` : ""}</div></div>
-        <button class="jw-jview" type="button" data-i="${i}">View &amp; apply →</button>
+        <button class="jw-jview" type="button" data-i="${i}">${applyHref(j) ? "View &amp; apply →" : "View details →"}</button>
       </div>`).join("");
       const html = `<div class="jw jw-jobs" data-jobs="${esc(data)}">
         ${config.heading ? `<h3 class="jw-heading">${esc(config.heading)}</h3>` : ""}
@@ -1006,7 +1049,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
     // ── Accessibility Toolbar (overlay) ────────────────────────────────────────
     case "accessibility": {
       const accent = col(config.accentColor, "#0d9488");
-      const pos = String(config.position ?? "bottom-right");
+      const pos = pick(config.position, CORNER, "bottom-right");
       const opt = (key: string, on: unknown, label: string, icon: string) =>
         bool(on, false) ? `<button class="jw-a11yopt" data-feat="${key}" type="button"><span class="jw-a11yic">${icon}</span>${label}</button>` : "";
       const opts = [
@@ -1047,7 +1090,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const stores = arr(config.stores);
       const accent = col(config.accentColor, "#0d9488");
       const mh = Math.max(240, Math.min(720, num(config.mapHeight, 420)));
-      const side = String(config.mapSide ?? "right");
+      const side = pick(config.mapSide, ["right", "left"] as const, "right");
       const dir = bool(config.showDirections, true);
       const q0 = encodeURIComponent(String((stores[0] && stores[0].address) || "India Gate, New Delhi"));
       const items = stores.map((s, i) => {
@@ -1088,9 +1131,9 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
     // ── Visitor Counter ────────────────────────────────────────────────────────
     case "visitors": {
       const accent = col(config.accentColor, "#0d9488");
-      const layout = String(config.layout ?? "card");
+      const layout = pick(config.layout, ["card", "badge"] as const, "card");
       const offset = num(config.startOffset, 0);
-      const metric = String(config.metric ?? "total");
+      const metric = pick(config.metric, ["total", "today"] as const, "total");
       const html = `<div class="jw jw-visitors jw-vl-${layout}" data-key="${esc(opts.embedKey ?? "")}" data-api="${esc(apiBase)}" data-metric="${esc(metric)}" data-offset="${offset}" data-sep="${bool(config.separator, true)}" data-preview="${opts.preview ? 1 : 0}">
         ${config.heading ? `<h3 class="jw-heading">${esc(config.heading)}</h3>` : ""}
         <div class="jw-vbox">
@@ -1132,7 +1175,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
             <h4 class="jw-plan-name">${esc(p.name)}</h4>
             <div class="jw-price"><span class="jw-amt">${esc(p.price)}</span><span class="jw-per">${esc(p.period)}</span></div>
             <ul class="jw-feats">${feats}</ul>
-            <a class="jw-cta" href="${safeUrl(p.url)}" target="_blank" rel="noopener">${esc(p.cta)}</a>
+            ${ctaLink("jw-cta", p.url, p.cta, opts.preview)}
           </div>`;
         })
         .join("");
@@ -1170,16 +1213,13 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const fg = col(config.textColor, "#ffffff");
       const pos = String(config.position ?? "top") === "bottom" ? "bottom" : "top";
       const dismissible = bool(config.dismissible, true);
-      const link =
-        config.linkUrl && config.linkLabel
-          ? `<a class="jw-abar-link" href="${safeUrl(config.linkUrl)}" target="_blank" rel="noopener">${esc(config.linkLabel)}</a>`
-          : "";
+      const link = ctaLink("jw-abar-link", config.linkUrl, config.linkLabel, opts.preview);
       const html = `<div class="jw jw-abar" data-pos="${pos}" style="background:${bg};color:${fg}">
         <div class="jw-abar-in">
           <span class="jw-abar-text">${esc(config.text)}</span>
           ${link}
         </div>
-        ${dismissible ? `<button class="jw-abar-x" aria-label="Dismiss">&times;</button>` : ""}
+        ${dismissible ? `<button class="jw-abar-x" type="button" aria-label="Dismiss">&times;</button>` : ""}
       </div>`;
       const css = `
         ${r} .jw-abar{font-family:inherit;position:fixed;left:0;right:0;${pos}:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;gap:14px;padding:11px 44px;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
@@ -1195,7 +1235,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const links = arr(config.links);
       const shape = String(config.shape ?? "circle");
       const size = Math.max(28, Math.min(72, num(config.size, 44)));
-      const align = String(config.align ?? "center");
+      const align = pick(config.align, ALIGN3, "center");
       const mono = String(config.colorStyle ?? "brand") === "mono";
       const monoColor = col(config.monoColor, "#0f172a");
       const NET: Record<string, { c: string; p: string }> = {
@@ -1215,7 +1255,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
           const net = String(l.network ?? "").toLowerCase();
           const def = NET[net] || NET.email;
           const color = mono ? monoColor : def.c;
-          return `<a class="jw-si" href="${safeUrl(l.url)}" target="_blank" rel="noopener" aria-label="${esc(net)}" style="background:${color}"><svg viewBox="0 0 24 24" fill="#fff" width="55%" height="55%"><path d="${def.p}"/></svg></a>`;
+          return `<a class="jw-si" ${linkAttrs(l.url)} aria-label="${esc(net)}" style="background:${color}"><svg viewBox="0 0 24 24" fill="#fff" width="55%" height="55%"><path d="${def.p}"/></svg></a>`;
         })
         .join("");
       const html = `<div class="jw jw-socialicons" style="text-align:${align}">
@@ -1239,7 +1279,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
     case "features": {
       const items = arr(config.items);
       const cols = Math.max(1, Math.min(4, num(config.columns, 3)));
-      const align = String(config.align ?? "center");
+      const align = pick(config.align, ALIGN2, "center");
       const accent = col(config.accentColor, "#ccfbf1");
       const cards = items
         .map(
@@ -1272,13 +1312,14 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
     // ── Tabs ───────────────────────────────────────────────────────────────────
     case "tabs": {
       const items = arr(config.items);
-      const align = String(config.align ?? "left");
+      const align = pick(config.align, ALIGN2, "left");
       const accent = col(config.accentColor, "#0d9488");
       const rounded = bool(config.rounded, true);
-      const btns = items.map((it, i) => `<button class="jw-tab${i === 0 ? " jw-on" : ""}" data-i="${i}">${esc(it.title)}</button>`).join("");
-      const panes = items.map((it, i) => `<div class="jw-pane${i === 0 ? " jw-on" : ""}" data-i="${i}">${esc(it.body)}</div>`).join("");
+      // WAI-ARIA tabs pattern; the runtime wires ids (aria-controls/labelledby) + arrow keys.
+      const btns = items.map((it, i) => `<button class="jw-tab${i === 0 ? " jw-on" : ""}" type="button" role="tab" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-i="${i}">${esc(it.title)}</button>`).join("");
+      const panes = items.map((it, i) => `<div class="jw-pane${i === 0 ? " jw-on" : ""}" role="tabpanel" tabindex="0" data-i="${i}">${esc(it.body)}</div>`).join("");
       const html = `<div class="jw jw-tabs">
-        <div class="jw-tabbar" style="justify-content:${align === "center" ? "center" : "flex-start"}">${btns}</div>
+        <div class="jw-tabbar" role="tablist" style="justify-content:${align === "center" ? "center" : "flex-start"}">${btns}</div>
         <div class="jw-panes">${panes}</div>
         ${brand}
       </div>`;
@@ -1288,6 +1329,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
         ${r} .jw-tab{background:transparent;border:0;border-bottom:2px solid transparent;margin-bottom:-2px;padding:10px 16px;font-size:15px;font-weight:600;color:#64748b;cursor:pointer;border-radius:${rounded ? "8px 8px 0 0" : "0"}}
         ${r} .jw-tab:hover{color:#0f172a}
         ${r} .jw-tab.jw-on{color:${accent};border-bottom-color:${accent}}
+        ${r} .jw-tab:focus-visible,${r} .jw-pane:focus-visible{outline:2px solid ${accent};outline-offset:2px}
         ${r} .jw-pane{display:none;color:#475569;font-size:15px;line-height:1.6;white-space:pre-line}
         ${r} .jw-pane.jw-on{display:block}
         ${r} .jw-brand{text-align:center;margin-top:14px;font-size:12px}
@@ -1304,8 +1346,8 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       let thumb = String(config.thumbnail ?? "");
       if (ytm) { embed = `https://www.youtube.com/embed/${ytm[1]}`; if (!thumb) thumb = `https://img.youtube.com/vi/${ytm[1]}/hqdefault.jpg`; }
       else if (vim) { embed = `https://player.vimeo.com/video/${vim[1]}`; }
-      const mode = String(config.mode ?? "popup");
-      const ratio = String(config.ratio ?? "16:9");
+      const mode = pick(config.mode, ["popup", "inline"] as const, "popup");
+      const ratio = pick(config.ratio, ["16:9", "4:3", "1:1"] as const, "16:9");
       const pad = ratio === "1:1" ? "100%" : ratio === "4:3" ? "75%" : "56.25%";
       const accent = col(config.accentColor, "#0d9488");
       const rad = bool(config.rounded, true) ? "16px" : "4px";
@@ -1320,8 +1362,8 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       } else {
         html = `<div class="jw jw-video">
           ${title}
-          <button class="jw-vthumb" data-embed="${esc(embed)}"${thumb ? ` style="background-image:url('${safeUrl(thumb)}')"` : ""}><span class="jw-vplay" aria-label="Play video"></span></button>
-          <div class="jw-vmodal" hidden><div class="jw-vmodal-bd"><button class="jw-vclose" aria-label="Close">&times;</button><div class="jw-vframe"><iframe title="${esc(config.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div></div></div>
+          <button class="jw-vthumb" type="button" aria-label="Play video${config.title ? ": " + esc(config.title) : ""}" data-embed="${esc(embed)}"${thumb ? ` style="background-image:url('${cssUrl(thumb)}')"` : ""}><span class="jw-vplay" aria-hidden="true"></span></button>
+          <div class="jw-vmodal" hidden><div class="jw-vmodal-bd"><button class="jw-vclose" type="button" aria-label="Close">&times;</button><div class="jw-vframe"><iframe title="${esc(config.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div></div></div>
           ${brand}
         </div>`;
       }
@@ -1362,9 +1404,9 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
         ${r} .jw-coupon{font-family:inherit;text-align:center;padding:28px;border-radius:${rad};border:1px solid}
         ${r} .jw-cp-h{font-size:22px;font-weight:700;margin:0 0 6px;color:#0f172a}
         ${r} .jw-cp-d{margin:0 0 18px;color:#475569;font-size:14px}
-        ${r} .jw-cp-box{display:inline-flex;align-items:stretch;border:2px dashed ${accent};border-radius:12px;overflow:hidden;background:#fff}
+        ${r} .jw-cp-box{display:inline-flex;max-width:100%;flex-wrap:wrap;justify-content:center;align-items:stretch;border:2px dashed ${accent};border-radius:12px;overflow:hidden;background:#fff}
         ${r} .jw-cp-code{display:flex;align-items:center;padding:12px 20px;font-size:20px;font-weight:800;letter-spacing:2px;color:#0f172a}
-        ${r} .jw-cp-btn{border:0;background:${accent};color:#fff;padding:0 22px;font-weight:700;cursor:pointer;font-size:14px;transition:opacity .2s}
+        ${r} .jw-cp-btn{min-height:44px;flex:1;border:0;background:${accent};color:#fff;padding:0 22px;font-weight:700;cursor:pointer;font-size:14px;transition:opacity .2s}
         ${r} .jw-cp-btn:hover{opacity:.9}
         ${r} .jw-brand{margin-top:16px;font-size:12px}
         ${r} .jw-brand a{color:#94a3b8;text-decoration:none}`;
@@ -1407,10 +1449,11 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
     case "progressbar": {
       const pos = String(config.position ?? "top") === "bottom" ? "bottom" : "top";
       const barColor = col(config.color, "#0d9488");
-      const track = bool(config.showTrack, false) ? col(config.trackColor, "#e5e7eb") : "transparent";
+      // The editor preview is not scrollable, so it shows a sample 40% fill on a visible track.
+      const track = bool(config.showTrack, false) || opts.preview ? col(config.trackColor, "#e5e7eb") : "transparent";
       const h = Math.max(2, Math.min(16, num(config.height, 5)));
-      const html = `<div class="jw jw-progress" style="background:${track};height:${h}px;${pos}:0">
-        <div class="jw-progress-fill" style="background:${barColor}"></div>
+      const html = `<div class="jw jw-progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" style="background:${track};height:${h}px;${pos}:0">
+        <div class="jw-progress-fill" style="background:${barColor}${opts.preview ? ";width:40%" : ""}"></div>
       </div>`;
       const css = `
         ${r} .jw-progress{position:fixed;left:0;right:0;z-index:2147482000}
@@ -1427,8 +1470,11 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const fg = col(config.textColor, "#ffffff");
       const fs = Math.max(11, Math.min(28, num(config.fontSize, 15)));
       const pause = bool(config.pauseOnHover, true);
+      // Two equal halves + translateX(-50%) loop; the runtime adds more copies until one half is at
+      // least as wide as the container, so wide screens never show an empty gap.
       const one = items.map((it) => `<span class="jw-mq-item">${esc(it.text)}</span>`).join("");
-      const html = `<div class="jw jw-marquee" style="background:${bg};color:${fg};font-size:${fs}px"><div class="jw-mq-track">${one}${one}</div></div>`;
+      const dup = items.map((it) => `<span class="jw-mq-item" aria-hidden="true">${esc(it.text)}</span>`).join("");
+      const html = `<div class="jw jw-marquee" data-speed="${speed}" style="background:${bg};color:${fg};font-size:${fs}px"><div class="jw-mq-track">${one}${dup}</div></div>`;
       const css = `
         ${r} .jw-marquee{font-family:inherit;overflow:hidden;white-space:nowrap;padding:11px 0}
         ${r} .jw-mq-track{display:inline-flex;align-items:center;animation:jw-mq ${speed}s linear infinite;animation-direction:${dir}}
@@ -1497,13 +1543,15 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
     case "typewriter": {
       const prefix = esc(config.prefix);
       const phrases = arr(config.phrases).map((p) => String(p.text ?? "")).filter(Boolean);
-      const align = String(config.align ?? "center");
+      const align = pick(config.align, ALIGN2, "center");
       const fs = Math.max(16, Math.min(72, num(config.fontSize, 34)));
       const textColor = col(config.textColor, "#0f172a");
       const accent = col(config.accentColor, "#0d9488");
-      const data = phrases.map((p) => esc(p)).join("|");
+      // data-phrases is a JSON array (phrases may contain "|"); data-words is the legacy
+      // "|"-joined form kept for loaders still running an older cached runtime.
+      const legacy = phrases.map((p) => esc(p)).join("|");
       const html = `<div class="jw jw-tw" style="text-align:${align}">
-        <h2 class="jw-tw-h" style="font-size:${fs}px;color:${textColor}">${prefix}<span class="jw-tw-dyn" data-words="${data}" style="color:${accent}">${esc(phrases[0] ?? "")}</span><span class="jw-tw-cursor" style="background:${accent}"></span></h2>
+        <h2 class="jw-tw-h" style="font-size:${fs}px;color:${textColor}">${prefix}<span class="jw-tw-dyn" data-phrases="${esc(JSON.stringify(phrases))}" data-words="${legacy}" style="color:${accent}">${esc(phrases[0] ?? "")}</span><span class="jw-tw-cursor" style="background:${accent}" aria-hidden="true"></span></h2>
         ${brand}
       </div>`;
       const css = `
@@ -1521,12 +1569,12 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
     case "flipcard": {
       const items = arr(config.items);
       const cols = Math.max(1, Math.min(4, num(config.columns, 3)));
-      const trigger = String(config.trigger ?? "hover");
+      const trigger = pick(config.trigger, ["hover", "click"] as const, "hover");
       const frontBg = col(config.frontColor, "#0d9488");
       const backBg = col(config.backColor, "#0f172a");
       const cards = items
         .map(
-          (it) => `<div class="jw-fc" tabindex="0">
+          (it) => `<div class="jw-fc" tabindex="0"${trigger === "click" ? ' role="button" aria-pressed="false"' : ""}>
           <div class="jw-fc-inner">
             <div class="jw-fc-face jw-fc-front" style="background:${frontBg}"><span class="jw-fc-ic">${esc(it.icon)}</span><h4>${esc(it.front)}</h4></div>
             <div class="jw-fc-face jw-fc-back" style="background:${backBg}"><p>${esc(it.back)}</p></div>
@@ -1561,15 +1609,15 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const bg = col(config.bgColor, "#0d9488");
       const fg = col(config.textColor, "#ffffff");
       const btnC = col(config.buttonColor, "#ffffff");
-      const align = String(config.align ?? "center");
+      const align = pick(config.align, ALIGN2, "center");
       const rounded = bool(config.rounded, true);
       const bgImg = String(config.bgImage ?? "");
-      const style = bgImg ? `background:linear-gradient(${bg}cc,${bg}cc),url('${safeUrl(bgImg)}') center/cover` : `background:${bg}`;
+      const style = bgImg ? `background:linear-gradient(${bg}cc,${bg}cc),url('${cssUrl(bgImg)}') center/cover` : `background:${bg}`;
       const html = `<div class="jw jw-banner" style="${style};color:${fg};text-align:${align};border-radius:${rounded ? "20px" : "0"}">
         <div class="jw-banner-in">
           <h2 class="jw-banner-h">${esc(config.heading)}</h2>
           ${config.subtext ? `<p class="jw-banner-s">${esc(config.subtext)}</p>` : ""}
-          ${config.ctaLabel ? `<a class="jw-banner-cta" href="${safeUrl(config.ctaUrl)}" target="_blank" rel="noopener" style="background:${btnC};color:${bg}">${esc(config.ctaLabel)}</a>` : ""}
+          ${ctaLink("jw-banner-cta", config.ctaUrl, config.ctaLabel, opts.preview, ` style="background:${btnC};color:${bg}"`)}
         </div>
       </div>`;
       const css = `
@@ -1635,7 +1683,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const nets = arr(config.networks);
       const shape = String(config.shape ?? "circle");
       const size = Math.max(28, Math.min(64, num(config.size, 44)));
-      const align = String(config.align ?? "left");
+      const align = pick(config.align, ALIGN2, "left");
       const mono = String(config.colorStyle ?? "brand") === "mono";
       const monoColor = col(config.monoColor, "#0f172a");
       const shareUrl = String(config.shareUrl ?? "");
@@ -1750,7 +1798,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
       const rating = Math.max(0, Math.min(5, num(config.rating, 4.8)));
       const count = num(config.count, 0);
       const starColor = col(config.starColor, "#f59e0b");
-      const layout = String(config.layout ?? "card");
+      const layout = pick(config.layout, ["card", "inline"] as const, "card");
       const pct = (rating / 5) * 100;
       const showCount = bool(config.showCount, true);
       const starEls = `<span class="jw-rt-stars"><span class="jw-rt-bg">★★★★★</span><span class="jw-rt-fg" style="width:${pct}%;color:${starColor}">★★★★★</span></span>`;
@@ -1825,98 +1873,8 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
     }
 
     // ── AI Assistant (Chatbot) ───────────────────────────────────────────────────
-    case "chatbot": {
-      const primary = col(config.primaryColor, "#0d9488");
-      const pos = String(config.position ?? "bottom-right") === "bottom-left" ? "left" : "right";
-      const ai = bool(config.aiEnabled, true);
-      const endpoint = opts.embedKey ? `${apiBase}/api/embed/chat/${opts.embedKey}` : "";
-      const avatar = String(config.avatar ?? "");
-      const icon = String(config.launcherIcon ?? "💬");
-      const name = esc(config.botName || "Assistant");
-      const faqArr = arr(config.knowledge)
-        .map((k) => ({ q: String(k.question ?? ""), a: String(k.answer ?? "") }))
-        .filter((k) => k.q && k.a);
-      const faqJson = esc(JSON.stringify(faqArr));
-      const sugs = arr(config.suggestions).map((s) => `<button type="button" class="jw-cbot-sug">${esc(s.text)}</button>`).join("");
-      const av = avatar
-        ? `<img class="jw-cbot-av" src="${safeUrl(avatar)}" alt=""/>`
-        : `<span class="jw-cbot-av jw-cbot-av-ic">${esc(icon)}</span>`;
-      const html = `<div class="jw jw-cbot" data-pos="${pos}" data-ai="${ai ? "1" : "0"}" data-preview="${opts.preview ? 1 : 0}" data-open="${bool(config.openByDefault, false) ? 1 : 0}" data-endpoint="${esc(endpoint)}" data-fallback="${esc(config.fallbackMessage)}" data-faq="${faqJson}">
-        <button class="jw-cbot-launch" aria-label="Open chat" style="background:${primary}">
-          <span class="jw-cbot-launch-ic">${esc(icon)}</span>
-          ${config.launcherLabel ? `<span class="jw-cbot-launch-lbl">${esc(config.launcherLabel)}</span>` : ""}
-          <span class="jw-cbot-badge">1</span>
-        </button>
-        <div class="jw-cbot-panel" hidden>
-          <div class="jw-cbot-head" style="background:${primary}">
-            ${av}
-            <div class="jw-cbot-hid"><b>${name}</b><em><i class="jw-cbot-status"></i>${ai ? "AI Assistant · online" : "We're here to help"}</em></div>
-            <button class="jw-cbot-close" aria-label="Close chat">&times;</button>
-          </div>
-          <div class="jw-cbot-msgs"><div class="jw-cbot-msg jw-cbot-bot">${esc(config.welcomeMessage)}</div></div>
-          ${sugs ? `<div class="jw-cbot-sugs">${sugs}</div>` : ""}
-          <form class="jw-cbot-input">
-            <input type="text" placeholder="${esc(config.inputPlaceholder || "Type your message…")}" autocomplete="off"/>
-            <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 20.5v-6l8-2.5-8-2.5v-6l19 8.5z"/></svg></button>
-          </form>
-          ${brand}
-        </div>
-      </div>`;
-      const side = pos === "left" ? "left:20px" : "right:20px";
-      const origin = pos === "left" ? "bottom left" : "bottom right";
-      const css = `
-        ${r} .jw-cbot{font-family:inherit}
-        ${r} .jw-cbot-launch{position:fixed;bottom:20px;${side};z-index:2147482000;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;color:#fff;padding:0 20px 0 0;height:60px;cursor:pointer;box-shadow:0 14px 34px -8px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.2);background-image:linear-gradient(135deg,rgba(255,255,255,.16),rgba(0,0,0,.12));transition:transform .25s cubic-bezier(.34,1.5,.5,1),opacity .25s,box-shadow .25s;animation:jw-cbot-pop .6s cubic-bezier(.34,1.56,.5,1) backwards}
-        ${r} .jw-cbot-launch:before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;animation:jw-cbot-ring 2.8s ease-out infinite}
-        ${r} .jw-cbot-launch:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 20px 42px -8px rgba(0,0,0,.55)}
-        ${r} .jw-cbot-launch:active{transform:translateY(-1px) scale(.98)}
-        ${r} .jw-cbot-launch-ic{display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;font-size:27px;animation:jw-cbot-bob 3.2s ease-in-out infinite}
-        ${r} .jw-cbot-launch-lbl{font-weight:600;font-size:15px;white-space:nowrap;padding-left:2px}
-        ${r} .jw-cbot-badge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.3);animation:jw-cbot-badgein .5s .7s backwards;transition:opacity .2s,transform .2s}
-        ${r} .jw-cbot.jw-cbot-open .jw-cbot-launch{opacity:0;transform:scale(.4) translateY(14px);pointer-events:none}
-        ${r} .jw-cbot.jw-cbot-open .jw-cbot-badge{opacity:0;transform:scale(0)}
-        ${r} .jw-cbot-panel{position:fixed;bottom:20px;${side};z-index:2147482001;width:376px;max-width:calc(100vw - 32px);height:560px;max-height:calc(100vh - 40px);background:#fff;border-radius:20px;box-shadow:0 30px 70px -15px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.15);display:flex;flex-direction:column;overflow:hidden;transform-origin:${origin};opacity:0;transform:translateY(20px) scale(.92);transition:opacity .25s ease,transform .32s cubic-bezier(.34,1.4,.4,1);pointer-events:none}
-        ${r} .jw-cbot-panel[hidden]{display:none}
-        ${r} .jw-cbot.jw-cbot-open .jw-cbot-panel{opacity:1;transform:none;pointer-events:auto}
-        ${r} .jw-cbot-head{display:flex;align-items:center;gap:11px;padding:15px 16px;color:#fff;background-image:linear-gradient(135deg,rgba(255,255,255,.15),rgba(0,0,0,.12))}
-        ${r} .jw-cbot-av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-        ${r} .jw-cbot-av-ic{display:flex;align-items:center;justify-content:center;font-size:21px;background:rgba(255,255,255,.22)}
-        ${r} .jw-cbot-hid{flex:1;min-width:0;line-height:1.3}
-        ${r} .jw-cbot-hid b{display:block;font-size:15px;font-weight:700}
-        ${r} .jw-cbot-hid em{font-style:normal;font-size:12px;opacity:.9;display:flex;align-items:center}
-        ${r} .jw-cbot-status{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;margin-right:6px;flex:none;animation:jw-cbot-live 2s infinite}
-        ${r} .jw-cbot-close{background:transparent;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;opacity:.85;width:30px;height:30px;border-radius:9px;transition:opacity .15s,transform .2s,background .15s}
-        ${r} .jw-cbot-close:hover{opacity:1;background:rgba(255,255,255,.18);transform:rotate(90deg)}
-        ${r} .jw-cbot-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(#f8fafc,#eef2f7);scroll-behavior:smooth}
-        ${r} .jw-cbot-msgs::-webkit-scrollbar{width:6px}
-        ${r} .jw-cbot-msgs::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
-        ${r} .jw-cbot-msg{max-width:84%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;animation:jw-cbot-msgin .34s cubic-bezier(.2,.8,.2,1) backwards}
-        ${r} .jw-cbot-bot{align-self:flex-start;background:#fff;border:1px solid #e8edf2;color:#334155;border-bottom-left-radius:5px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-        ${r} .jw-cbot-user{align-self:flex-end;background:${primary};color:#fff;border-bottom-right-radius:5px;box-shadow:0 4px 12px -4px ${primary}99;background-image:linear-gradient(135deg,rgba(255,255,255,.14),rgba(0,0,0,.06))}
-        ${r} .jw-cbot-typing{display:flex;gap:4px;align-items:center;min-width:46px}
-        ${r} .jw-cbot-typing span{width:7px;height:7px;border-radius:50%;background:#cbd5e1;display:inline-block;animation:jw-cbot-bounce 1.2s infinite}
-        ${r} .jw-cbot-typing span:nth-child(2){animation-delay:.2s}
-        ${r} .jw-cbot-typing span:nth-child(3){animation-delay:.4s}
-        ${r} .jw-cbot-sugs{display:flex;flex-wrap:wrap;gap:7px;padding:0 16px 12px;background:#eef2f7}
-        ${r} .jw-cbot-sug{border:1px solid ${primary}55;background:#fff;color:${primary};border-radius:999px;padding:7px 13px;font-size:13px;font-weight:500;cursor:pointer;transition:transform .15s,background .15s,color .15s,box-shadow .15s}
-        ${r} .jw-cbot-sug:hover{background:${primary};color:#fff;transform:translateY(-2px);box-shadow:0 6px 14px -4px ${primary}88}
-        ${r} .jw-cbot-input{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #eef2f6;background:#fff}
-        ${r} .jw-cbot-input input{flex:1;border:1px solid #e5e7eb;border-radius:999px;outline:none;font-size:14px;padding:10px 14px;background:#f8fafc;color:#0f172a;transition:border-color .15s,background .15s,box-shadow .15s}
-        ${r} .jw-cbot-input input:focus{border-color:${primary};background:#fff;box-shadow:0 0 0 3px ${primary}22}
-        ${r} .jw-cbot-input button{flex:none;width:40px;height:40px;border-radius:50%;background:${primary};color:#fff;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 12px -3px ${primary}99;transition:transform .15s,box-shadow .15s}
-        ${r} .jw-cbot-input button:hover{transform:scale(1.09)}
-        ${r} .jw-cbot-input button:active{transform:scale(.93)}
-        ${r} .jw-cbot-panel .jw-brand{text-align:center;font-size:11px;padding:6px 0;background:#fff}
-        ${r} .jw-cbot-panel .jw-brand a{color:#94a3b8;text-decoration:none}
-        @keyframes jw-cbot-pop{0%{opacity:0;transform:scale(.3) translateY(16px)}100%{opacity:1;transform:none}}
-        @keyframes jw-cbot-ring{0%{box-shadow:0 0 0 0 ${primary}59}70%{box-shadow:0 0 0 16px ${primary}00}100%{box-shadow:0 0 0 0 ${primary}00}}
-        @keyframes jw-cbot-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-        @keyframes jw-cbot-badgein{0%{opacity:0;transform:scale(0)}60%{transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}
-        @keyframes jw-cbot-live{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}70%{box-shadow:0 0 0 6px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
-        @keyframes jw-cbot-msgin{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
-        @keyframes jw-cbot-bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}`;
-      return { mode: "overlay", html, css };
-    }
+    case "chatbot":
+      return renderChatbot(config, opts);
 
     default:
       return { mode: "block", html: `<div class="jw">Unknown tool.</div>`, css: "" };

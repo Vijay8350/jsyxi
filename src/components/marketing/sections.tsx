@@ -4,11 +4,12 @@ import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/marketing/reveal";
 import { renderMarkdown } from "@/lib/markdown";
+import { CONSULTATION_CTA, START_FREE_CTA } from "@/lib/site-facts";
 
 type Cta = { href: string; label: string };
 
-const START_FREE: Cta = { href: "/signup", label: "Start free" };
-const BOOK_CALL: Cta = { href: "/contact", label: "Book a consultation" };
+const START_FREE: Cta = START_FREE_CTA;
+const BOOK_CALL: Cta = CONSULTATION_CTA;
 
 /**
  * Decorative brand visual for public-page heroes and feature bands.
@@ -18,9 +19,12 @@ const BOOK_CALL: Cta = { href: "/contact", label: "Book a consultation" };
 export function TechBackdrop({
   dark = false,
   className = "",
+  preload = false,
 }: {
   dark?: boolean;
   className?: string;
+  /** Set when the backdrop sits in an above-the-fold hero, where it is often the LCP element. */
+  preload?: boolean;
 }) {
   return (
     <div
@@ -31,7 +35,9 @@ export function TechBackdrop({
         src="/tech-growth-visual.png"
         alt=""
         fill
-        sizes="(max-width: 640px) 100vw, 56vw"
+        preload={preload}
+        quality={50}
+        sizes="(max-width: 640px) 70vw, 40vw"
         className="object-cover object-center"
       />
       <span className="tech-backdrop-node tech-backdrop-node--one" />
@@ -64,7 +70,7 @@ export function PageHero({
       <div className="bg-hero-grid absolute inset-0 -z-20" aria-hidden />
       <div className="absolute -left-32 -top-32 -z-10 h-96 w-96 rounded-full bg-brand-200/45 blur-3xl" aria-hidden />
       <div className="absolute -right-28 top-10 -z-10 h-80 w-80 rounded-full bg-emerald-200/35 blur-3xl" aria-hidden />
-      <TechBackdrop className="-z-10" />
+      <TechBackdrop className="-z-10" preload />
       <div className="relative mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 sm:py-24">
         <Reveal>
           {badge && (
@@ -116,8 +122,8 @@ export function PageHero({
 /** Dual-CTA closing band used at the foot of every marketing page. */
 export function DualCta({
   title = "Start free in under a minute",
-  description = "Build your first widget today — or let our agency build and run your growth for you.",
-  primary = { href: "/signup", label: "Create free account" },
+  description = "Build your first widget free — or book a free consultation for a Shopify, ecommerce or software project.",
+  primary = START_FREE,
   secondary = BOOK_CALL,
 }: {
   title?: string;
@@ -158,7 +164,7 @@ export function DualCta({
   );
 }
 
-/** Simple centered section heading. */
+/** Simple centred section heading. */
 export function SectionHeading({
   title,
   description,

@@ -9,10 +9,11 @@ import { Field } from "@/components/ui/label";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Alert } from "@/components/ui/misc";
 
-export function LoginForm() {
+export function LoginForm({ intent }: { intent: string }) {
   const [state, action] = useActionState(loginAction, initialActionState);
   return (
     <form action={action} className="space-y-1">
+      <input type="hidden" name="intent" value={intent} />
       {state.error && <Alert tone="error" className="mb-4">{state.error}</Alert>}
       <Field label="Email" htmlFor="email" error={state.fieldErrors?.email}>
         <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />

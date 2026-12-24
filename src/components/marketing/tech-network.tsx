@@ -7,7 +7,7 @@ const NETWORK_NODES = [
     position: "north-west",
     eyebrow: "Storefront",
     value: "12.8k",
-    detail: "live events",
+    detail: "sample events",
   },
   {
     position: "north-east",
@@ -63,8 +63,7 @@ export function TechNetwork() {
   return (
     <figure className="tn-wrap">
       <figcaption className="sr-only">
-        The jsyxi growth network connects storefront activity, reviews, lead capture, and reliable
-        delivery in one real-time system.
+        Illustrative dashboard showing sample storefront activity, reviews and enquiries.
       </figcaption>
 
       <div
@@ -88,7 +87,7 @@ export function TechNetwork() {
           </div>
           <div className="tn-secure">
             <span />
-            Encrypted
+            Example
           </div>
         </div>
 
@@ -138,7 +137,7 @@ export function TechNetwork() {
                 </span>
                 <span className="tn-live">
                   <i />
-                  Live
+                  Demo
                 </span>
               </div>
 
@@ -169,10 +168,10 @@ export function TechNetwork() {
         <div className="tn-status" aria-hidden="true">
           <span>
             <i className="tn-status__pulse" />
-            All systems operational
+            Sample dashboard
           </span>
-          <span>48ms response</span>
-          <span>24/7 signal sync</span>
+          <span>Example metrics</span>
+          <span>Demo data</span>
         </div>
       </div>
 

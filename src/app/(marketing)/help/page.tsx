@@ -1,3 +1,6 @@
+import { PageSchema } from "@/components/seo/page-schema";
+import { helpGuides } from "@/lib/help-guides";
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { BookOpen, CreditCard, LifeBuoy, MessageCircle, Rocket } from "lucide-react";
@@ -9,11 +12,11 @@ import { HelpSearch, type HelpArticle } from "@/components/marketing/help-search
 import { DualCta } from "@/components/marketing/sections";
 import { Reveal } from "@/components/marketing/reveal";
 
-export const metadata: Metadata = {
-  title: "Help center",
-  description:
-    "Guides and answers for setting up, publishing, and embedding your jsyxi widgets, plus billing and account help.",
-};
+export const metadata: Metadata = pageMetadata(
+  "/help",
+  "Help centre",
+  "Guides and answers for setting up, publishing, and embedding your jsyxi widgets, plus billing and account help.",
+);
 
 const HELP_TOPICS = [
   { icon: BookOpen, label: "Setup guides" },
@@ -27,10 +30,15 @@ export default async function HelpPage() {
     orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
     select: { id: true, slug: true, title: true, excerpt: true },
   });
-  const articles: HelpArticle[] = rows;
+  const articles: HelpArticle[] = [
+    ...rows,
+    ...helpGuides.filter(g => !rows.some(row => row.slug === g.slug))
+      .map(({ slug, title, excerpt }) => ({ id: slug, slug, title, excerpt })),
+  ];
 
   return (
     <>
+      <PageSchema path="/help" name="Help centre" type="CollectionPage" />
       {/* Hero */}
       <section className="relative isolate overflow-hidden bg-slate-950">
         <div
@@ -42,7 +50,7 @@ export default async function HelpPage() {
             <div className="text-center lg:text-left">
               <Badge className="mx-auto border border-brand-300/20 bg-brand-400/10 px-3 py-1.5 text-brand-200 lg:mx-0">
                 <LifeBuoy className="h-3.5 w-3.5" aria-hidden="true" />
-                Help center
+                Help centre
               </Badge>
               <h1 className="mt-5 text-[clamp(2.35rem,10vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.04em] text-white">
                 Answers that get you <span className="text-brand-300">moving again.</span>
@@ -51,16 +59,17 @@ export default async function HelpPage() {
                 Search our guides, or reach out to the team—we&apos;re here to help you set up, publish, and
                 grow with confidence.
               </p>
+              {/* Plain text, not chips: these describe what the library covers and are not controls. */}
               <ul
-                aria-label="Help center topics"
-                className="mx-auto mt-7 grid max-w-lg gap-2.5 text-left sm:grid-cols-3 lg:mx-0"
+                aria-label="Help centre topics"
+                className="mx-auto mt-7 flex max-w-lg flex-wrap justify-center gap-x-6 gap-y-2 lg:mx-0 lg:justify-start"
               >
                 {HELP_TOPICS.map((topic) => {
                   const Icon = topic.icon;
                   return (
                     <li
                       key={topic.label}
-                      className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.055] px-3 py-2.5 text-xs font-medium text-slate-200 backdrop-blur"
+                      className="flex items-center gap-2 text-sm font-medium text-slate-300"
                     >
                       <Icon className="h-4 w-4 shrink-0 text-brand-200" aria-hidden="true" />
                       {topic.label}
@@ -73,7 +82,7 @@ export default async function HelpPage() {
                   Browse the library
                 </ButtonLink>
                 <ButtonLink
-                  href="/contact"
+                  href="/contact?service=support#contact-form"
                   variant="secondary"
                   size="lg"
                   className="w-full rounded-full border-white/15 bg-white/10 text-white hover:border-white/30 hover:bg-white/15 hover:text-white sm:w-auto"
@@ -88,8 +97,10 @@ export default async function HelpPage() {
             <figure className="group relative min-h-[300px] overflow-hidden rounded-[1.75rem] border border-white/10 bg-slate-900 shadow-2xl shadow-black/30 sm:min-h-[420px] sm:rounded-[2rem]">
               <Image
                 src="/tech-growth-visual.png"
-                alt="Connected storefront tools and analytics represented as a unified support system"
+                alt="Illustration of connected storefront tools and analytics"
                 fill
+                preload
+                quality={50}
                 sizes="(min-width: 1024px) 54vw, 100vw"
                 className="object-cover transition duration-700 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
               />
@@ -137,7 +148,7 @@ export default async function HelpPage() {
                   title="Help articles coming soon"
                   description="We're writing up guides. In the meantime, our team is one message away."
                   action={
-                    <ButtonLink href="/contact">
+                    <ButtonLink href="/contact?service=support#contact-form">
                       <MessageCircle className="h-4 w-4" aria-hidden="true" /> Contact support
                     </ButtonLink>
                   }
@@ -163,7 +174,7 @@ export default async function HelpPage() {
               </p>
             </div>
             <ButtonLink
-              href="/contact"
+              href="/contact?service=support#contact-form"
               size="lg"
               variant="secondary"
               className="w-full rounded-full border-white/15 bg-white/10 text-white hover:border-white/30 hover:bg-white/15 hover:text-white sm:w-auto"
