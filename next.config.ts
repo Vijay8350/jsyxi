@@ -26,6 +26,12 @@ const nextConfig: NextConfig = {
         hostname: "images.unsplash.com",
         pathname: "/photo-*",
       },
+      {
+        // YouTube video thumbnails in the home page "Watch how we work" section.
+        protocol: "https",
+        hostname: "i.ytimg.com",
+        pathname: "/vi/**",
+      },
     ],
     // Next 16 requires the allow-list; 50 is used by decorative backgrounds.
     qualities: [50, 75],

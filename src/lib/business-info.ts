@@ -12,7 +12,7 @@ export function businessInfo() {
   const phone = contactNumber(process.env.CONTACT_PHONE);
   const whatsapp = contactNumber(process.env.CONTACT_WHATSAPP);
   return {
-    email: process.env.CONTACT_EMAIL || "hello@jsyxi.com",
+    email: process.env.CONTACT_EMAIL || "support@jsyxi.com",
     /** Legal operator name, e.g. the registered business. Empty when unset. */
     name: process.env.PUBLIC_BUSINESS_NAME?.trim() || "",
     /** City / region of the operator. Empty when unset. */

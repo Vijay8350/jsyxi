@@ -1,10 +1,22 @@
 import type { Metadata } from "next";
+import { Inter, Instrument_Serif } from "next/font/google";
 import { SITE_URL, SOCIAL_IMAGE } from "@/lib/seo";
 import "./globals.css";
 
 const SITE_TITLE = "jsyxi — Website widgets & Shopify development agency";
 const SITE_DESCRIPTION =
   "Free no-code website widgets — reviews, forms, popups, WhatsApp chat and more — plus Shopify, ecommerce and custom software development.";
+
+// Self-hosted at build time by next/font (visitors' browsers make no requests to Google Fonts).
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
+// Italic serif used only for accent words inside display headings (.serif-accent).
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-instrument",
+});
 
 const metadataBase = new URL(SITE_URL);
 
@@ -51,7 +63,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className="h-full antialiased">
+    <html lang="en-IN" className={`h-full antialiased ${inter.variable} ${instrumentSerif.variable}`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

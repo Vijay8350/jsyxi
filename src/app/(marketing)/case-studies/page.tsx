@@ -178,6 +178,7 @@ export default async function CaseStudiesPage() {
         description="These are example project plans, not client results. Each one shows how we would scope, build and measure a typical project."
         primary={CONSULTATION}
         secondary={{ href: "/services", label: "View agency services" }}
+        points={null}
       />
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">

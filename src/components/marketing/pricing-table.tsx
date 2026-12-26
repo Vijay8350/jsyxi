@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Check, Minus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { annualPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +30,11 @@ function limitLabel(n: number): string {
   return n.toLocaleString("en-IN");
 }
 
+/**
+ * Plan cards for a cream section. The recommended plan is a night card with mint
+ * accents; the rest are white cards. The global :focus-visible outline in
+ * globals.css is unlayered, so only `!` utilities can recolour it on the night card.
+ */
 export function PricingTable({ plans }: { plans: PricingPlan[] }) {
   const [yearly, setYearly] = useState(false);
   const highlight = "pro";
@@ -39,7 +43,7 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
     <div>
       {/* Billing toggle */}
       <div
-        className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2"
+        className="mx-auto flex w-fit flex-wrap items-center justify-center gap-x-1 gap-y-2 rounded-full border border-ink/10 bg-white px-3 py-1 shadow-[0_18px_40px_-30px_rgba(11,23,22,0.45)]"
         role="group"
         aria-label="Billing frequency"
       >
@@ -49,8 +53,8 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
           aria-pressed={!yearly}
           aria-controls="pricing-plans"
           className={cn(
-            "inline-flex min-h-11 items-center rounded-lg px-2 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 motion-reduce:transition-none",
-            yearly ? "text-slate-500 hover:text-ink" : "text-ink",
+            "inline-flex min-h-11 items-center rounded-full px-3 py-2 text-sm font-semibold transition-colors duration-200 focus-visible:rounded-full! motion-reduce:transition-none",
+            yearly ? "text-slate-600 hover:text-ink" : "text-ink",
           )}
         >
           Monthly
@@ -63,13 +67,14 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
           aria-controls="pricing-plans"
           onClick={() => setYearly((v) => !v)}
           // 44px tap target around the 24px visual track.
-          className="group/switch inline-flex min-h-11 min-w-14 items-center justify-center rounded-full focus-visible:outline-none"
+          className="inline-flex min-h-11 min-w-14 items-center justify-center rounded-full focus-visible:rounded-full!"
         >
           <span
             aria-hidden="true"
             className={cn(
-              "relative inline-flex h-6 w-11 items-center rounded-full transition-[background-color,box-shadow] duration-200 group-focus-visible/switch:ring-4 group-focus-visible/switch:ring-brand-100 motion-reduce:transition-none",
-              yearly ? "bg-brand-600" : "bg-slate-300",
+              "relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 motion-reduce:transition-none",
+              // Both track colours keep 3:1 against the white toggle bar.
+              yearly ? "bg-brand-700" : "bg-slate-500",
             )}
           >
             <span
@@ -86,12 +91,12 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
           aria-pressed={yearly}
           aria-controls="pricing-plans"
           className={cn(
-            "inline-flex min-h-11 items-center rounded-lg px-2 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 motion-reduce:transition-none",
-            yearly ? "text-ink" : "text-slate-500 hover:text-ink",
+            "inline-flex min-h-11 items-center rounded-full px-3 py-2 text-sm font-semibold transition-colors duration-200 focus-visible:rounded-full! motion-reduce:transition-none",
+            yearly ? "text-ink" : "text-slate-600 hover:text-ink",
           )}
         >
           Yearly
-          <span className="ml-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+          <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800">
             See savings
           </span>
         </button>
@@ -103,13 +108,15 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
       </p>
 
       {/* Plan cards */}
-      <div id="pricing-plans" className="mt-10 grid gap-6 lg:grid-cols-4">
+      <div id="pricing-plans" className="mt-12 grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {plans.map((plan) => {
           const featured = plan.slug === highlight;
           const monthly = plan.priceAmount ?? 0;
           const annual = annualPrice(monthly, plan.annualDiscount);
           const monthlyDisplay = plan.isFree ? "₹0" : inr(monthly);
           const yearlyDisplay = plan.isFree ? "₹0" : inr(Math.round(annual / 12));
+          // Secondary text: white/70 on night, slate-600 on white (both AA).
+          const subtle = featured ? "text-white/70" : "text-slate-600";
 
           const rows: { label: string; value: React.ReactNode }[] = [
             { label: "Widgets", value: limitLabel(plan.maxWidgets) },
@@ -126,28 +133,36 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
               key={plan.id}
               aria-labelledby={`pricing-plan-${plan.slug}`}
               className={cn(
-                "relative flex flex-col rounded-2xl border bg-white p-6 shadow-sm transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-1 hover:shadow-xl focus-within:-translate-y-1 focus-within:shadow-xl motion-reduce:transform-none motion-reduce:transition-none",
+                "relative flex flex-col rounded-[1.75rem] border p-7 transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-1 focus-within:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none",
                 featured
-                  ? "border-brand-300 shadow-brand-600/10 ring-2 ring-brand-100 hover:shadow-brand-600/15"
-                  : "border-line hover:border-brand-200 hover:shadow-slate-200/70",
+                  ? "border-brand-300/40 bg-night-950 text-white shadow-[0_40px_90px_-40px_rgba(5,14,13,0.75)] ring-1 ring-brand-300/30 [&_:focus-visible]:outline-brand-300! [&_.rounded-full:focus-visible]:rounded-full! lg:-my-3 lg:py-10"
+                  : "border-ink/10 bg-white text-ink hover:border-brand-700/30 hover:shadow-[0_30px_70px_-40px_rgba(11,23,22,0.4)]",
               )}
             >
               {featured && (
-                <Badge tone="brand" className="absolute -top-3 left-6">
+                <span className="absolute -top-3 left-7 rounded-full bg-brand-300 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-night-950">
                   Recommended
-                </Badge>
+                </span>
               )}
-              <h2 id={`pricing-plan-${plan.slug}`} className="text-lg font-bold text-ink">
+              <h3
+                id={`pricing-plan-${plan.slug}`}
+                className={cn("text-lg font-bold tracking-tight", featured ? "text-brand-300" : "text-ink")}
+              >
                 {plan.name}
-              </h2>
-              <div className="mt-3 flex items-baseline gap-1">
-                <AnimatedValue monthly={monthlyDisplay} yearly={yearlyDisplay} showYearly={yearly} />
-                {!plan.isFree && <span className="text-sm text-slate-500">/mo</span>}
+              </h3>
+              <div className="mt-4 flex items-baseline gap-1">
+                <AnimatedValue
+                  monthly={monthlyDisplay}
+                  yearly={yearlyDisplay}
+                  showYearly={yearly}
+                  className={featured ? "text-white" : "text-ink"}
+                />
+                {!plan.isFree && <span className={cn("text-sm", subtle)}>/mo</span>}
               </div>
               {plan.isFree ? (
-                <p className="mt-1 h-4 text-xs text-slate-500">Free forever</p>
+                <p className={cn("mt-1.5 h-4 text-xs", subtle)}>Free forever</p>
               ) : (
-                <p className="mt-1 grid min-h-4 text-xs text-slate-500">
+                <p className={cn("mt-1.5 grid min-h-4 text-xs", subtle)}>
                   <span
                     aria-hidden={yearly}
                     className={cn(
@@ -171,31 +186,56 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
 
               <ButtonLink
                 href={plan.isFree ? "/signup" : `/signup?plan=${encodeURIComponent(plan.slug)}&billing=${yearly ? "annual" : "monthly"}`}
-                variant={featured ? "primary" : "secondary"}
-                className="mt-5 w-full motion-reduce:transform-none motion-reduce:transition-none"
+                variant={featured ? "mint" : "secondary"}
+                className={cn(
+                  "mt-7 h-11 w-full rounded-full font-semibold motion-reduce:transform-none motion-reduce:transition-none",
+                  !featured && "border-ink/20 hover:border-brand-700 hover:bg-cream hover:text-brand-800",
+                )}
               >
                 {plan.isFree ? "Get started free" : "Request " + plan.name}
               </ButtonLink>
 
-              <dl className="mt-6 space-y-2.5 border-t border-line pt-5 text-sm">
+              <dl
+                className={cn(
+                  "mt-7 space-y-3 border-t pt-6 text-sm",
+                  featured ? "border-white/10" : "border-ink/10",
+                )}
+              >
                 {rows.map((r) => (
                   <div key={r.label} className="flex items-center justify-between">
-                    <dt className="text-slate-500">{r.label}</dt>
-                    <dd className="font-semibold text-ink">{r.value}</dd>
+                    <dt className={subtle}>{r.label}</dt>
+                    <dd className={cn("font-bold", featured ? "text-white" : "text-ink")}>{r.value}</dd>
                   </div>
                 ))}
               </dl>
-              <ul className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
+              <ul
+                className={cn(
+                  "mt-5 space-y-2.5 border-t pt-5 text-sm",
+                  featured ? "border-white/10" : "border-ink/10",
+                )}
+              >
                 {flags.map((f) => (
                   <li
                     key={f.label}
                     aria-label={`${f.label}: ${f.on ? "included" : "not included"}`}
-                    className={cn("flex items-center gap-2", f.on ? "text-slate-700" : "text-slate-400")}
+                    className={cn(
+                      "flex items-center gap-2.5",
+                      f.on ? (featured ? "text-white/90" : "text-slate-700") : featured ? "text-white/60" : "text-slate-500",
+                    )}
                   >
                     {f.on ? (
-                      <Check className="h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
+                      <span
+                        className={cn(
+                          "grid h-5 w-5 shrink-0 place-items-center rounded-full",
+                          featured ? "bg-brand-300/15 text-brand-300" : "bg-brand-50 text-brand-700",
+                        )}
+                      >
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
                     ) : (
-                      <Minus className="h-4 w-4 shrink-0 text-slate-300" aria-hidden="true" />
+                      <span className="grid h-5 w-5 shrink-0 place-items-center">
+                        <Minus className={cn("h-4 w-4", featured ? "text-white/40" : "text-slate-400")} aria-hidden="true" />
+                      </span>
                     )}
                     {f.label}
                   </li>
@@ -205,7 +245,7 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
           );
         })}
       </div>
-      <p className="mt-6 text-center text-xs text-slate-500">
+      <p className="mt-10 text-center text-sm text-slate-600">
         All prices are in INR and inclusive of 18% GST. After signup, confirm your request. Our team handles payment and activation.
       </p>
     </div>
@@ -216,17 +256,19 @@ function AnimatedValue({
   monthly,
   yearly,
   showYearly,
+  className,
 }: {
   monthly: string;
   yearly: string;
   showYearly: boolean;
+  className?: string;
 }) {
   if (monthly === yearly) {
-    return <span className="text-4xl font-extrabold tracking-tight text-ink">{monthly}</span>;
+    return <span className={cn("text-4xl font-extrabold tracking-[-0.04em]", className)}>{monthly}</span>;
   }
 
   return (
-    <span className="grid text-4xl font-extrabold tracking-tight text-ink">
+    <span className={cn("grid text-4xl font-extrabold tracking-[-0.04em]", className)}>
       <span
         aria-hidden={showYearly}
         className={cn(

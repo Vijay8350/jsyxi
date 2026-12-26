@@ -32,6 +32,8 @@ function parseFeatures(raw: string | undefined): string[] {
 
 function revalidateServices(paths: string[]) {
   revalidatePath("/services");
+  revalidatePath("/"); // the home page lists every service in its stacked cards
+  revalidatePath("/llms.txt");
   for (const p of new Set(paths)) revalidatePath(p);
 }
 

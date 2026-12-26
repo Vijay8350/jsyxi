@@ -16,6 +16,14 @@ import { cn } from "@/lib/utils";
 
 type Mode = "enquiry" | "consultation";
 
+/**
+ * Field styling for the white form card: dark text on white, a border with 3:1
+ * contrast, and a placeholder that stays readable (AA) rather than faint grey.
+ */
+const FIELD =
+  "rounded-xl border-slate-500/80 px-4 text-[15px] placeholder:text-slate-500 hover:border-brand-700 focus:border-brand-700 focus:ring-brand-700/15 focus-visible:rounded-xl!";
+const FIELD_HEIGHT = "h-12 max-sm:h-12";
+
 const SLOT_HOURS = [10, 12, 15, 17];
 /** IST dates (MM-DD) with no consultation slots, besides weekends. */
 const CLOSED_DAYS = ["12-25", "01-01"];
@@ -88,25 +96,25 @@ export function ContactForm({
 
   if (state.ok) {
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-8 text-center shadow-sm">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+      <div className="rounded-[2rem] border border-ink/10 bg-white p-8 text-center shadow-[0_40px_90px_-60px_rgba(11,23,22,0.45)] sm:p-12">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-night-950 text-brand-300">
           <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
         </span>
-        <h2 className="mt-4 text-xl font-bold text-ink">Thank you!</h2>
-        <p className="mx-auto mt-2 max-w-md text-slate-600">
+        <h2 className="mt-5 text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">Thank you!</h2>
+        <p className="mx-auto mt-3 max-w-md leading-relaxed text-slate-700">
           {state.message ?? "We've received your message and will be in touch soon."}
         </p>
-        <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <ButtonLink
             href="/tools"
             variant="secondary"
-            className="w-full motion-reduce:transform-none motion-reduce:transition-none sm:w-auto"
+            className="h-11 w-full rounded-full border-ink/20 px-6 motion-reduce:transform-none motion-reduce:transition-none sm:w-auto"
           >
             Browse widgets
           </ButtonLink>
           <ButtonLink
             href="/signup"
-            className="w-full motion-reduce:transform-none motion-reduce:transition-none sm:w-auto"
+            className="h-11 w-full rounded-full px-6 motion-reduce:transform-none motion-reduce:transition-none sm:w-auto"
           >
             Start free
           </ButtonLink>
@@ -124,10 +132,10 @@ export function ContactForm({
   })();
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-md motion-reduce:transition-none sm:p-8">
+    <div className="rounded-[2rem] border border-ink/10 bg-white p-6 shadow-[0_40px_90px_-60px_rgba(11,23,22,0.45)] sm:p-10">
       {/* Tabs */}
       <div
-        className="mb-6 grid grid-cols-1 gap-2 rounded-xl bg-slate-100 p-1 sm:grid-cols-2"
+        className="mb-8 grid grid-cols-1 gap-1 rounded-[1.5rem] bg-cream p-1.5 sm:grid-cols-2 sm:rounded-full"
         role="group"
         aria-label="Contact form type"
       >
@@ -162,15 +170,37 @@ export function ContactForm({
 
         <div className="grid gap-x-4 sm:grid-cols-2">
           <Field label="Your name" htmlFor="name" error={state.fieldErrors?.name}>
-            <Input id="name" name="name" autoComplete="name" placeholder="Asha Rao" required />
+            <Input
+              id="name"
+              name="name"
+              autoComplete="name"
+              placeholder="Asha Rao"
+              required
+              className={cn(FIELD, FIELD_HEIGHT)}
+            />
           </Field>
           <Field label="Email" htmlFor="email" error={state.fieldErrors?.email}>
-            <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              required
+              className={cn(FIELD, FIELD_HEIGHT)}
+            />
           </Field>
         </div>
 
         <Field label="Phone (optional)" htmlFor="phone" error={state.fieldErrors?.phone}>
-          <Input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="Include country code" />
+          <Input
+            id="phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            placeholder="Include country code"
+            className={cn(FIELD, FIELD_HEIGHT)}
+          />
         </Field>
 
         {/* Enquiries route by serviceTopic. Consultations keep serviceTopic="consultation"
@@ -184,6 +214,7 @@ export function ContactForm({
             name={mode === "enquiry" ? "serviceTopic" : "projectTopic"}
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
+            className={cn(FIELD, FIELD_HEIGHT)}
           >
             {CONTACT_TOPICS.map((t) => (
               <option key={t.value} value={t.value}>
@@ -196,10 +227,15 @@ export function ContactForm({
         {mode === "enquiry" ? (
           <>
             <Field label="Message" htmlFor="message" error={state.fieldErrors?.message}>
-              <Textarea id="message" name="message" placeholder="Tell us a bit about your business and goals…" />
+              <Textarea
+                id="message"
+                name="message"
+                placeholder="Tell us a bit about your business and goals…"
+                className={cn(FIELD, "min-h-32 py-3")}
+              />
             </Field>
             <input type="hidden" name="scheduledSlot" value="" />
-            <SubmitButton className="mt-2 w-full" pendingText="Sending…">
+            <SubmitButton className="mt-3 h-12 w-full rounded-full text-base font-semibold" pendingText="Sending…">
               Send message
             </SubmitButton>
           </>
@@ -211,16 +247,16 @@ export function ContactForm({
             <p className="mb-2 mt-1 text-sm font-medium text-slate-700">Choose a preferred time (IST). Our team will confirm availability.</p>
             {days.length === 0 ? (
               <p
-                className="flex items-center gap-2 rounded-lg border border-line bg-slate-50 px-3 py-3 text-sm text-slate-500"
+                className="flex items-center gap-2 rounded-2xl border border-ink/10 bg-cream px-4 py-3.5 text-sm text-slate-700"
                 role="status"
               >
                 <Clock className="h-4 w-4" aria-hidden="true" /> Loading available slots…
               </p>
             ) : (
-              <div className="max-h-64 space-y-3 overflow-y-auto rounded-xl border border-line bg-slate-50/60 p-3">
+              <div className="max-h-72 space-y-4 overflow-y-auto rounded-2xl border border-ink/10 bg-cream p-4">
                 {days.map((day) => (
                   <div key={day.key}>
-                    <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">{day.label}</p>
+                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-700">{day.label}</p>
                     <div className="flex flex-wrap gap-2">
                       {day.slots.map((s) => (
                         <button
@@ -230,10 +266,10 @@ export function ContactForm({
                           aria-label={`${day.label}, ${s.time} IST`}
                           aria-pressed={slot === s.iso}
                           className={cn(
-                            "min-h-10 rounded-lg border px-3 py-2 text-sm font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 motion-reduce:transform-none motion-reduce:transition-none",
+                            "min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out active:scale-[0.98] motion-reduce:transform-none motion-reduce:transition-none",
                             slot === s.iso
-                              ? "border-brand-600 bg-brand-600 text-white shadow-sm shadow-brand-600/20"
-                              : "border-line bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700",
+                              ? "border-night-950 bg-night-950 text-white shadow-sm shadow-night-950/20"
+                              : "border-slate-500/80 bg-white text-ink hover:border-brand-700 hover:text-brand-800",
                           )}
                         >
                           {s.time}
@@ -245,19 +281,28 @@ export function ContactForm({
               </div>
             )}
             {chosenSlotLabel && (
-              <p className="mt-2 text-sm text-brand-700" role="status" aria-live="polite">
+              <p className="mt-3 text-sm text-brand-800" role="status" aria-live="polite">
                 Selected: <span className="font-semibold">{chosenSlotLabel}</span>
               </p>
             )}
 
-            <Field label="Anything we should prepare? (optional)" htmlFor="message" className="mt-4">
-              <Textarea id="message" name="message" placeholder="Your goals, current setup, questions…" />
+            <Field label="Anything we should prepare? (optional)" htmlFor="message" className="mt-5">
+              <Textarea
+                id="message"
+                name="message"
+                placeholder="Your goals, current setup, questions…"
+                className={cn(FIELD, "min-h-32 py-3")}
+              />
             </Field>
 
-            <SubmitButton className="mt-2 w-full" pendingText="Requesting…" disabled={!slot}>
+            <SubmitButton
+              className="mt-3 h-12 w-full rounded-full text-base font-semibold"
+              pendingText="Requesting…"
+              disabled={!slot}
+            >
               Request this slot
             </SubmitButton>
-            {!slot && <p className="mt-2 text-center text-xs text-slate-400">Select a time slot to continue.</p>}
+            {!slot && <p className="mt-3 text-center text-xs text-slate-600">Select a time slot to continue.</p>}
           </>
         )}
       </form>
@@ -282,10 +327,11 @@ function TabButton({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-[color,background-color,box-shadow,transform] duration-200 ease-out focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 motion-reduce:transform-none motion-reduce:transition-none",
+        // The global :focus-visible outline (globals.css) draws the focus ring.
+        "flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-[color,background-color,box-shadow,transform] duration-200 ease-out motion-reduce:transform-none motion-reduce:transition-none",
         active
-          ? "bg-white text-ink shadow-sm"
-          : "text-slate-500 hover:bg-white/60 hover:text-ink active:scale-[0.98]",
+          ? "bg-night-950 text-white shadow-sm"
+          : "text-slate-700 hover:bg-white hover:text-ink active:scale-[0.98]",
       )}
     >
       {icon}

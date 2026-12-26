@@ -14,6 +14,11 @@ export const buttonVariants = cva(
         danger: "bg-red-600 text-white shadow-sm hover:bg-red-700 hover:shadow-lg hover:shadow-red-600/25",
         outlineDanger: "border border-red-200 text-red-600 hover:bg-red-50",
         link: "text-brand-600 hover:text-brand-700 underline-offset-4 hover:underline",
+        // For night surfaces only. The mint focus ring needs `!`: the global
+        // :focus-visible outline in globals.css is unlayered, so it beats any
+        // utility that is not important.
+        mint: "bg-brand-300 font-semibold text-night-950 shadow-sm hover:bg-brand-200 hover:shadow-lg hover:shadow-brand-300/20 focus-visible:outline-brand-300!",
+        outlineLight: "border border-brand-300 font-semibold text-white hover:bg-brand-300/10 hover:text-brand-200 focus-visible:outline-brand-300!",
       },
       size: {
         sm: "h-8 px-3 text-sm",

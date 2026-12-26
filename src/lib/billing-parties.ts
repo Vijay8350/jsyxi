@@ -4,7 +4,7 @@ export function sellerSnapshot() {
     sellerName: process.env.BILLING_SELLER_NAME?.trim() || "jsyxi",
     sellerAddress: process.env.BILLING_SELLER_ADDRESS?.trim() || null,
     sellerGstin: process.env.BILLING_SELLER_GSTIN?.trim().toUpperCase() || null,
-    sellerEmail: process.env.BILLING_SELLER_EMAIL?.trim() || process.env.CONTACT_EMAIL?.trim() || "hello@jsyxi.com",
+    sellerEmail: process.env.BILLING_SELLER_EMAIL?.trim() || process.env.CONTACT_EMAIL?.trim() || "support@jsyxi.com",
   };
 }
 

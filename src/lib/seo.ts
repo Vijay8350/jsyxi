@@ -1,4 +1,5 @@
 import { businessInfo } from "./business-info";
+import { OWNER, SOCIAL_LINKS } from "./social-links";
 
 export const SITE_URL = "https://jsyxi.com";
 export const SITE_NAME = "jsyxi";
@@ -77,6 +78,10 @@ export function organizationNode(opts: { description?: string } = {}): Record<st
       "Ecommerce development",
       "Custom software development",
       "Custom CRM development",
+      "Android app development",
+      "SEO",
+      "Answer engine optimisation (AEO)",
+      "Meta Ads",
       "Website widgets",
     ],
     contactPoint: {
@@ -93,7 +98,9 @@ export function organizationNode(opts: { description?: string } = {}): Record<st
         closes: "18:00",
       },
     },
-    // TODO: add `sameAs` once jsyxi has official social or directory profiles.
+    // Official profiles (owner-supplied). Add LinkedIn company / Google Business Profile URLs when they exist.
+    sameAs: [SOCIAL_LINKS.youtube.href, SOCIAL_LINKS.instagram.href],
+    founder: { "@type": "Person", name: OWNER.name, jobTitle: OWNER.role, sameAs: [OWNER.linkedin] },
   };
 }
 

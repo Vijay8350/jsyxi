@@ -2,8 +2,10 @@
 
 /* jsyxi design system — brand tokens (mint→aqua teal primary, spring-green accent). Light-first. */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
     "Apple Color Emoji", "Segoe UI Emoji";
+  /* Italic serif for accent words in display headings (.serif-accent). */
+  --font-serif: var(--font-instrument), "Iowan Old Style", Georgia, serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
 
   /* Brand — teal / aquamarine (from the brand mint→aqua gradient) */
@@ -30,6 +32,14 @@
   --color-line: #dbe7e4;
   --color-surface: #ffffff;
   --color-canvas: #f6faf9;
+
+  /* Night surfaces (dark sections) and warm cream paper (light editorial sections). */
+  --color-night-950: #050e0d;
+  --color-night-900: #0a1816;
+  --color-night-800: #10231f;
+  --color-night-700: #183530;
+  --color-cream: #f5f1e8;
+  --color-cream-200: #ebe4d3;
 }
 
 html {
@@ -53,31 +63,39 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-h1,
-h2,
-h3 {
-  text-wrap: balance;
-}
+/* Base element defaults live in the base layer so Tailwind utilities (truncate, focus-visible:outline-*, …) can override them. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
 
-p {
-  text-wrap: pretty;
-}
+  p {
+    text-wrap: pretty;
+  }
 
-button,
-a {
-  -webkit-tap-highlight-color: rgba(13, 148, 136, 0.16);
-}
+  button,
+  a {
+    -webkit-tap-highlight-color: rgba(13, 148, 136, 0.16);
+  }
 
-::selection {
-  background-color: var(--color-brand-200);
-  color: var(--color-brand-900);
-}
+  ::selection {
+    background-color: var(--color-brand-200);
+    color: var(--color-brand-900);
+  }
 
-/* Focus ring — brand teal */
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 3px solid var(--color-brand-700);
-  outline-offset: 3px;
-  border-radius: 6px;
+  /* Focus ring — brand teal */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid var(--color-brand-700);
+    outline-offset: 3px;
+  }
+  /* Square-cornered controls get a soft ring; pills keep their own radius (outline follows border-radius). */
+  :where(a, button, input, select, textarea, [tabindex]):not([class*="rounded"]):focus-visible { border-radius: 6px; }
+  /* On dark surfaces the teal-700 ring is too dark: use mint. */
+  :where(.surface-night, .bg-night-950, .bg-night-900, .bg-night-800, .dark-panel) :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline-color: var(--color-brand-300);
+  }
 }
 
 /* Scrollbars (brand-tinted) */
@@ -582,4 +600,59 @@ details[open] > :not(summary) {
     animation: none;
   }
   .hover-lift:hover, .premium-card:hover, .image-frame:hover img, .tech-feature-visual:hover img { transform: none; }
+}
+
+/* ─── Editorial agency layer (2026-12): night + cream surfaces, display type, stacked cards ─── */
+.surface-night { background-color: var(--color-night-950); color: #fff; }
+.surface-cream { background-color: var(--color-cream); color: var(--color-ink); }
+
+/* Small spaced label with a leading rule, e.g. "—— OUR SERVICES". */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 0.85rem;
+  font-size: 0.78rem; font-weight: 750; letter-spacing: 0.26em; line-height: 1; text-transform: uppercase;
+  color: var(--color-brand-700);
+}
+.eyebrow::before { content: ""; width: 2rem; height: 1px; background: currentColor; opacity: 0.7; }
+.surface-night .eyebrow { color: var(--color-brand-300); }
+
+/* Display headings: heavy and tight. Wrap one or two words in .serif-accent for contrast. */
+.display-xl { font-weight: 800; letter-spacing: -0.045em; line-height: 0.98; font-size: clamp(2.6rem, 6.2vw, 5.4rem); }
+.display-lg { font-weight: 800; letter-spacing: -0.04em; line-height: 1.02; font-size: clamp(2.2rem, 4.6vw, 4.1rem); }
+.display-md { font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; font-size: clamp(1.75rem, 3vw, 2.75rem); }
+.serif-accent { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+.surface-night .serif-accent { color: var(--color-brand-300); }
+.surface-cream .serif-accent { color: var(--color-brand-700); }
+
+/* Nested surfaces: the nearest surface decides (night card inside a cream section, and vice versa). */
+.surface-cream .surface-night .eyebrow, .surface-cream .surface-night .serif-accent { color: var(--color-brand-300); }
+.surface-night .surface-cream .eyebrow, .surface-night .surface-cream .serif-accent { color: var(--color-brand-700); }
+
+/* Tag pills on service and work cards. */
+.pill { display: inline-flex; align-items: center; border: 1px solid currentColor; border-radius: 9999px; padding: 0.4rem 0.85rem; font-size: 0.85rem; font-weight: 550; line-height: 1; }
+.pill-muted { border-color: rgba(11, 23, 22, 0.22); color: var(--color-ink); }
+.surface-night .pill-muted { border-color: rgba(255, 255, 255, 0.22); color: rgba(255, 255, 255, 0.88); }
+.surface-night .surface-cream .pill-muted { border-color: rgba(11, 23, 22, 0.22); color: var(--color-ink); }
+.surface-cream .surface-night .pill-muted { border-color: rgba(255, 255, 255, 0.22); color: rgba(255, 255, 255, 0.88); }
+
+/* Cards that stack as the page scrolls. Set --stack-i (0, 1, 2…) inline on each card. */
+.stack-card { position: sticky; top: calc(5.5rem + var(--stack-i, 0) * 1.1rem); }
+@media (max-width: 767px) { .stack-card { position: relative; top: auto; } }
+
+/* Visual panel behind service icons: grid lines and a soft teal glow. */
+.glow-panel {
+  position: relative; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(60% 55% at 50% 50%, rgba(45, 212, 191, 0.22), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--color-night-900);
+}
+
+/* Infinite keyword band: render the item list twice inside .marquee-track. */
+.marquee { overflow: hidden; }
+.marquee-track { display: flex; width: max-content; animation: marquee-x 38s linear infinite; }
+@keyframes marquee-x { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
 }

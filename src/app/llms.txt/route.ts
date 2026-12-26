@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { helpGuides } from "@/lib/help-guides";
 import { formatMoney } from "@/lib/money";
 import { SITE_URL, isIndexableCaseStudy } from "@/lib/seo";
+import { OWNER, PORTFOLIO, SOCIAL_LINKS } from "@/lib/social-links";
 
 // /llms.txt (llmstxt.org): a plain-Markdown map of the public site for AI assistants and AI search
 // (ChatGPT, Claude, Perplexity, Gemini). Built from the database like the sitemap, so new tools,
@@ -67,6 +68,9 @@ export async function GET() {
     "- Leads from jsyxi forms and widgets flow into a built-in CRM.",
     "- Paid plans are set up with the team (Upgrade or contact), not self-serve checkout.",
     `- Contact: ${SITE_URL}/contact`,
+    `- Owner: ${OWNER.name} (${OWNER.linkedin})`,
+    `- YouTube tutorials: ${SOCIAL_LINKS.youtube.href} · Instagram: ${SOCIAL_LINKS.instagram.href}`,
+    `- Products built by the team: ${PORTFOLIO.map((p) => `${p.title} (${p.kind})`).join(", ")}`,
     "",
     "## Main pages",
     link("Home", "/", "Overview of the widget platform and the agency."),

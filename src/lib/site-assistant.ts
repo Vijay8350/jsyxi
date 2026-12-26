@@ -33,7 +33,7 @@ export const SITE_ASSISTANT_CONFIG = {
     { question: "How do I sign up?", answer: "Click Start free to create a free account, then head to the catalogue to build your first widget." },
     { question: "Does it work on Shopify or WordPress?", answer: `Yes. The embed is a single script tag, so it works on ${PLATFORMS}.` },
     { question: "Is there an AI chatbot widget?", answer: "Yes — the AI Assistant widget is a floating chat bubble you can train with your own Q&A and business info, powered by AI. You can add it to your own site too." },
-    { question: "When is your team available?", answer: `Our support hours are ${SUPPORT_HOURS}. Email hello@jsyxi.com or use the contact form at /contact.` },
+    { question: "When is your team available?", answer: `Our support hours are ${SUPPORT_HOURS}. Email support@jsyxi.com or use the contact form at /contact.` },
   ],
   suggestions: [
     { text: "What is jsyxi?" },
