@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { helpGuides } from "@/lib/help-guides";
 import { formatMoney } from "@/lib/money";
+import { isUnlimitedWidgets, PAID_PAUSE_MULTIPLIER } from "@/lib/plan-limits";
 import { SITE_URL, isIndexableCaseStudy } from "@/lib/seo";
 import { OWNER, PORTFOLIO, SOCIAL_LINKS } from "@/lib/social-links";
 
@@ -31,7 +32,7 @@ export async function GET() {
     prisma.plan.findMany({
       where: { status: "active" },
       orderBy: { sortOrder: "asc" },
-      select: { name: true, isFree: true, priceAmount: true, priceCurrency: true, billingInterval: true, maxWidgets: true, maxMonthlyViews: true, brandingRemovable: true },
+      select: { name: true, isFree: true, priceAmount: true, priceCurrency: true, billingInterval: true, maxWidgets: true, maxMonthlyViews: true, brandingRemovable: true, hardViewCutoff: true },
     }),
     prisma.contentItem.findMany({
       where: { status: "published", type: { in: ["blog", "case_study", "help_article"] } },
@@ -53,7 +54,12 @@ export async function GET() {
 
   const planLine = (p: (typeof plans)[number]) => {
     const price = p.isFree || !p.priceAmount ? "free" : `${formatMoney(p.priceAmount, p.priceCurrency)} per ${p.billingInterval === "annual" ? "year" : "month"} (GST inclusive)`;
-    const extras = [`${p.maxWidgets} published widget${p.maxWidgets === 1 ? "" : "s"}`, `${p.maxMonthlyViews.toLocaleString("en-IN")} widget views a month`, p.brandingRemovable ? "no jsyxi branding" : "small jsyxi badge"];
+    const widgets = isUnlimitedWidgets(p.maxWidgets) ? "unlimited published widgets (fair use)" : `up to ${p.maxWidgets} published widget${p.maxWidgets === 1 ? "" : "s"}`;
+    const views = `${p.maxMonthlyViews.toLocaleString("en-IN")} widget views a month`;
+    const overLimit = p.hardViewCutoff
+      ? "widgets pause once the monthly views are used, until the next month"
+      : `past the views the jsyxi badge returns; widgets pause at ${PAID_PAUSE_MULTIPLIER}× the views`;
+    const extras = [widgets, views, p.brandingRemovable ? "no jsyxi branding" : "small jsyxi badge", overLimit];
     return `- ${p.name}: ${price}; ${extras.join(", ")}`;
   };
 

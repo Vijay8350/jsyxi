@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Minus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { annualPrice } from "@/lib/money";
+import { formatWidgetLimit, PAID_PAUSE_MULTIPLIER, UNLIMITED_WIDGETS } from "@/lib/plan-limits";
 import { cn } from "@/lib/utils";
 
 export type PricingPlan = {
@@ -108,7 +109,7 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
       </p>
 
       {/* Plan cards */}
-      <div id="pricing-plans" className="mt-12 grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div id="pricing-plans" className="mt-12 grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 xl:gap-4">
         {plans.map((plan) => {
           const featured = plan.slug === highlight;
           const monthly = plan.priceAmount ?? 0;
@@ -119,7 +120,7 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
           const subtle = featured ? "text-white/70" : "text-slate-600";
 
           const rows: { label: string; value: React.ReactNode }[] = [
-            { label: "Widgets", value: limitLabel(plan.maxWidgets) },
+            { label: "Widgets", value: formatWidgetLimit(plan.maxWidgets) },
             { label: "Monthly views", value: limitLabel(plan.maxMonthlyViews) },
           ];
           const flags: { label: string; on: boolean }[] = [
@@ -133,9 +134,9 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
               key={plan.id}
               aria-labelledby={`pricing-plan-${plan.slug}`}
               className={cn(
-                "relative flex flex-col rounded-[1.75rem] border p-7 transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-1 focus-within:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none",
+                "relative flex flex-col rounded-[1.75rem] border p-7 xl:p-6 transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-1 focus-within:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none",
                 featured
-                  ? "border-brand-300/40 bg-night-950 text-white shadow-[0_40px_90px_-40px_rgba(5,14,13,0.75)] ring-1 ring-brand-300/30 [&_:focus-visible]:outline-brand-300! [&_.rounded-full:focus-visible]:rounded-full! lg:-my-3 lg:py-10"
+                  ? "border-brand-300/40 bg-night-950 text-white shadow-[0_40px_90px_-40px_rgba(5,14,13,0.75)] ring-1 ring-brand-300/30 [&_:focus-visible]:outline-brand-300! [&_.rounded-full:focus-visible]:rounded-full! xl:-my-3 xl:py-10"
                   : "border-ink/10 bg-white text-ink hover:border-brand-700/30 hover:shadow-[0_30px_70px_-40px_rgba(11,23,22,0.4)]",
               )}
             >
@@ -245,9 +246,17 @@ export function PricingTable({ plans }: { plans: PricingPlan[] }) {
           );
         })}
       </div>
-      <p className="mt-10 text-center text-sm text-slate-600">
-        All prices are in INR and inclusive of 18% GST. After signup, confirm your request. Our team handles payment and activation.
-      </p>
+      <div className="mx-auto mt-10 max-w-3xl space-y-2 text-center text-sm text-slate-600">
+        <p>
+          Paid plans include unlimited widgets (fair use, up to {UNLIMITED_WIDGETS.toLocaleString("en-IN")} live). Past
+          your monthly views they keep running with the jsyxi badge, and pause only at {PAID_PAUSE_MULTIPLIER}× your
+          plan&apos;s views. Free widgets pause once their monthly views are used, until the next month.
+        </p>
+        <p>
+          All prices are in INR and inclusive of 18% GST. After signup, confirm your request. Our team handles payment and
+          activation.
+        </p>
+      </div>
     </div>
   );
 }

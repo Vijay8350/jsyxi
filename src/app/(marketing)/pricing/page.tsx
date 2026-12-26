@@ -18,13 +18,13 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = pageMetadata(
   "/pricing",
   "Pricing",
-  "Simple, transparent pricing in INR (incl. GST). Start free forever, or upgrade for more widgets, views, and agency-grade support.",
+  "Simple, transparent pricing in INR (incl. GST). Start free forever, or upgrade for unlimited widgets, more monthly views and no jsyxi branding.",
 );
 
 const FAQ = [
   {
     q: "Is there really a free plan?",
-    a: "Yes. The Free plan is free forever — one widget and 1,000 monthly views, no credit card required. Upgrade only when you outgrow it.",
+    a: "Yes. The Free plan is free forever: up to 3 live widgets and 1,000 monthly views, no credit card required. Upgrade only when you outgrow it.",
   },
   {
     q: "How do upgrades work?",
@@ -40,7 +40,11 @@ const FAQ = [
   },
   {
     q: "What happens if I exceed my monthly views?",
-    a: "By default limits are soft — your widgets keep working and we'll nudge you to upgrade. We never cut off your traffic without warning.",
+    a: "On a paid plan your widgets keep working past your monthly views: the jsyxi badge comes back and your dashboard suggests an upgrade. They pause only if they reach three times your plan's views, until the next billing month. On the Free plan, widgets pause once the 1,000 monthly views are used, and come back at the start of the next month or as soon as you upgrade. Your dashboard warns you before that happens.",
+  },
+  {
+    q: "Is there a limit on how many widgets I can use?",
+    a: "No, not on paid plans: every paid plan includes unlimited widgets, so you only choose by monthly views. A fair-use cap of 1,000 live widgets per workspace applies. The Free plan includes up to 3 live widgets.",
   },
   {
     q: "Can I switch or cancel any time?",
@@ -50,7 +54,7 @@ const FAQ = [
 
 const PRICING_PROMISES = [
   { icon: WandSparkles, title: "Start free", detail: "No credit card required" },
-  { icon: Gauge, title: "Scale smoothly", detail: "Soft view limits by default" },
+  { icon: Gauge, title: "Unlimited widgets", detail: "On every paid plan" },
   { icon: Headphones, title: "Email support", detail: SUPPORT_HOURS },
 ];
 

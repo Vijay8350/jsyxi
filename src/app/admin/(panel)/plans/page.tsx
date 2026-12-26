@@ -7,6 +7,7 @@ import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader, AccessDenied } from "@/components/admin/ui";
 import { PlanEditor, PlanCreate, type PlanValues } from "@/components/admin/plan-editor";
+import { formatWidgetLimit } from "@/lib/plan-limits";
 
 export const metadata: Metadata = { title: "Plans & Pricing" };
 
@@ -28,7 +29,7 @@ export default async function PlansPage() {
               <Badge tone={p.status === "active" ? "green" : "slate"}>{p.status}</Badge>
             </div>
             <p className="mt-2 text-2xl font-bold text-ink">{p.isFree || p.priceAmount == null ? "Free" : formatMoney(p.priceAmount, p.priceCurrency)}</p>
-            <p className="mt-1 text-xs text-slate-500">{p.maxWidgets} widgets · {p.maxMonthlyViews.toLocaleString("en-IN")} views/mo</p>
+            <p className="mt-1 text-xs text-slate-500">{formatWidgetLimit(p.maxWidgets)} widgets · {p.maxMonthlyViews.toLocaleString("en-IN")} views/mo</p>
           </div>
         ))}
       </div>

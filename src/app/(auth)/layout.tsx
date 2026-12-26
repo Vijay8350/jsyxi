@@ -38,7 +38,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </h2>
           <ul className="mt-7 space-y-3 text-white/80">
             {[
-              "Publish one widget free with a one-line embed",
+              "Publish up to 3 widgets free with a one-line embed",
               "Leads flow straight into your CRM",
               "Views, limits & forecasts at a glance",
               "Clear plan limits and manual billing",

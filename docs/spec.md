@@ -133,7 +133,7 @@ INC-1 stub: `open → resolved` (customer creates; Support staff resolves). Full
 
 **F-USAGE (A1-02, A1-10):** metering "month" = `[current_period_start, current_period_end)` (half-open), in Workspace timezone. `current_period_view_total` = Σ E11 over the period, maintained incrementally; resets to 0 at anniversary roll-over.
 
-**F-LIMIT (A1-02, soft):** when `current_period_view_total > plan.max_monthly_views` and `plan.hard_view_cutoff=false` (default): Widgets keep rendering; branding **force-shown** regardless of `branding_removable`; owner gets in-app + email nudges. `hard_view_cutoff` (default off) reserves a future hard-stop tier.
+**F-LIMIT (A1-02):** when `current_period_view_total > plan.max_monthly_views`: branding **force-shown** regardless of `branding_removable`; owner gets in-app nudges. Widgets keep rendering until the plan's pause point: `max_monthly_views` itself when `plan.hard_view_cutoff=true` (the Free plan), otherwise 3× `max_monthly_views` (paid plans). At the pause point every embed surface renders empty and stops metering until the period ends; the owner sees a paused notice. *(Changed 2026-12-26 from soft-only, together with unlimited widgets on paid plans.)*
 
 **F-FORECAST (ratified; zero-guard):** display-only linear run-rate. `days_elapsed` = whole local days since `current_period_start`. **If `days_elapsed < 1`, forecast omitted** ("—"). Else `projected = floor(current_period_view_total × (period_length_days / days_elapsed))`. Smoothing = build detail.
 

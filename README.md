@@ -104,7 +104,7 @@ The demo customer owns two workspaces: **Demo Store** (Free, with a live Countdo
 3. **Publish** promotes `draft_config` → `published_config` (INV-2/3), enforcing `max_widgets` (INV-4).
 4. **Embed** with one line: `<script async src=".../embed/v1.js" data-jsyxi="EMBED_KEY"></script>`.
 5. The loader fetches config, renders (shared isomorphic renderers in `src/lib/tools/render`), and fires a **view beacon**.
-6. **Metering** (`/api/view`): bot + self exclusion, 30-min dedup by visitor+page, then an **atomic** increment of the per-widget daily aggregate (E11) and the workspace rolling counter (E12) — never a raw-event scan (INV-8). Over-limit is **soft** (F-LIMIT): widgets keep rendering, branding is forced (INV-6).
+6. **Metering** (`/api/view`): bot + self exclusion, 30-min dedup by visitor+page, then an **atomic** increment of the per-widget daily aggregate (E11) and the workspace rolling counter (E12) — never a raw-event scan (INV-8). Over the monthly views, branding is forced (F-LIMIT, INV-6) and widgets keep rendering until the plan's **pause point** — the limit itself on Free (`hardViewCutoff`), 3× it on paid plans — after which `resolveEmbed` returns null (empty render, no metering) until the period ends. Paid plans have unlimited widgets, stored as the fair-use cap `UNLIMITED_WIDGETS`; see `src/lib/plan-limits.ts`.
 
 ### Key libraries (`src/lib`)
 

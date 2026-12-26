@@ -134,7 +134,7 @@ Open analytics in your workspace and compare the same time period and widget. Ch
 
 ## Approaching a limit
 
-The free plan includes 1,000 monthly views. By default view limits are soft, so reaching the threshold does not immediately stop a published widget. Check your workspace for any usage notices and [compare plan allowances](/pricing).
+The free plan includes 1,000 monthly views. When they are used, free widgets pause until the next month starts, and your workspace warns you as you get close. On a paid plan, going over your views brings back the jsyxi badge but keeps widgets running; they pause only at three times the plan's views. [Compare plan allowances](/pricing).
 
 If a number looks unusual, [send support](/contact) the widget name, public page URL and dates you checked. Do not include login credentials.`,
   },

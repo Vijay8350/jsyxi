@@ -84,6 +84,8 @@ export async function savePlanAction(_prev: ActionState, formData: FormData): Pr
       after: { name: d.name, priceAmount, maxWidgets: d.maxWidgets, status: d.status },
     });
     revalidatePath("/admin/plans");
+    revalidatePath("/pricing");
+    revalidatePath("/llms.txt");
     return succeed("Plan saved.");
   }
 
@@ -97,5 +99,7 @@ export async function savePlanAction(_prev: ActionState, formData: FormData): Pr
     after: { name: d.name, slug, priceAmount },
   });
   revalidatePath("/admin/plans");
+  revalidatePath("/pricing");
+  revalidatePath("/llms.txt");
   return succeed("Plan created.");
 }

@@ -15,6 +15,7 @@ import { writeAudit } from "@/lib/audit";
 import { normalizeHost } from "@/lib/utils";
 import { widgetCreateSchema, widgetRenameSchema, fieldErrors } from "@/lib/validation";
 import { fail, type ActionState } from "@/lib/actions/result";
+import { isUnlimitedWidgets } from "@/lib/plan-limits";
 import type { Widget } from "@/generated/prisma";
 
 async function loadOwnWidget(widgetId: string): Promise<{ ctx: WorkspaceContext; widget: Widget }> {
@@ -148,7 +149,11 @@ export async function publishWidgetAction(widgetId: string, expectedVersion: num
   if (willBecomeActive) {
     const active = await activeWidgetCount(ctx.workspace.id);
     if (active >= ctx.plan.maxWidgets) {
-      return fail(`Your ${ctx.plan.name} plan allows ${ctx.plan.maxWidgets} live widget${ctx.plan.maxWidgets === 1 ? "" : "s"}. Unpublish another or upgrade.`);
+      return fail(
+        isUnlimitedWidgets(ctx.plan.maxWidgets)
+          ? `You've reached the fair-use limit of ${ctx.plan.maxWidgets.toLocaleString("en-IN")} live widgets. Contact support to raise it.`
+          : `Your ${ctx.plan.name} plan allows ${ctx.plan.maxWidgets} live widget${ctx.plan.maxWidgets === 1 ? "" : "s"}. Unpublish another, or upgrade for unlimited widgets.`,
+      );
     }
   }
 

@@ -7,6 +7,7 @@ import { newEmbedKey } from "../src/lib/ids";
 import { TOOLS, CATEGORIES } from "../src/lib/tools/registry";
 import { defaultsFromSchema } from "../src/lib/tools/types";
 import { gstBreakdownInclusive } from "../src/lib/money";
+import { UNLIMITED_WIDGETS } from "../src/lib/plan-limits";
 import { financialYear, addMonths, dayKeyToColumnDate, localDateKey } from "../src/lib/time";
 import { foundationContent } from "./foundation-content";
 import { BLOG_LIBRARY } from "./blog-library";
@@ -85,25 +86,32 @@ async function seedTools(categoryMap: Map<string, string>) {
 
 async function seedPlans() {
   const plans = [
+    // Free: 3 widgets, pauses at its views (hardViewCutoff). Paid: unlimited widgets (fair-use cap
+    // UNLIMITED_WIDGETS), priced by monthly views; widgets pause at 3× the views (src/lib/plan-limits.ts).
     {
       slug: "free", name: "Free", isFree: true, priceAmount: null as number | null,
-      maxWidgets: 1, maxMonthlyViews: 1000, maxProjects: 0, maxMembers: 1,
+      maxWidgets: 3, maxMonthlyViews: 1000, maxProjects: 0, maxMembers: 1, hardViewCutoff: true,
       brandingRemovable: false, prioritySupport: false, freeInstallation: false, sortOrder: 0,
     },
     {
-      slug: "starter", name: "Starter", isFree: false, priceAmount: 49900,
-      maxWidgets: 3, maxMonthlyViews: 10000, maxProjects: 1, maxMembers: 1,
+      slug: "lite", name: "Lite", isFree: false, priceAmount: 9900,
+      maxWidgets: UNLIMITED_WIDGETS, maxMonthlyViews: 5000, maxProjects: 1, maxMembers: 1, hardViewCutoff: false,
       brandingRemovable: true, prioritySupport: false, freeInstallation: false, sortOrder: 1,
     },
     {
-      slug: "pro", name: "Pro", isFree: false, priceAmount: 149900,
-      maxWidgets: 10, maxMonthlyViews: 100000, maxProjects: 5, maxMembers: 3,
-      brandingRemovable: true, prioritySupport: true, freeInstallation: true, sortOrder: 2,
+      slug: "starter", name: "Starter", isFree: false, priceAmount: 29900,
+      maxWidgets: UNLIMITED_WIDGETS, maxMonthlyViews: 25000, maxProjects: 1, maxMembers: 1, hardViewCutoff: false,
+      brandingRemovable: true, prioritySupport: false, freeInstallation: false, sortOrder: 2,
     },
     {
-      slug: "agency", name: "Business", isFree: false, priceAmount: 499900,
-      maxWidgets: 50, maxMonthlyViews: 1000000, maxProjects: 50, maxMembers: 10,
+      slug: "pro", name: "Pro", isFree: false, priceAmount: 79900,
+      maxWidgets: UNLIMITED_WIDGETS, maxMonthlyViews: 100000, maxProjects: 5, maxMembers: 3, hardViewCutoff: false,
       brandingRemovable: true, prioritySupport: true, freeInstallation: true, sortOrder: 3,
+    },
+    {
+      slug: "agency", name: "Business", isFree: false, priceAmount: 249900,
+      maxWidgets: UNLIMITED_WIDGETS, maxMonthlyViews: 1000000, maxProjects: 50, maxMembers: 10, hardViewCutoff: false,
+      brandingRemovable: true, prioritySupport: true, freeInstallation: true, sortOrder: 4,
     },
   ];
   const map = new Map<string, string>();
@@ -114,14 +122,14 @@ async function seedPlans() {
       update: {
         name: p.name, isFree: p.isFree, priceAmount: p.priceAmount, annualDiscount,
         maxWidgets: p.maxWidgets, maxMonthlyViews: p.maxMonthlyViews, maxProjects: p.maxProjects,
-        maxMembers: p.maxMembers, brandingRemovable: p.brandingRemovable,
+        maxMembers: p.maxMembers, brandingRemovable: p.brandingRemovable, hardViewCutoff: p.hardViewCutoff,
         prioritySupport: p.prioritySupport, freeInstallation: p.freeInstallation, sortOrder: p.sortOrder,
       },
       create: {
         slug: p.slug, name: p.name, isFree: p.isFree, priceAmount: p.priceAmount, annualDiscount,
         purchaseMode: "all_access", priceCurrency: "INR", billingInterval: "monthly",
         maxWidgets: p.maxWidgets, maxMonthlyViews: p.maxMonthlyViews, maxProjects: p.maxProjects,
-        maxMembers: p.maxMembers, brandingRemovable: p.brandingRemovable,
+        maxMembers: p.maxMembers, brandingRemovable: p.brandingRemovable, hardViewCutoff: p.hardViewCutoff,
         prioritySupport: p.prioritySupport, freeInstallation: p.freeInstallation, sortOrder: p.sortOrder,
       },
     });
@@ -202,8 +210,8 @@ async function seedKnowledge() {
   if ((await prisma.knowledgeArticle.count()) > 0) return;
   const articles: { title: string; content: string; category: string; keywords: string }[] = [
     { title: "What is jsyxi", category: "Overview", keywords: "about platform widgets elfsight", content: "jsyxi is a no-code platform for embeddable website widgets. You pick a widget from the catalog, customize it in a simple form with a live preview, publish it, and add it to any website with a single line of embed code. There are 49 widgets covering social proof, marketing, lead capture, contact and chat, content, and utilities. jsyxi also offers an agency service that can set widgets up for you." },
-    { title: "Pricing and plans", category: "Pricing", keywords: "price cost plan free pro agency subscription billing", content: "jsyxi has a free plan to start, plus paid plans that raise limits and remove jsyxi branding. The free plan lets you publish a widget with a small 'Made with jsyxi' badge. Paid plans add more published widgets, higher monthly view limits, and branding removal. Paid plans are currently set up with the team (contact us or use the Upgrade option) rather than self-serve checkout. See the Pricing page for current tiers and limits." },
-    { title: "Free plan", category: "Pricing", keywords: "free forever trial no credit card", content: "Yes, there is a free plan and no credit card is required to start. You can build and publish a widget for free; it shows a small jsyxi badge. Upgrade later to remove branding and raise view/widget limits." },
+    { title: "Pricing and plans", category: "Pricing", keywords: "price cost plan free pro agency subscription billing", content: "jsyxi has a free plan to start, plus paid plans that remove jsyxi branding. The free plan lets you publish up to 3 widgets with a small 'Made with jsyxi' badge and 1,000 views a month. Every paid plan includes unlimited widgets (fair use); plans differ by monthly views, and add branding removal. Paid plans are currently set up with the team (contact us or use the Upgrade option) rather than self-serve checkout. See the Pricing page for current tiers and limits." },
+    { title: "Free plan", category: "Pricing", keywords: "free forever trial no credit card", content: "Yes, there is a free plan and no credit card is required to start. You can build and publish up to 3 widgets for free with 1,000 views a month; they show a small jsyxi badge and pause once those views are used, until the next month. Upgrade later to remove branding and get unlimited widgets and more views." },
     { title: "How to add a widget to your site (embed)", category: "Getting started", keywords: "embed install script snippet code add publish how", content: "1) Pick a widget from the catalog and customize it with the live preview. 2) Click Publish. 3) Copy the one-line embed snippet — it looks like <script async src=\"https://jsyxi.com/embed/v1.js\" data-jsyxi=\"YOUR_KEY\"></script>. 4) Paste it into your site's HTML where you want the widget to appear (or in the theme/footer for floating widgets). Updates you publish later appear automatically — no need to change the snippet." },
     { title: "Supported platforms", category: "Getting started", keywords: "shopify wordpress wix webflow squarespace custom html cms compatible", content: "jsyxi works on any website or CMS because the embed is a standard script tag: Shopify, WordPress, Wix, Webflow, Squarespace, and custom-coded sites all work. On Shopify you paste the snippet into a theme section or custom-HTML block; on WordPress into a Custom HTML block or the theme; on Wix via an Embed/HTML element." },
     { title: "The widget catalog (49 widgets)", category: "Widgets", keywords: "list all widgets catalog tools categories what", content: "49 widgets across categories. Social proof: All-in-One Reviews, Rating Badge, Stats Counter, Logo Showcase, Visitor Counter, Testimonial Slider. Marketing: Popup/Announcement, Announcement Bar, Countdown Timer, Coupon Code, Promo Banner, Share Buttons. Forms & leads: Form Builder. Contact & chat: WhatsApp Chat, Social Media Icons, Contact Card, AI Assistant. Content: FAQ Accordion, Photo Gallery, Image Slider, Before/After, Portfolio, Tabs, Video Popup, Audio Player, Image Hotspots, Pricing Table, Comparison Table, Feature Grid, Timeline, Marquee Ticker, Typing Effect, Flip Cards, Instagram Feed. Utilities: Maps & Store Locator, Business Hours, Back to Top, Reading Progress Bar, Calculator, Calendar, Jobs Board, Age Gate, Cookie Consent, Accessibility, Restaurant Menu." },
@@ -214,7 +222,7 @@ async function seedKnowledge() {
     { title: "AI Assistant widget", category: "Widgets", keywords: "chatbot ai assistant bot deepseek train knowledge", content: "The AI Assistant widget is a floating chat bubble you add to your own site. You train it with your own Q&A and business info in the builder; it answers visitors from that knowledge (and can use AI for questions outside the exact Q&A). It falls back gracefully when AI isn't configured. Great for support deflection and pre-sales questions." },
     { title: "Customizing a widget (the builder)", category: "Getting started", keywords: "customize edit builder colors preview design options", content: "Every widget is configured in a simple form with tabs for Content, Layout, Style, and Behaviour, and a live preview that updates as you type. Change text, colours, layout, and behaviour to match your brand — no code. Autosave keeps a draft; Publish makes it live." },
     { title: "Branding removal", category: "Pricing", keywords: "remove branding badge made with jsyxi white label", content: "Free widgets show a small 'Made with jsyxi' badge. Upgrading to a paid plan removes the badge so widgets look fully native to your site." },
-    { title: "Analytics and view limits", category: "How it works", keywords: "views analytics metering limit traffic counts", content: "jsyxi meters widget views with bot and duplicate-view protection and shows clear analytics. Plans include a monthly view allowance. If you go over the limit, widgets keep working (they don't break) — branding is simply shown until you upgrade." },
+    { title: "Analytics and view limits", category: "How it works", keywords: "views analytics metering limit traffic counts", content: "jsyxi meters widget views with bot and duplicate-view protection and shows clear analytics. Plans include a monthly view allowance. On a paid plan, going over the limit doesn't break your widgets: the jsyxi badge is shown until you upgrade, and widgets pause only if they reach 3× the plan's views, until the next month. On the Free plan, widgets pause once the 1,000 monthly views are used and come back next month or when you upgrade." },
     { title: "The agency service", category: "Services", keywords: "agency done for you setup build service consultation help", content: "Beyond self-serve widgets, jsyxi is a development agency: we build Shopify stores and apps, ecommerce websites, custom software and CRMs, and we can set up widgets for you. Every project gets a written quote in INR including GST. Book a free consultation at /contact?mode=consultation." },
     { title: "Creating an account and signing in", category: "Getting started", keywords: "sign up account login register create start", content: "Click Start free / Sign up to create a free account, then open the catalog to build your first widget. Log in any time from the Log in link. Accounts support optional two-factor authentication for extra security." },
     { title: "Security and performance", category: "How it works", keywords: "secure fast performance speed privacy safe loading", content: "Widgets are built to be lightweight. The embed is a single async script, so it does not block your page from loading; test page speed on your own site after adding a widget. Form and view data is handled with bot/spam protection, and account logins support two-factor authentication." },

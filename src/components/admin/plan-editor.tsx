@@ -87,7 +87,7 @@ function Fields({ p }: { p?: PlanValues }) {
         </Field>
       </div>
       <div className="grid gap-3 sm:grid-cols-4">
-        <Field label="Max widgets" htmlFor={`pl-mw-${p?.id ?? "new"}`}>
+        <Field label="Max widgets (1000+ shows as Unlimited)" htmlFor={`pl-mw-${p?.id ?? "new"}`}>
           <Input id={`pl-mw-${p?.id ?? "new"}`} name="maxWidgets" type="number" min={0} defaultValue={p?.maxWidgets ?? 1} />
         </Field>
         <Field label="Max views / mo" htmlFor={`pl-mv-${p?.id ?? "new"}`}>
@@ -108,7 +108,7 @@ function Fields({ p }: { p?: PlanValues }) {
           <Check name="brandingRemovable" label="Branding removable" defaultChecked={p?.brandingRemovable} />
           <Check name="prioritySupport" label="Priority support" defaultChecked={p?.prioritySupport} />
           <Check name="freeInstallation" label="Free installation" defaultChecked={p?.freeInstallation} />
-          <Check name="hardViewCutoff" label="Hard view cutoff" defaultChecked={p?.hardViewCutoff} />
+          <Check name="hardViewCutoff" label="Pause widgets at the view limit (off: pause at 3× it)" defaultChecked={p?.hardViewCutoff} />
         </div>
       </div>
       <Field label="Sort order" htmlFor={`pl-so-${p?.id ?? "new"}`}>

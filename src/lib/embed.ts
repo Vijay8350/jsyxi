@@ -11,8 +11,10 @@ export type ResolvedEmbed = {
 };
 
 /**
- * Resolve a published widget by embed key. Returns null unless published_active (INV-2).
- * Branding is shown when the plan can't remove it OR usage is over the soft limit (F-LIMIT).
+ * Resolve a published widget by embed key. Returns null unless published_active (INV-2), and while
+ * the workspace is paused for the period (F-LIMIT pause point), so every embed surface renders empty
+ * and no further views are metered. Branding is shown when the plan can't remove it OR usage is over
+ * the monthly limit.
  */
 export async function resolveEmbed(embedKey: string): Promise<ResolvedEmbed | null> {
   const widget = await prisma.widget.findUnique({
@@ -23,6 +25,7 @@ export async function resolveEmbed(embedKey: string): Promise<ResolvedEmbed | nu
   if (widget.workspace.status !== "active") return null;
 
   const usage = await getWorkspaceUsage(widget.workspaceId);
+  if (usage.paused) return null;
   const brandingShown = !widget.workspace.plan.brandingRemovable || usage.forceBranding;
 
   return {

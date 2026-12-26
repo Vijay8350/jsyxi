@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { LIMITS } from "@/lib/settings";
 import { addMonths, dayKeyToColumnDate, localDateKey, forecastViews } from "@/lib/time";
 import { normalizeHost } from "@/lib/utils";
+import { isPaused, viewPausePoint } from "@/lib/plan-limits";
 
 // F-VIEW (A1-02) + INV-8/12/13. Views counted into E11 (daily) + E12 (rolling), never a raw scan.
 
@@ -121,13 +122,19 @@ export type UsageSummary = {
   periodStart: Date;
   periodEnd: Date;
   overLimit: boolean;
-  hardCutoff: boolean;
+  /** Views at which widgets stop rendering this period (see plan-limits.ts); null = never. */
+  pauseAt: number | null;
+  /** Widgets are paused (not rendered, not metered) until the period ends. */
+  paused: boolean;
   forceBranding: boolean;
   forecast: number | null;
   percent: number;
 };
 
-/** F-LIMIT (soft by default): over-limit forces branding + nudges but keeps rendering (INV-6). */
+/**
+ * F-LIMIT: over the plan's monthly views the badge is forced on (INV-6) and widgets keep rendering
+ * until the pause point: the limit itself on plans with `hardViewCutoff` (Free), 3× it otherwise.
+ */
 export async function getWorkspaceUsage(workspaceId: string): Promise<UsageSummary> {
   const ws = await prisma.workspace.findUniqueOrThrow({
     where: { id: workspaceId },
@@ -137,14 +144,15 @@ export async function getWorkspaceUsage(workspaceId: string): Promise<UsageSumma
   const used = roll.currentPeriodViewTotal;
   const limit = ws.plan.maxMonthlyViews;
   const overLimit = used > limit;
-  const hardCutoff = overLimit && ws.plan.hardViewCutoff;
+  const pauseAt = viewPausePoint(limit, ws.plan.hardViewCutoff);
   return {
     used,
     limit,
     periodStart: roll.periodStart,
     periodEnd: roll.periodEnd,
     overLimit,
-    hardCutoff,
+    pauseAt,
+    paused: isPaused(used, pauseAt),
     forceBranding: overLimit, // branding force-shown regardless of branding_removable
     forecast: forecastViews(used, roll.periodStart, roll.periodEnd, new Date(), ws.timezone),
     percent: limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0,

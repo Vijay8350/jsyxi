@@ -13,6 +13,7 @@ import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader, KeyValue, AccessDenied } from "@/components/admin/ui";
 import { WorkspaceBilling } from "@/components/admin/workspace-billing";
+import { formatWidgetLimit } from "@/lib/plan-limits";
 
 export const metadata: Metadata = { title: "Workspace detail" };
 
@@ -87,7 +88,7 @@ export default async function WorkspaceDetailPage({ params }: { params: Promise<
                     <KeyValue label="Assigned by">{sub.assignedByAdmin ? `${sub.assignedByAdmin.name}` : "—"}</KeyValue>
                   </>
                 )}
-                <KeyValue label="Widgets">{liveWidgets} live · {widgetTotal} total (cap {ws.plan.maxWidgets})</KeyValue>
+                <KeyValue label="Widgets">{liveWidgets} live · {widgetTotal} total (cap {formatWidgetLimit(ws.plan.maxWidgets)})</KeyValue>
                 <KeyValue label="Views this period">
                   <span className={usage.overLimit ? "text-amber-600" : ""}>
                     {usage.used.toLocaleString("en-IN")} / {usage.limit.toLocaleString("en-IN")}

@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/misc";
 import { PlanUpgradeButton } from "@/components/app/panel-upgrade-buttons";
 import { cn } from "@/lib/utils";
+import { formatWidgetLimit } from "@/lib/plan-limits";
 
 export const metadata: Metadata = { title: "Subscription" };
 
@@ -73,7 +74,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
               <div className={cn("h-full rounded-full", usage.overLimit ? "bg-amber-500" : "bg-brand-600")} style={{ width: `${Math.max(2, barPct)}%` }} />
             </div>
             <ul className="mt-4 space-y-1.5 text-sm text-slate-600">
-              <li className="flex justify-between"><span>Live widgets</span><span className="font-medium text-ink">{current.maxWidgets}</span></li>
+              <li className="flex justify-between"><span>Live widgets</span><span className="font-medium text-ink">{formatWidgetLimit(current.maxWidgets)}</span></li>
               <li className="flex justify-between"><span>Monthly views</span><span className="font-medium text-ink">{current.maxMonthlyViews.toLocaleString("en-IN")}</span></li>
             </ul>
           </div>
@@ -114,7 +115,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
                   )}
                 </p>
                 <ul className="mt-4 flex-1 space-y-1.5 text-sm text-slate-600">
-                  <li className="flex justify-between"><span>Live widgets</span><span className="font-medium text-ink">{p.maxWidgets}</span></li>
+                  <li className="flex justify-between"><span>Live widgets</span><span className="font-medium text-ink">{formatWidgetLimit(p.maxWidgets)}</span></li>
                   <li className="flex justify-between"><span>Monthly views</span><span className="font-medium text-ink">{p.maxMonthlyViews.toLocaleString("en-IN")}</span></li>
                   {p.brandingRemovable && <li className="flex items-center gap-1.5 text-emerald-700"><Check className="h-3.5 w-3.5" /> No branding</li>}
                   {p.prioritySupport && <li className="flex items-center gap-1.5 text-emerald-700"><Check className="h-3.5 w-3.5" /> Priority support</li>}

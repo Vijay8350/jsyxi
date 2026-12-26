@@ -82,8 +82,8 @@ export default async function AnalyticsPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatTile label="Views this period" value={usage.used.toLocaleString("en-IN")} hint={`of ${usage.limit.toLocaleString("en-IN")} included`} tone={usage.overLimit ? "amber" : "green"} />
-        <StatTile label="Usage" value={`${usage.percent}%`} hint="of your monthly limit" tone={usage.overLimit ? "amber" : "brand"} />
+        <StatTile label="Views this period" value={usage.used.toLocaleString("en-IN")} hint={`of ${usage.limit.toLocaleString("en-IN")} included`} tone={usage.overLimit || usage.paused ? "amber" : "green"} />
+        <StatTile label="Usage" value={`${usage.percent}%`} hint="of your monthly limit" tone={usage.overLimit || usage.paused ? "amber" : "brand"} />
         <StatTile label="Projected views" value={usage.forecast === null ? "—" : usage.forecast.toLocaleString("en-IN")} hint="Linear run-rate" tone="slate" />
         <StatTile label="Views · last 30 days" value={windowTotal.toLocaleString("en-IN")} hint="All widgets" tone="slate" />
       </div>
@@ -116,9 +116,13 @@ export default async function AnalyticsPage() {
               />
             </div>
             <p className="text-xs text-slate-500">
-              {usage.overLimit
-                ? "Over your monthly limit — widgets keep running, but branding is shown until you upgrade."
-                : `${usage.percent}% of your monthly views used this period.`}
+              {usage.paused
+                ? `Paused: widgets show again on ${DateTime.fromJSDate(usage.periodEnd, { zone: tz }).toFormat("d LLL yyyy")}, or as soon as you upgrade.`
+                : usage.overLimit
+                  ? `Over your monthly limit: widgets keep running with the jsyxi badge${usage.pauseAt !== null ? ` and pause at ${usage.pauseAt.toLocaleString("en-IN")} views` : ""}.`
+                  : usage.pauseAt === usage.limit
+                    ? `${usage.percent}% used. Widgets pause at ${usage.limit.toLocaleString("en-IN")} views until the next period.`
+                    : `${usage.percent}% of your monthly views used this period.`}
             </p>
           </CardBody>
         </Card>
