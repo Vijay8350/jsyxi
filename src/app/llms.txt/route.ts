@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { businessInfo } from "@/lib/business-info";
 import { helpGuides } from "@/lib/help-guides";
 import { formatMoney } from "@/lib/money";
 import { isUnlimitedWidgets, PAID_PAUSE_MULTIPLIER } from "@/lib/plan-limits";
@@ -18,6 +19,7 @@ const link = (title: string, path: string, note?: string | null) =>
   `- [${title.replace(/[[\]]/g, "")}](${SITE_URL}${path})${note ? `: ${oneLine(note)}` : ""}`;
 
 export async function GET() {
+  const business = businessInfo();
   const [tools, services, plans, content] = await Promise.all([
     prisma.tool.findMany({
       where: { status: "published" },
@@ -73,7 +75,8 @@ export async function GET() {
     "- Embed: one script tag; later edits go live without changing the snippet.",
     "- Leads from jsyxi forms and widgets flow into a built-in CRM.",
     "- Paid plans are set up with the team (Upgrade or contact), not self-serve checkout.",
-    `- Contact: ${SITE_URL}/contact`,
+    `- Contact: ${SITE_URL}/contact · ${business.email}${business.phoneDisplay ? ` · phone/WhatsApp ${business.phoneDisplay}` : ""}`,
+    ...(business.name ? [`- Operated by ${business.name}${business.address ? `, ${business.address}` : ""}${business.gstin ? ` (GSTIN ${business.gstin})` : ""}`] : []),
     `- Owner: ${OWNER.name} (${OWNER.linkedin})`,
     `- YouTube tutorials: ${SOCIAL_LINKS.youtube.href} · Instagram: ${SOCIAL_LINKS.instagram.href}`,
     `- Products built by the team: ${PORTFOLIO.map((p) => `${p.title} (${p.kind})`).join(", ")}`,

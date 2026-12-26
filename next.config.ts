@@ -39,6 +39,19 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 604800,
   },
   poweredByHeader: false,
+  // Crawlers on this list get metadata in <head> instead of streamed. Setting it replaces Next's
+  // default list, so this is that default (next/dist/shared/lib/router/utils/html-bots.js, 16.2)
+  // plus the AI search/answer crawlers, which read raw HTML and do not run JavaScript.
+  htmlLimitedBots: new RegExp(
+    [
+      "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare",
+      "quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog",
+      "Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight",
+      "GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User",
+      "CCBot|Amazonbot|meta-externalagent|DuckAssistBot|MistralAI-User|YouBot|cohere-ai",
+    ].join("|"),
+    "i",
+  ),
   async headers() {
     return [
       {

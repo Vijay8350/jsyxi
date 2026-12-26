@@ -10,7 +10,7 @@ const SITE_ASSISTANT_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" fil
 export function renderChatbot(config: Cfg, opts: RenderOpts): RenderResult {
   const r = `#${opts.id}`;
   const apiBase = opts.apiBase ?? "";
-  const brand = brandingHtml(!!opts.branding, apiBase);
+  const brand = brandingHtml(!!opts.branding, apiBase, "chatbot");
   const primary = col(config.primaryColor, "#0d9488");
   const pos = pick(config.position, ["bottom-right", "bottom-left"] as const, "bottom-right") === "bottom-left" ? "left" : "right";
   const ai = bool(config.aiEnabled, true);

@@ -27,10 +27,11 @@ const COUNTRY_CODES: Record<string, string> = { india: "IN" };
  * schema.org PostalAddress. Returns undefined when the location is unset so
  * no address is invented.
  */
-function postalAddress(location: string): Record<string, string> | undefined {
+function postalAddress(location: string, postcode = ""): Record<string, string> | undefined {
   const parts = location.split(",").map((part) => part.trim()).filter(Boolean);
   if (parts.length === 0) return undefined;
   const address: Record<string, string> = { "@type": "PostalAddress" };
+  if (postcode) address.postalCode = postcode;
   if (parts.length === 1) {
     address.addressLocality = parts[0];
     return address;
@@ -44,9 +45,9 @@ function postalAddress(location: string): Record<string, string> | undefined {
   }
   // Last two remaining parts are locality and region; anything before is the street.
   const region = rest[rest.length - 1];
-  const postcode = region.match(/\b\d{6}\b/)?.[0];
-  address.addressRegion = postcode ? region.replace(postcode, "").trim() : region;
-  if (postcode) address.postalCode = postcode;
+  const regionPin = region.match(/\b\d{6}\b/)?.[0];
+  address.addressRegion = regionPin ? region.replace(regionPin, "").trim() : region;
+  if (regionPin && !address.postalCode) address.postalCode = regionPin;
   address.addressLocality = rest[rest.length - 2];
   if (rest.length > 2) address.streetAddress = rest.slice(0, -2).join(", ");
   return address;
@@ -59,7 +60,7 @@ function postalAddress(location: string): Record<string, string> | undefined {
  */
 export function organizationNode(opts: { description?: string } = {}): Record<string, unknown> {
   const business = businessInfo();
-  const address = business.location ? postalAddress(business.location) : undefined;
+  const address = business.location ? postalAddress(business.location, business.postcode) : undefined;
   return {
     "@type": ["Organization", "ProfessionalService"],
     "@id": ORGANIZATION_ID,
@@ -71,6 +72,7 @@ export function organizationNode(opts: { description?: string } = {}): Record<st
     image: { "@id": `${SITE_URL}/#logo` },
     email: business.email,
     ...(business.phone ? { telephone: business.phone } : {}),
+    ...(business.gstin ? { taxID: business.gstin } : {}),
     ...(address ? { address } : {}),
     areaServed: [{ "@type": "Country", name: "India" }, "Worldwide"],
     knowsAbout: [

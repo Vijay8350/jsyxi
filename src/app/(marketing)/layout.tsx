@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteAssistant } from "@/components/marketing/site-assistant";
 import { WhatsAppFloat } from "@/components/marketing/whatsapp-float";
 import { GoogleTag } from "@/components/analytics/google-tag";
+import { ContactClickTracker } from "@/components/analytics/contact-click-tracker";
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -21,6 +22,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <WhatsAppFloat />
       <SiteAssistant />
       <GoogleTag />
+      <ContactClickTracker />
     </div>
   );
 }

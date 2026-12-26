@@ -25,7 +25,7 @@ const AI_CRAWLERS = [
   "Claude-User",
   "PerplexityBot",
   "Perplexity-User",
-  "Google-Extended", // Gemini / AI Overviews grounding
+  "Google-Extended", // Gemini training/grounding only; AI Overviews follow Googlebot + the Search Console setting
   "Applebot-Extended",
   "Bingbot", // Bing index (also feeds Copilot and ChatGPT search)
   "DuckAssistBot",

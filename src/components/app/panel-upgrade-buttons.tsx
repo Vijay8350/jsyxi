@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { requestUpgradeAction } from "@/lib/actions/upgrade";
 import { cn } from "@/lib/utils";
+import { trackEvent } from "@/lib/analytics";
 
 export function PlanUpgradeButton({ planSlug, billing, label = "Request upgrade" }: { planSlug: string; billing: "annual" | "monthly"; label?: string }) {
   const [pending, start] = useTransition();
@@ -13,6 +14,7 @@ export function PlanUpgradeButton({ planSlug, billing, label = "Request upgrade"
     start(async () => {
       const res = await requestUpgradeAction(planSlug, billing);
       setMsg({ ok: res.ok, text: res.ok ? res.message ?? "Requested." : res.error ?? "Something went wrong." });
+      if (res.ok) trackEvent("generate_lead", { lead_type: "upgrade_request", plan: planSlug, billing });
     });
   };
 

@@ -14,6 +14,7 @@ import { FieldControl, ListEditor } from "@/components/builder/fields";
 import { PreviewPane } from "@/components/builder/preview-pane";
 import { EmbedPanel } from "@/components/builder/embed-panel";
 import { cn } from "@/lib/utils";
+import { trackEvent } from "@/lib/analytics";
 
 type SaveState = "idle" | "saving" | "saved" | "conflict" | "error";
 
@@ -103,11 +104,16 @@ export function Builder(props: {
   }
 
   const publish = () => {
+    const wasLive = status === "published_active";
     startPublish(async () => {
       if (!(await flush())) return;
       try {
         const res = await publishWidgetAction(props.widgetId, version.current);
-        if (res.ok) { setStatus("published_active"); setPublishMsg({ ok: true, text: res.message ?? "Published." }); }
+        if (res.ok) {
+          setStatus("published_active");
+          setPublishMsg({ ok: true, text: res.message ?? "Published." });
+          trackEvent("widget_published", { tool_key: props.toolKey, republish: wasLive ? 1 : 0 });
+        }
         else setPublishMsg({ ok: false, text: res.error ?? "Could not publish." });
       } catch {
         setPublishMsg({ ok: false, text: "Could not confirm publication. Check your connection and reload to verify the live status." });

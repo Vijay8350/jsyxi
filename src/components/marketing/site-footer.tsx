@@ -54,7 +54,7 @@ const CONTACT_LINK = `${CONTACT_ITEM} transition-colors hover:text-white`;
 
 export function SiteFooter() {
   const info = businessInfo();
-  const operator = [info.name, info.location].filter(Boolean).join(" · ");
+  const operator = [info.name, info.address].filter(Boolean).join(" · ");
 
   return (
     <footer className={`surface-night relative isolate overflow-hidden border-t border-white/10 ${NIGHT_FOCUS}`}>
@@ -136,7 +136,7 @@ export function SiteFooter() {
             <a href={`tel:${info.phone}`} className={CONTACT_LINK}>
               <Phone className="h-4 w-4 shrink-0 text-brand-300" aria-hidden />
               <span className="sr-only">Phone: </span>
-              {info.phone}
+              {info.phoneDisplay}
             </a>
           )}
           {info.whatsapp && (
@@ -161,10 +161,12 @@ export function SiteFooter() {
           </p>
         </address>
 
-        {/* Bottom bar */}
-        <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 py-6 text-xs text-white/70 sm:flex-row sm:items-center">
+        {/* Bottom bar. pr-20 keeps its text clear of the fixed WhatsApp and chat buttons (right-5, 56px wide)
+            when the page is scrolled to the very bottom. */}
+        <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 py-6 pr-20 text-xs text-white/70 sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} jsyxi{info.name ? <> · operated by {info.name}</> : null}. All rights reserved.
+            © {new Date().getFullYear()} jsyxi{info.name ? <> · operated by {info.name}</> : null}
+            {info.gstin ? <> · GSTIN {info.gstin}</> : null}. All rights reserved.
           </p>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             <li className="inline-flex items-center gap-1.5">

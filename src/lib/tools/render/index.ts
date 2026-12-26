@@ -37,7 +37,7 @@ export function renderWidget(toolKey: string, config: Cfg, opts: RenderOpts): Re
 function renderContent(toolKey: string, config: Cfg, opts: RenderOpts): RenderResult {
   const r = `#${opts.id}`;
   const apiBase = opts.apiBase ?? "";
-  const brand = brandingHtml(!!opts.branding, apiBase);
+  const brand = brandingHtml(!!opts.branding, apiBase, toolKey);
 
   switch (toolKey) {
     // ── Reviews ──────────────────────────────────────────────────────────────

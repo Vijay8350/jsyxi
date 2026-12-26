@@ -77,9 +77,17 @@ export function ctaLink(cls: string, url: unknown, label: unknown, preview: bool
   return `<a class="${cls}${linked ? "" : " jw-needs-link"}" ${attrs}${extra}>${esc(label)}</a>`;
 }
 
-export function brandingHtml(show: boolean, apiBase: string): string {
+/**
+ * Free-plan badge. rel="nofollow": Google's link-spam policy names links distributed through
+ * widgets and asks for nofollow on them. The link points at the widget's own tool page with UTM
+ * tags, so badge referrals show up in GA4 as utm_source=badge.
+ */
+export function brandingHtml(show: boolean, apiBase: string, toolKey?: string): string {
   if (!show) return "";
-  return `<div class="jw-brand"><a href="${safeUrl(apiBase || "https://jsyxi.com")}" target="_blank" rel="noopener">Powered by <b>jsyxi</b></a></div>`;
+  const base = (apiBase || "https://jsyxi.com").replace(/\/+$/, "");
+  const key = toolKey && /^[a-z0-9-]+$/.test(toolKey) ? toolKey : "";
+  const href = `${base}${key ? `/tools/${key}` : "/"}?utm_source=badge&utm_medium=widget${key ? `&utm_campaign=${key}` : ""}`;
+  return `<div class="jw-brand"><a href="${safeUrl(href)}" target="_blank" rel="nofollow noopener">Powered by <b>jsyxi</b></a></div>`;
 }
 
 /** Base rules every widget needs because host sites differ in box model / hidden styles. */

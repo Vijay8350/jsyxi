@@ -8,6 +8,7 @@ import { AppShell } from "@/components/app/app-shell";
 import { SidebarNav, WorkspaceSwitcher, UserMenu } from "@/components/app/app-nav";
 import { ButtonLink } from "@/components/ui/button";
 import { GoogleTag } from "@/components/analytics/google-tag";
+import { SignupTracker } from "@/components/analytics/signup-tracker";
 import type { UsageSummary } from "@/lib/metering";
 import type { Metadata } from "next";
 
@@ -46,6 +47,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <UsageNotice usage={usage} timezone={ctx.workspace.timezone} />
       {children}
       <GoogleTag />
+      <SignupTracker />
     </AppShell>
   );
 }

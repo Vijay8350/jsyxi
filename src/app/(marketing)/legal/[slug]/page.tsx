@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { ArticleBody, TechBackdrop } from "@/components/marketing/sections";
 import { Reveal } from "@/components/marketing/reveal";
+import { businessInfo } from "@/lib/business-info";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -155,6 +156,7 @@ export default async function LegalPage({ params }: Params) {
   const { slug } = await params;
   const doc = Object.hasOwn(DOCS, slug) ? DOCS[slug] : undefined;
   if (!doc) notFound();
+  const business = businessInfo();
 
   const other = slug === "terms" ? "privacy" : "terms";
   const otherLabel = other === "terms" ? "Terms of Service" : "Privacy Policy";
@@ -180,7 +182,13 @@ export default async function LegalPage({ params }: Params) {
       </section>
 
       <article className="mx-auto max-w-3xl px-4 py-14 sm:py-16">
-        {process.env.PUBLIC_BUSINESS_NAME && <p className="mb-6 text-slate-700">jsyxi is operated by {process.env.PUBLIC_BUSINESS_NAME} in {process.env.PUBLIC_BUSINESS_LOCATION || "India"}.</p>}
+        {business.name && (
+          <p className="mb-6 text-slate-700">
+            jsyxi is operated by {business.name} in {business.location || "India"}
+            {business.gstin ? <> (GSTIN {business.gstin})</> : null}. Contact: {business.email}
+            {business.phoneDisplay ? <>, {business.phoneDisplay}</> : null}.
+          </p>
+        )}
         <ArticleBody body={doc.body} />
 
         <Reveal delay={100}>

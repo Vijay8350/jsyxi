@@ -50,7 +50,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
     ...(info.phone ? [{
       icon: Phone,
       label: "Call us",
-      value: info.phone,
+      value: info.phoneDisplay,
       href: `tel:${info.phone}`,
       hint: SUPPORT_HOURS,
     }] : []),
@@ -192,8 +192,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
                     <address className="text-sm not-italic">
                       <span className="block font-semibold text-white">Location</span>
                       <span className="mt-0.5 block text-white/75">
-                        {info.name || "jsyxi"} · {info.location || "India"}
+                        {info.name || "jsyxi"} · {info.address || "India"}
                       </span>
+                      {info.gstin && <span className="mt-0.5 block text-white/75">GSTIN {info.gstin}</span>}
                     </address>
                   </li>
 

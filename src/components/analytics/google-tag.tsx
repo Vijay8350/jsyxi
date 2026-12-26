@@ -23,7 +23,7 @@ w.dataLayer=w.dataLayer||[];
 w.gtag=w.gtag||function(){w.dataLayer.push(arguments);};
 var granted=false;
 try{granted=w.localStorage.getItem('${CONSENT_STORAGE_KEY}')==='granted';}catch(e){}
-w.gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:granted?'granted':'denied',wait_for_update:500});
+if(!w.__jsyxiConsent){w.__jsyxiConsent=1;w.gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:granted?'granted':'denied',wait_for_update:500});}
 w.gtag('js',new Date());
 ${isGtm ? `w.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});` : `w.gtag('config','${tagId}');`}
 var s=d.createElement('script');s.async=true;s.src='${src}';

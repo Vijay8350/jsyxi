@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { CalendarClock, MessageSquare, CheckCircle2, Clock } from "lucide-react";
 import { submitLeadAction } from "@/lib/actions/lead";
 import { initialActionState } from "@/lib/actions/result";
@@ -93,6 +94,12 @@ export function ContactForm({
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (state.ok) trackEvent("generate_lead", { lead_type: mode, lead_topic: topic || undefined });
+    // Fire once per successful submission, not when the mode/topic inputs change afterwards.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.ok]);
 
   if (state.ok) {
     return (

@@ -12,6 +12,7 @@ import { deliveryConfigured } from "@/lib/deliver-email";
 import { sendMail } from "@/lib/mail";
 import { signupSchema, loginSchema, forgotSchema, resetSchema, totpSchema, fieldErrors } from "@/lib/validation";
 import { fail, succeed, type ActionState } from "@/lib/actions/result";
+import { SIGNUP_COOKIE } from "@/lib/analytics";
 
 const TWOFA_COOKIE = "jsyxi_2fa";
 const APP_URL = process.env.APP_URL ?? "http://localhost:3000";
@@ -69,6 +70,8 @@ export async function signupAction(_prev: ActionState, formData: FormData): Prom
   }
 
   await createUserSession(user.id, await reqMeta());
+  // Read once by SignupTracker in the customer panel to record the GA4 sign_up event.
+  (await cookies()).set(SIGNUP_COOKIE, "1", { path: "/", maxAge: 600, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
   redirect(formDestination(formData));
 }
 

@@ -65,6 +65,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       );
   const blogLastModified = newestUpdateFor("blog");
   const caseStudiesLastModified = newestUpdateFor("case_study");
+  const newest = (dates: Date[]) => dates.reduce<Date | undefined>((latest, d) => (!latest || d > latest ? d : latest), undefined);
+  // Index pages list their children, so they change when the newest child does.
+  const servicesLastModified = newest(services.map((s) => s.updatedAt));
+  const helpLastModified = newest(content.filter((c) => c.type === "help_article").map((c) => c.updatedAt));
 
   const contentRoutes: MetadataRoute.Sitemap = indexableContent.map((item) => {
     const prefix =
@@ -95,7 +99,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ? blogLastModified
           : route.path === "/case-studies"
             ? caseStudiesLastModified
-            : undefined;
+            : route.path === "/services"
+              ? servicesLastModified
+              : route.path === "/help"
+                ? helpLastModified
+                : undefined;
       return {
         url: `${SITE_URL}${route.path}`,
         changeFrequency: route.changeFrequency,

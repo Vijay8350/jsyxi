@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { submitLeadAction } from "@/lib/actions/lead";
 import { initialActionState } from "@/lib/actions/result";
+import { trackEvent } from "@/lib/analytics";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/ui/label";
@@ -40,6 +41,10 @@ export function LeadForm({
   useEffect(() => {
     queueMicrotask(() => setRequestKey(crypto.randomUUID()));
   }, []);
+
+  useEffect(() => {
+    if (state.ok) trackEvent("generate_lead", { lead_type: source });
+  }, [state.ok, source]);
 
   if (state.ok) {
     return (

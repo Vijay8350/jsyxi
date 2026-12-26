@@ -24,6 +24,7 @@ export function WhatsAppFloat() {
       rel="noopener noreferrer"
       aria-label="Chat with jsyxi on WhatsApp (opens in a new tab)"
       title="Chat on WhatsApp"
+      data-track-area="float"
       className="fixed bottom-[5.75rem] right-5 z-30 inline-flex h-14 w-14 items-center justify-center rounded-full bg-green-600 text-white shadow-lg shadow-night-950/30 ring-1 ring-white/25 transition duration-200 hover:-translate-y-0.5 hover:bg-green-700 focus-visible:rounded-full! motion-reduce:transition-none motion-reduce:hover:translate-y-0 print:hidden"
     >
       <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden focusable="false">
